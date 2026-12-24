@@ -7,6 +7,12 @@ plugins {
 android {
     namespace = 'com.urlaunched.android.common'
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -35,6 +41,8 @@ dependencies {
     implementation libs.composeDependencies.composeUi
     implementation libs.composeDependencies.composeNavigation
     implementation libs.composeDependencies.composeMaterialNavigation
+    // Apps may still have its navigator for bottom sheets
+    implementation libs.composeAccompanist.navigation
     implementation libs.composeDependencies.lifecycleRuntime
 
     // Firebase
@@ -65,4 +73,7 @@ dependencies {
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.robolectric
+    testImplementation libs.testDependencies.compose
+    testImplementation libs.composeDependencies.composeUiTestManifest
 }

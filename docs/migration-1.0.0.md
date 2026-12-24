@@ -84,11 +84,11 @@ In the module:
 
 A `suspend` use case that finishes without a suspension, for example with an answer from the memory, is logged too.
 
-## 4. Bottom sheets in the navigation
+## 4. Bottom sheets in the navigation (not necessary)
 
-`NavGraphBuilder.bottomSheet` of `common` uses `androidx.compose.material:material-navigation` instead of Accompanist,
-which has no new versions. The app still compiles without this change, but stops at the start with
-`Could not find Navigator with name "bottomSheet"`.
+`NavGraphBuilder.bottomSheet` of `common` works with the navigator of Accompanist as before and with the one of
+`androidx.compose.material:material-navigation`, which has replaced it. Accompanist has no new versions, so an app can
+change when it wants:
 
 ```diff
 -implementation "com.google.accompanist:accompanist-navigation-material:0.36.0"

@@ -19,6 +19,9 @@ composeConstraintLayout = "1.1.2"
 composeLifecycleRuntimeVersion = "2.11.1"
 composeRuntimeVersion = "1.13.1"
 
+# composeAccompanist
+accompanistNavigationVersion = "0.36.0"
+
 # composeCoil
 coilVersion = "3.7.0"
 
@@ -110,6 +113,8 @@ composeDependencies-composeUiTooling = { module = "androidx.compose.ui:ui-toolin
 composeDependencies-composeUiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "composeVersion" }
 composeDependencies-lifecycleRuntime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "composeLifecycleRuntimeVersion" }
 composeDependencies-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "composeRuntimeVersion" }
+
+composeAccompanist-navigation = { module = "com.google.accompanist:accompanist-navigation-material", version.ref = "accompanistNavigationVersion" }
 
 composeCoil-core = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilVersion" }
 composeCoil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilVersion" }

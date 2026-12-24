@@ -54,8 +54,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   AndroidX need them. The steps are in the [migration guide](docs/migration-1.0.0.md)
 - **Breaking:** the logger is woven by the artifact `logger-plugin` instead of `com.ibotta:plugin`, which does not work
   with the Android Gradle plugin 9
-- **Breaking:** `NavGraphBuilder.bottomSheet` needs the navigator of `androidx.compose.material:material-navigation`
-  instead of Accompanist, which has no new versions
+- `NavGraphBuilder.bottomSheet` works with the navigator of `androidx.compose.material:material-navigation` and still with
+  the one of Accompanist, which has no new versions
 - **Breaking:** `ble` uses Kable 0.46: `BleScanner.scanDevices` returns `PlatformAdvertisement` instead of
   `AndroidAdvertisement`, and `Filter.Service` takes a `kotlin.uuid.Uuid`
 - **Breaking:** `snapshottesting` uses Paparazzi 2.0.0-alpha06, which needs JDK 21 and new snapshots. Snapshots use the
