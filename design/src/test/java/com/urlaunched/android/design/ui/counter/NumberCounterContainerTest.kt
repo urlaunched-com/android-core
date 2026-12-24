@@ -4,9 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import com.urlaunched.android.design.ui.counter.ui.NumberCounterContainer
 import org.junit.Assert.assertEquals
@@ -36,6 +38,18 @@ class NumberCounterContainerTest {
         reduceButton.tap()
 
         assertEquals(listOf(1, 1, -1), changes)
+    }
+
+    @Test
+    fun `accessibility click changes the count by one step`() {
+        setCounter(initialCount = 5)
+
+        increaseButton.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.mainClock.advanceTimeBy(5_000)
+        reduceButton.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(1, -1), changes)
     }
 
     @Test
