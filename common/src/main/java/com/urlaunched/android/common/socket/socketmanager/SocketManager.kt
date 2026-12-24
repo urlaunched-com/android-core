@@ -216,6 +216,8 @@ class SocketManager<I : Any, T : Any>(
 
             do {
                 var isFailed = false
+                // Runs next to the subscription, so after an error on a long connection there is nothing left to wait for
+                var pause = launchDelay(resubscribeDelay)
 
                 flow
                     .transformWhile { socketMessage ->
@@ -229,7 +231,11 @@ class SocketManager<I : Any, T : Any>(
                             }
 
                             is ActionCableSocketEventMessage.Subscribed, is ActionCableSocketEventMessage.Message -> {
-                                resubscribeDelay = INITIAL_RESUBSCRIBE_DELAY
+                                if (resubscribeDelay != INITIAL_RESUBSCRIBE_DELAY) {
+                                    resubscribeDelay = INITIAL_RESUBSCRIBE_DELAY
+                                    pause.cancel()
+                                    pause = launchDelay(resubscribeDelay)
+                                }
                             }
 
                             else -> {}
@@ -240,12 +246,16 @@ class SocketManager<I : Any, T : Any>(
 
                 if (isFailed) {
                     // Quietly resubscribe on network error, but wait longer after every failure in a row
-                    delay(resubscribeDelay)
+                    pause.join()
                     resubscribeDelay = (resubscribeDelay * 2).coerceAtMost(MAX_RESUBSCRIBE_DELAY)
+                } else {
+                    pause.cancel()
                 }
             } while (isFailed)
         }
     }
+
+    private fun CoroutineScope.launchDelay(timeMillis: Long) = launch { delay(timeMillis) }
 
     fun refresh() {
         scope.launch(coroutineDispatcher) {

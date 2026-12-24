@@ -3,6 +3,7 @@ package com.urlaunched.android.common.socket.socketmanager
 import com.urlaunched.android.common.socket.ActionCableSocketEventMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emptyFlow
@@ -95,6 +96,38 @@ class SocketManagerTest {
         advanceTimeBy(ONE_MINUTE)
 
         assertEquals(listOf(1L, 2L, 4L, 1L, 2L), subscriptionGapsInSeconds().take(5))
+    }
+
+    @Test
+    fun `subscribes again at once after an error on a long connection`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(
+            socketFlow { attempt ->
+                if (attempt == 4) {
+                    emit(ActionCableSocketEventMessage.Subscribed(CHANNEL))
+                    delay(ONE_MINUTE)
+                }
+                emit(ActionCableSocketEventMessage.Error(null))
+            },
+            events::add
+        )
+        advanceTimeBy(2 * ONE_MINUTE)
+
+        assertEquals(listOf(1L, 2L, 4L, 60L, 2L, 4L), subscriptionGapsInSeconds().take(6))
+    }
+
+    @Test
+    fun `does not subscribe more often than once a second`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(
+            socketFlow {
+                emit(ActionCableSocketEventMessage.Subscribed(CHANNEL))
+                delay(300)
+                emit(ActionCableSocketEventMessage.Error(null))
+            },
+            events::add
+        )
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(List(10) { 1L }, subscriptionGapsInSeconds().take(10))
     }
 
     @Test
