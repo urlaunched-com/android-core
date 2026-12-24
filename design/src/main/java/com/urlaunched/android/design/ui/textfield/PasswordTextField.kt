@@ -28,6 +28,10 @@ import com.urlaunched.android.design.ui.textfield.models.TextFieldInputPlacehold
 import com.urlaunched.android.design.ui.textfield.models.TextFieldInputTextConfig
 import com.urlaunched.android.design.ui.textfield.models.TextFieldTopLabelConfig
 
+/**
+ * @param keyboardOptions the keyboard type is [KeyboardType.Password] if it is not set here; autocorrect is always off, so
+ * that the keyboard does not learn the password
+ */
 @Composable
 fun PasswordTextField(
     modifier: Modifier = Modifier,
@@ -70,7 +74,14 @@ fun PasswordTextField(
         singleLine = true,
         trailingIconAlwaysShown = true,
         error = error,
-        keyboardOptions = keyboardOptions,
+        keyboardOptions = keyboardOptions.copy(
+            autoCorrectEnabled = false,
+            keyboardType = if (keyboardOptions.keyboardType == KeyboardType.Unspecified) {
+                KeyboardType.Password
+            } else {
+                keyboardOptions.keyboardType
+            }
+        ),
         visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         borderConfig = borderConfig,
         errorTextConfig = errorTextConfig,
