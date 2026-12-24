@@ -23,8 +23,8 @@ fun ExpandableText(
     expandSuffix: String
 ) {
     var isExpanded by remember { mutableStateOf(value = false) }
-    var adjustedText by remember { mutableStateOf(value = text) }
-    var showOverflow by remember { mutableStateOf(value = false) }
+    var adjustedText by remember(text) { mutableStateOf(value = text) }
+    var showOverflow by remember(text) { mutableStateOf(value = false) }
 
     val annotatedText = buildAnnotatedString {
         if (isExpanded) {
