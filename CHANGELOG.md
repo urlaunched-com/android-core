@@ -34,6 +34,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ProgressBarContainer`: `containerColor`
 - `ImageGallery`: `initialPage`
 - `Dimens`: `iconSize` tokens
+- Artifact `appupdate`: `createInAppUpdateManager` finds updates in Google Play and tells whether they are optional or
+  required by the version that the app gives
+- `common`: `validateEmail` and `validatePassword`, the `ValidationResult` tells what is wrong
+- `common`: `NotificationHelper` creates channels, shows a notification and tells whether notifications are enabled
+- `common`: `IntentHelper.openDialer` and `IntentHelper.openNotificationSettings`
+- `design`: `rememberImagePicker` picks images from the gallery or the camera, copies and compresses them
+- `design`: `SnackbarScaffold`, a `Scaffold` with one snackbar for all screens inside
+- `design`: `ClickableText` with one or several links
+- `design`: `AnimatedNullableVisibility`
+- `design`: `Modifier.clearFocusOnTapOutside` and `Modifier.rtlRotation`
 
 ### Changed
 
@@ -75,6 +85,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `debouncedClickable` creates an interaction source only when it is needed, `interactionSource` can be null
 - Dropdown menus fade out when they close, before they disappeared at once
 - Paging containers: loading placeholders and the indicator, error and empty items have own stable keys
+- `design` depends on `common`, an app that takes only `design` gets `common` and its dependencies too
 
 ### Deprecated
 

@@ -1,0 +1,188 @@
+package com.urlaunched.android.appupdate
+
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import com.urlaunched.android.appupdate.play.PlayUpdate
+import com.urlaunched.android.appupdate.play.PlayUpdateStatus
+import com.urlaunched.android.appupdate.play.PlayUpdates
+import com.urlaunched.android.appupdate.store.UpdatePromptStore
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+
+class InAppUpdateManagerTest {
+    private val launcher = mockk<ActivityResultLauncher<IntentSenderRequest>>()
+    private val playUpdates = FakePlayUpdates()
+    private val updatePromptStore = FakeUpdatePromptStore()
+    private var requiredVersion: String? = null
+    private var currentTimeMillis = 1_700_000_000_000
+
+    private var updateManager = createManager()
+
+    @Test
+    fun `optional update stays offered until the user answers and comes back after the interval`() = runTest {
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.Optional, updateManager.state.value)
+
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.Optional, updateManager.state.value)
+
+        updateManager.postponeUpdate()
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.None, updateManager.state.value)
+
+        currentTimeMillis += 1.days.inWholeMilliseconds
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.Optional, updateManager.state.value)
+    }
+
+    @Test
+    fun `interval outlives the process and starts when the prompt appears`() = runTest {
+        updateManager.checkForUpdate()
+        currentTimeMillis += 23.hours.inWholeMilliseconds
+        updateManager.checkForUpdate()
+
+        updateManager = createManager()
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.None, updateManager.state.value)
+
+        currentTimeMillis += 1.hours.inWholeMilliseconds
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.Optional, updateManager.state.value)
+    }
+
+    @Test
+    fun `required update opens over the screen and stays required when the user cancels it`() = runTest {
+        requiredVersion = "1.3"
+
+        updateManager.checkForUpdate()
+        assertEquals(InAppUpdateState.Required, updateManager.state.value)
+
+        updateManager.postponeUpdate()
+        assertTrue(updateManager.startUpdate(launcher))
+
+        assertEquals(listOf("immediate"), playUpdates.calls)
+        assertEquals(InAppUpdateState.Required, updateManager.state.value)
+    }
+
+    @Test
+    fun `blank or broken required version leaves the update optional`() = runTest {
+        listOf(null, "", "latest").forEach { version ->
+            requiredVersion = version
+            updateManager.checkForUpdate()
+            assertEquals("$version", InAppUpdateState.Optional, updateManager.state.value)
+        }
+    }
+
+    @Test
+    fun `update is not required any more when the required version is lowered`() = runTest {
+        requiredVersion = "1.3"
+        updateManager.checkForUpdate()
+
+        requiredVersion = "1.2"
+        updateManager.postponeUpdate()
+        updateManager.checkForUpdate()
+
+        assertEquals(InAppUpdateState.Optional, updateManager.state.value)
+    }
+
+    @Test
+    fun `optional update is downloaded in the background and then offers a restart`() = runTest {
+        updateManager.checkForUpdate()
+
+        assertTrue(updateManager.startUpdate(launcher))
+        assertEquals(listOf("flexible"), playUpdates.calls)
+        assertEquals(InAppUpdateState.None, updateManager.state.value)
+
+        playUpdates.onDownloaded()
+        assertEquals(InAppUpdateState.Downloaded, updateManager.state.value)
+
+        updateManager.completeUpdate()
+        assertEquals(listOf("flexible", "complete"), playUpdates.calls)
+    }
+
+    @Test
+    fun `update that is downloaded already is installed at once`() = runTest {
+        requiredVersion = "1.3"
+        playUpdates.status = PlayUpdateStatus.DOWNLOADED
+        updateManager.checkForUpdate()
+
+        assertTrue(updateManager.startUpdate(launcher))
+
+        assertEquals(listOf("complete"), playUpdates.calls)
+    }
+
+    @Test
+    fun `app hears when Google Play cannot update it`() = runTest {
+        updateManager.checkForUpdate()
+        playUpdates.canStart = false
+        assertFalse(updateManager.startUpdate(launcher))
+
+        playUpdates.status = null
+        assertFalse(updateManager.startUpdate(launcher))
+    }
+
+    @Test
+    fun `state stays when Google Play does not answer`() = runTest {
+        requiredVersion = "1.3"
+        updateManager.checkForUpdate()
+
+        playUpdates.status = null
+        updateManager.checkForUpdate()
+
+        assertEquals(InAppUpdateState.Required, updateManager.state.value)
+    }
+
+    private fun createManager(): InAppUpdateManager = InAppUpdateManagerImpl(
+        playUpdates = playUpdates,
+        updatePromptStore = updatePromptStore,
+        installedVersion = "1.2.0",
+        promptInterval = 1.days,
+        getCurrentTimeMillis = { currentTimeMillis },
+        getRequiredVersion = { requiredVersion }
+    )
+
+    private class FakeUpdatePromptStore : UpdatePromptStore {
+        private var lastPromptTimeMillis: Long? = null
+
+        override suspend fun getLastPromptTimeMillis(): Long? = lastPromptTimeMillis
+
+        override suspend fun saveLastPromptTimeMillis(timeMillis: Long) {
+            lastPromptTimeMillis = timeMillis
+        }
+    }
+
+    private class FakePlayUpdates : PlayUpdates {
+        val calls = mutableListOf<String>()
+        var status: PlayUpdateStatus? = PlayUpdateStatus.AVAILABLE
+        var canStart = true
+        var onDownloaded: () -> Unit = {}
+
+        override suspend fun findUpdate(): PlayUpdate? = status?.let(::FakePlayUpdate)
+
+        override fun completeUpdate() {
+            calls += "complete"
+        }
+
+        private inner class FakePlayUpdate(override val status: PlayUpdateStatus) : PlayUpdate {
+            override fun startImmediate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean {
+                calls += "immediate"
+                return canStart
+            }
+
+            override fun startFlexible(
+                launcher: ActivityResultLauncher<IntentSenderRequest>,
+                onDownloaded: () -> Unit
+            ): Boolean {
+                calls += "flexible"
+                this@FakePlayUpdates.onDownloaded = onDownloaded
+                return canStart
+            }
+        }
+    }
+}

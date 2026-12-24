@@ -40,6 +40,9 @@ android {
     }
 
     testOptions {
+        // The default is the minSdk, and for a target below 28 Android gives a cleared focus back at once
+        targetSdk gradleDependencies.compileSdk
+
         unitTests {
             includeAndroidResources = true
         }
@@ -91,6 +94,7 @@ dependencies {
 
     // Local modules
     implementation project(":cdn:models:presentation")
+    implementation project(":common")
 
     // Bottom sheet
     implementation libs.bottomSheet
@@ -101,4 +105,5 @@ dependencies {
     testImplementation libs.testDependencies.compose
     testImplementation libs.composeDependencies.composeUiTestManifest
     testImplementation "org.robolectric:robolectric:4.16.1"
+    testImplementation libs.testDependencies.mockk
 }

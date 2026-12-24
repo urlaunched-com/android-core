@@ -1,0 +1,60 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.mavenPublish)
+}
+
+android {
+    namespace 'com.urlaunched.android.appupdate'
+    compileSdk gradleDependencies.compileSdk
+
+    defaultConfig {
+        minSdk gradleDependencies.minSdk
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    mavenPublishing {
+        // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
+        // the first parameter represents whether to publish a sources jar
+        // the second whether to publish a javadoc jar
+        configure(new AndroidSingleVariantLibrary("release", true, false))
+    }
+}
+
+dependencies {
+    // Android
+    implementation libs.androidCoreDependencies.activity
+
+    // Kotlin
+    implementation(platform(libs.kotlinDependencies.bom))
+    implementation libs.kotlinDependencies.coroutines
+
+    // Google Play
+    implementation libs.playDependencies.appUpdate
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+}
