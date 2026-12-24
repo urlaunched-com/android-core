@@ -114,4 +114,5 @@ dependencies {
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.mockk
+    testImplementation libs.pagingDependencies.testing
 }

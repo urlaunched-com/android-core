@@ -63,4 +63,9 @@ dependencies {
 
     // Paging
     implementation libs.pagingDependencies.core
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.pagingDependencies.testing
 }
