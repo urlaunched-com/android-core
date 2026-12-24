@@ -11,15 +11,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Duration
@@ -211,29 +212,50 @@ class SocketManager<I : Any, T : Any>(
     ) {
         updatesSocketJob?.cancel()
         updatesSocketJob = scope.launch(coroutineDispatcher) {
-            flow.collectLatest { socketMessage ->
-                when (socketMessage) {
-                    is ActionCableSocketEventMessage.Message -> {
+            var resubscribeDelay = INITIAL_RESUBSCRIBE_DELAY
+
+            do {
+                var isFailed = false
+                // Runs next to the subscription, so after an error on a long connection there is nothing left to wait for
+                var pause = launchDelay(resubscribeDelay)
+
+                flow
+                    .transformWhile { socketMessage ->
+                        emit(socketMessage)
+                        socketMessage !is ActionCableSocketEventMessage.Error
+                    }
+                    .collect { socketMessage ->
+                        when (socketMessage) {
+                            is ActionCableSocketEventMessage.Error -> {
+                                isFailed = true
+                            }
+
+                            is ActionCableSocketEventMessage.Subscribed, is ActionCableSocketEventMessage.Message -> {
+                                if (resubscribeDelay != INITIAL_RESUBSCRIBE_DELAY) {
+                                    resubscribeDelay = INITIAL_RESUBSCRIBE_DELAY
+                                    pause.cancel()
+                                    pause = launchDelay(resubscribeDelay)
+                                }
+                            }
+
+                            else -> {}
+                        }
+
                         onEvent(socketMessage)
                     }
 
-                    is ActionCableSocketEventMessage.SubscriptionRejected -> {
-                        onEvent(socketMessage)
-                    }
-
-                    is ActionCableSocketEventMessage.Error -> {
-                        // Quietly resubscribe on network error
-                        subscribeUpdatesFromRemote(flow, onEvent)
-                        onEvent(socketMessage)
-                    }
-
-                    else -> {
-                        onEvent(socketMessage)
-                    }
+                if (isFailed) {
+                    // Quietly resubscribe on network error, but wait longer after every failure in a row
+                    pause.join()
+                    resubscribeDelay = (resubscribeDelay * 2).coerceAtMost(MAX_RESUBSCRIBE_DELAY)
+                } else {
+                    pause.cancel()
                 }
-            }
+            } while (isFailed)
         }
     }
+
+    private fun CoroutineScope.launchDelay(timeMillis: Long) = launch { delay(timeMillis) }
 
     fun refresh() {
         scope.launch(coroutineDispatcher) {
@@ -245,3 +267,6 @@ class SocketManager<I : Any, T : Any>(
         updatesSocketJob?.cancel()
     }
 }
+
+private const val INITIAL_RESUBSCRIBE_DELAY = 1_000L
+private const val MAX_RESUBSCRIBE_DELAY = 30_000L
