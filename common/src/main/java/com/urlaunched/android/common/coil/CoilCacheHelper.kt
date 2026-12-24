@@ -6,12 +6,18 @@ import androidx.core.graphics.drawable.toDrawable
 import coil3.asImage
 import coil3.decode.DecodeResult
 import coil3.decode.Decoder
+import coil3.disk.DiskCache
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.ImageResult
 import coil3.request.allowHardware
+import com.urlaunched.android.common.files.FileHelper
+import com.urlaunched.android.common.files.writeAndClose
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 object CoilCacheHelper {
     suspend fun extractImageFromCachesOrDownloadFile(
@@ -25,22 +31,31 @@ object CoilCacheHelper {
             .build()
         val cacheKey = request.diskCacheKey ?: imageUrl
 
-        val diskCache = imageLoader.diskCache
-        val snapshot = diskCache?.openSnapshot(cacheKey)
-
-        return if (snapshot != null && snapshot.data.toFile().exists()) {
-            val cachedFile = snapshot.data.toFile()
-            val newCachedFile =
-                File(cachedFile.parent, "${cacheKey.hashCode()}.${extension ?: imageUrl.substringAfterLast(".", "")}")
-            cachedFile.renameTo(newCachedFile)
-            newCachedFile
-        } else {
-            DownloadImageHelper.downloadImage(
-                mediaLink = imageUrl,
-                context = context
-            )
-        }
+        return imageLoader.diskCache?.copyToTempFile(
+            context = context,
+            key = cacheKey,
+            extension = extension ?: DownloadImageHelper.getImageExtension(imageUrl)
+        ) ?: DownloadImageHelper.downloadImage(
+            mediaLink = imageUrl,
+            context = context,
+            extension = extension
+        )
     }
+
+    // The file in the cache belongs to Coil: it can not be moved and may be deleted at any time
+    private suspend fun DiskCache.copyToTempFile(context: Context, key: String, extension: String): File? =
+        withContext(Dispatchers.IO) {
+            try {
+                openSnapshot(key)?.use { snapshot ->
+                    FileHelper.createTempFile(context, ".$extension").apply {
+                        writeAndClose(snapshot.data.toFile().inputStream())
+                    }
+                }
+            } catch (e: IOException) {
+                e.printStackTrace()
+                null
+            }
+        }
 
     // https://coil-kt.github.io/coil/getting_started/#preloading
     fun scheduleImagePreload(context: Context, imageUrl: String) {

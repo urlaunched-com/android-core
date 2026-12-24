@@ -1,41 +1,44 @@
 package com.urlaunched.android.common.coil
 
 import android.content.Context
+import com.urlaunched.android.common.files.writeAndClose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 object DownloadImageHelper {
-    suspend fun downloadImage(mediaLink: String, context: Context): File? = withContext(Dispatchers.IO) {
-        try {
-            val url = URL(mediaLink)
-            val connection: HttpURLConnection = url.openConnection() as HttpURLConnection
-            connection.doInput = true
-            connection.connect()
-            val inputStream: InputStream = connection.inputStream
+    private const val DEFAULT_IMAGE_EXTENSION = "jpg"
+    private const val CONNECT_TIMEOUT_MILLIS = 15_000
+    private const val READ_TIMEOUT_MILLIS = 30_000
 
-            val cacheDir = context.cacheDir
-            val directory = File(cacheDir.toString())
-            val outputFile = File.createTempFile("temp_cached_image", ".jpg", directory)
+    suspend fun downloadImage(mediaLink: String, context: Context, extension: String? = null): File? =
+        withContext(Dispatchers.IO) {
+            try {
+                val connection = URL(mediaLink).openConnection() as HttpURLConnection
+                connection.connectTimeout = CONNECT_TIMEOUT_MILLIS
+                connection.readTimeout = READ_TIMEOUT_MILLIS
 
-            val outputStream = FileOutputStream(outputFile)
-            val buffer = ByteArray(1024)
-            var bytesRead: Int
-            while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-                outputStream.write(buffer, 0, bytesRead)
+                try {
+                    if (connection.responseCode !in 200..299) {
+                        throw IOException("HTTP ${connection.responseCode}")
+                    }
+
+                    val fileSuffix = ".${extension ?: getImageExtension(mediaLink)}"
+                    File.createTempFile("temp_cached_image", fileSuffix, context.cacheDir).apply {
+                        writeAndClose(connection.inputStream)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
             }
-            outputStream.flush()
-            outputStream.close()
-            inputStream.close()
-
-            return@withContext outputFile
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return@withContext null
         }
-    }
+
+    internal fun getImageExtension(link: String): String =
+        File(link.substringBefore('?').substringBefore('#')).extension.ifEmpty { DEFAULT_IMAGE_EXTENSION }
 }
