@@ -73,6 +73,28 @@ class LoggerPluginTest {
     }
 
     @Test
+    fun `other modules see the top level functions of a woven module`() {
+        val app = TestApp(folder.root)
+        app.write("src/main/java/app/TopLevel.kt", "package app\n\nfun topLevel() = 1")
+        app.addModule("user", dependencies = "implementation project(':')")
+        app.write("user/src/main/java/user/User.kt", "package user\n\nval used = app.topLevel()")
+
+        val build = app.gradle(":user:compileReleaseKotlin").build()
+
+        assertEquals(TaskOutcome.SUCCESS, build.task(":weaveReleaseLogger")?.outcome)
+    }
+
+    @Test
+    fun `module without classes is built`() {
+        val app = TestApp(folder.root)
+        app.addModule("resources", applyLogger = "apply plugin: 'com.urlaunched.android.logger'")
+
+        val build = app.gradle(":resources:assembleRelease").build()
+
+        assertEquals(TaskOutcome.SUCCESS, build.task(":resources:weaveReleaseLogger")?.outcome)
+    }
+
+    @Test
     fun `plugin applied too late fails with an explanation`() {
         val app = TestApp(folder.root)
         app.writeBuildFile(applyLogger = "afterEvaluate { apply plugin: 'com.urlaunched.android.logger' }")

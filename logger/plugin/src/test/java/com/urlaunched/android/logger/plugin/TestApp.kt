@@ -175,6 +175,27 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
         """
     )
 
+    /** An Android library next to the app, without sources. */
+    fun addModule(name: String, applyLogger: String = "", dependencies: String = "") {
+        directory.resolve("settings.gradle").appendText("\ninclude ':$name'")
+        write("$name/src/main/AndroidManifest.xml", "<manifest />")
+        write(
+            "$name/build.gradle",
+            """
+            apply plugin: 'com.android.library'
+            $applyLogger
+
+            android {
+                namespace '$name'
+                ${setup.android}
+                defaultConfig { minSdk 26 }
+            }
+
+            dependencies { $dependencies }
+            """
+        )
+    }
+
     fun write(path: String, text: String) {
         directory.resolve(path).apply { parentFile.mkdirs() }.writeText(text.trimIndent())
     }

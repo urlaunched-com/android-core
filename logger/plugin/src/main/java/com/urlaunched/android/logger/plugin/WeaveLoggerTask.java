@@ -15,9 +15,12 @@ import org.gradle.workers.WorkerExecutor;
 
 import javax.inject.Inject;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.stream.Collectors;
 import java.util.zip.ZipFile;
 
@@ -55,6 +58,11 @@ public abstract class WeaveLoggerTask extends DefaultTask {
         getJars().get().forEach(jar -> classes.add(jar.getAsFile()));
         classes.removeIf(file -> !file.exists());
 
+        if (classes.isEmpty()) {
+            writeEmptyJar();
+            return;
+        }
+
         List<File> libraries = new ArrayList<>(getCompileClasspath().getFiles());
         List<File> aspects = libraries.stream().filter(file -> contains(file, ASPECT)).collect(Collectors.toList());
         if (aspects.isEmpty() && classes.stream().noneMatch(file -> contains(file, ASPECT))) {
@@ -78,6 +86,15 @@ public abstract class WeaveLoggerTask extends DefaultTask {
                 "-outjar", getOutput().get().getAsFile().getPath(),
                 "-17", "-proc:none", "-Xlint:ignore"
             )));
+    }
+
+    // AspectJ refuses to run without classes
+    private void writeEmptyJar() {
+        File jar = getOutput().get().getAsFile();
+        try (JarOutputStream ignored = new JarOutputStream(new FileOutputStream(jar), new Manifest())) {
+        } catch (IOException exception) {
+            throw new GradleException("Can't write " + jar, exception);
+        }
     }
 
     private static String path(List<File> files) {

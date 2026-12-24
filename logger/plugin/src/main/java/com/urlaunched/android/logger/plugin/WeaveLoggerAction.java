@@ -1,5 +1,6 @@
 package com.urlaunched.android.logger.plugin;
 
+import org.aspectj.ajdt.internal.core.builder.AjBuildManager;
 import org.aspectj.bridge.IMessage;
 import org.aspectj.bridge.MessageHandler;
 import org.aspectj.tools.ajc.Main;
@@ -19,6 +20,9 @@ public abstract class WeaveLoggerAction implements WorkAction<WeaveLoggerAction.
 
     @Override
     public void execute() {
+        // Without it the .kotlin_module is lost, and other modules do not see the top level functions of this one
+        AjBuildManager.COPY_INPATH_DIR_RESOURCES = true;
+
         MessageHandler messages = new MessageHandler(true);
         new Main().run(getParameters().getArguments().get().toArray(new String[0]), messages);
 
