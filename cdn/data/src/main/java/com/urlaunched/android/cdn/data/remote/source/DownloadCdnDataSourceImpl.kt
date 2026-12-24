@@ -20,6 +20,8 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 
+private const val BYTES_IN_KB = 1024
+
 class DownloadCdnDataSourceImpl(
     private val cdnMediaApi: CdnMediaApi,
     private val okHttpClient: OkHttpClient
@@ -124,9 +126,5 @@ class DownloadCdnDataSourceImpl(
         val extension = encodedPathSegments.last().substringAfterLast('.', "")
 
         return if (extension.isEmpty()) "" else ".$extension"
-    }
-
-    companion object {
-        private const val BYTES_IN_KB = 1024
     }
 }
