@@ -40,6 +40,12 @@ android {
         compose true
     }
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+
     mavenPublishing {
         // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
         // the first parameter represents whether to publish a sources jar
@@ -94,4 +100,11 @@ dependencies {
 
     // Bottom sheet
     implementation libs.bottomSheet
+
+    // Tests
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.compose
+    testImplementation libs.composeDependencies.composeUiTestManifest
+    testImplementation "org.robolectric:robolectric:4.16.1"
 }
