@@ -15,10 +15,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.transformWhile
@@ -37,54 +35,47 @@ class SocketManager<I : Any, T : Any>(
     private val scope: CoroutineScope,
     private val coroutineDispatcher: CoroutineDispatcher
 ) {
+    // Channel for ability to refresh by lifecycle action
     private val refreshChannel = Channel<Unit>()
     private val updatesSocketJob = AtomicReference<Job?>()
-    private val accumulatedUpdates = MutableStateFlow(mapOf<Long, T>())
-    private val accumulatedInserts = MutableStateFlow(mapOf<Long, T>())
-    private val accumulatedDeletes = MutableStateFlow(mapOf<Long, T>())
+    private val state = MutableStateFlow(State<I, T>())
 
-    fun getFlow(): Flow<PagingData<T>> = combine(
-        // Channel for ability to refresh by lifecycle action
-        refreshChannel
-            .receiveAsFlow()
-            .onStart { emit(Unit) }
-            .flatMapLatest { pagingDataFlow }
-            .onEach {
-                // Reset local state on list reload
-                accumulatedUpdates.update { emptyMap() }
-                accumulatedInserts.update { emptyMap() }
-                accumulatedDeletes.update { emptyMap() }
+    fun getFlow(): Flow<PagingData<T>> = refreshChannel
+        .receiveAsFlow()
+        .onStart { emit(Unit) }
+        .flatMapLatest { pagingDataFlow }
+        .cachedIn(scope)
+        .flatMapLatest { pagingData ->
+            // Reset local state on list reload, but not when the screen starts to collect the same data again
+            state.update { if (it.pagingData === pagingData) it else State(pagingData) }
+            state
+        }
+        .map { (pagingData, chatsUpdates, chatInserts, chatDeletes) ->
+            if (chatsUpdates.isEmpty() && chatInserts.isEmpty()) {
+                pagingData.map { mapper(it) }
+            } else {
+                val flow = pagingData
+                    .map { data -> mapper(data) }
+                    // An inserted item may also come with a page, it is shown once
+                    .filter { chatInserts.contains(itemId(it)).not() }
+
+                chatInserts.values
+                    .sortedBy { chat -> itemCreatedAt(chat) }
+                    .fold(flow) { acc, data ->
+                        acc.insertHeaderItem(item = data)
+                    }
             }
-            .cachedIn(scope),
-        accumulatedUpdates,
-        accumulatedInserts,
-        accumulatedDeletes
-    ) { pagingData, chatsUpdates, chatInserts, chatDeletes ->
-        if (chatsUpdates.isEmpty() && chatInserts.isEmpty()) {
-            pagingData.map { mapper(it) }
-        } else {
-            val flow = pagingData
-                .map { data -> mapper(data) }
-                // An inserted item may also come with a page, it is shown once
-                .filter { chatInserts.contains(itemId(it)).not() }
-
-            chatInserts.values
-                .sortedBy { chat -> itemCreatedAt(chat) }
-                .fold(flow) { acc, data ->
-                    acc.insertHeaderItem(item = data)
+                .filter { chatDeletes.contains(itemId(it)).not() }
+                .let { data ->
+                    if (chatsUpdates.isNotEmpty()) {
+                        data.map {
+                            chatsUpdates[itemId(it)] ?: it
+                        }
+                    } else {
+                        data
+                    }
                 }
         }
-            .filter { chatDeletes.contains(itemId(it)).not() }
-            .let { data ->
-                if (chatsUpdates.isNotEmpty()) {
-                    data.map {
-                        chatsUpdates[itemId(it)] ?: it
-                    }
-                } else {
-                    data
-                }
-            }
-    }
 
     fun getFlow(
         separators: SocketManager<I, T>.(PagingData<DataType.Data<T>>) -> PagingData<DataType>,
@@ -171,40 +162,36 @@ class SocketManager<I : Any, T : Any>(
     }
 
     private fun insert(id: Long, data: T) {
-        accumulatedInserts.update { updates ->
-            updates.plus(id to data)
-        }
-        // What was known about the item before is out of date
-        accumulatedUpdates.update { updates ->
-            updates.minus(id)
-        }
-        accumulatedDeletes.update { updates ->
-            updates.minus(id)
+        state.update { current ->
+            // What was known about the item before is out of date
+            current.copy(
+                updates = current.updates.minus(id),
+                inserts = current.inserts.plus(id to data),
+                deletes = current.deletes.minus(id)
+            )
         }
     }
 
     fun update(id: Long, data: T) {
-        accumulatedUpdates.update { updates ->
-            updates.plus(id to data)
+        state.update { current ->
+            current.copy(updates = current.updates.plus(id to data))
         }
     }
 
     fun delete(id: Long, data: T) {
-        accumulatedDeletes.update { updates ->
-            updates.plus(id to data)
+        state.update { current ->
+            current.copy(deletes = current.deletes.plus(id to data))
         }
     }
 
     fun cancelDelete(id: Long) {
-        accumulatedDeletes.update { updates ->
-            updates.minus(id)
+        state.update { current ->
+            current.copy(deletes = current.deletes.minus(id))
         }
     }
 
     fun mapUpdate(id: Long, data: I) {
-        accumulatedUpdates.update { updates ->
-            updates.plus(id to mapper(data))
-        }
+        update(id, mapper(data))
     }
 
     fun <S> subscribeUpdatesFromRemote(
@@ -270,6 +257,14 @@ class SocketManager<I : Any, T : Any>(
     fun cancel() {
         updatesSocketJob.get()?.cancel()
     }
+
+    // One value, so that nobody sees the old data without its changes when both are replaced
+    private data class State<I : Any, T : Any>(
+        val pagingData: PagingData<I> = PagingData.empty(),
+        val updates: Map<Long, T> = emptyMap(),
+        val inserts: Map<Long, T> = emptyMap(),
+        val deletes: Map<Long, T> = emptyMap()
+    )
 }
 
 private const val INITIAL_RESUBSCRIBE_DELAY = 1_000L

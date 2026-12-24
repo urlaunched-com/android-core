@@ -11,13 +11,18 @@ import androidx.paging.PagingState
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -83,14 +88,36 @@ class SocketManagerPagingTest {
     }
 
     @Test
-    fun `list does not change until the reload has finished`() = runTest {
-        val socketManager = createSocketManager(loadTime = LOAD_TIME)
-        val presenter = TestPresenter<Item>(StandardTestDispatcher(testScheduler))
-        backgroundScope.launch { socketManager.getFlow().collectLatest(presenter::collectFrom) }
+    fun `list does not change until the reload has finished`() {
+        val dispatchers = listOf<(TestCoroutineScheduler) -> CoroutineDispatcher>(
+            { StandardTestDispatcher(it) },
+            // Runs in place like Dispatchers.Main.immediate
+            { UnconfinedTestDispatcher(it) }
+        )
+
+        dispatchers.forEach { scopeDispatcher ->
+            dispatchers.forEach { screenDispatcher -> checkListDuringReload(scopeDispatcher, screenDispatcher) }
+        }
+    }
+
+    private fun checkListDuringReload(
+        scopeDispatcher: (TestCoroutineScheduler) -> CoroutineDispatcher,
+        screenDispatcher: (TestCoroutineScheduler) -> CoroutineDispatcher
+    ) = runTest {
+        remoteItems = listOf(Item(2), Item(1))
+        val socketManager = createSocketManager(
+            loadTime = LOAD_TIME,
+            scope = backgroundScope + scopeDispatcher(testScheduler)
+        )
+        val presenter = TestPresenter<Item>(screenDispatcher(testScheduler))
+        backgroundScope.launch(screenDispatcher(testScheduler)) {
+            socketManager.getFlow().collectLatest(presenter::collectFrom)
+        }
         advanceTimeBy(2 * LOAD_TIME)
         socketManager.handleSocketAction(id = 3, data = New(Item(3)))
         socketManager.delete(id = 1, data = Item(1))
         runCurrent()
+        assertEquals(listOf(Item(3), Item(2)), presenter.shownLists.last())
         presenter.shownLists.clear()
 
         remoteItems = listOf(Item(4), Item(3), Item(2))
@@ -158,14 +185,15 @@ class SocketManagerPagingTest {
         )
     }
 
-    private fun TestScope.createSocketManager(loadTime: Long = 0) = SocketManager(
-        pagingDataFlow = Pager(PagingConfig(pageSize = 10)) { RemoteItems(loadTime) }.flow,
-        mapper = { it },
-        itemId = { it.id },
-        itemCreatedAt = { it.createdAt },
-        scope = backgroundScope,
-        coroutineDispatcher = StandardTestDispatcher(testScheduler)
-    )
+    private fun TestScope.createSocketManager(loadTime: Long = 0, scope: CoroutineScope = backgroundScope) =
+        SocketManager(
+            pagingDataFlow = Pager(PagingConfig(pageSize = 10)) { RemoteItems(loadTime) }.flow,
+            mapper = { it },
+            itemId = { it.id },
+            itemCreatedAt = { it.createdAt },
+            scope = scope,
+            coroutineDispatcher = StandardTestDispatcher(testScheduler)
+        )
 
     private fun <T : Any> TestScope.present(pagingDataFlow: Flow<PagingData<T>>): () -> List<T> {
         val presenter = TestPresenter<T>(StandardTestDispatcher(testScheduler))
