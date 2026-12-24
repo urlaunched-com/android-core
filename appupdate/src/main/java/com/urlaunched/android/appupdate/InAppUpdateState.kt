@@ -7,7 +7,7 @@ sealed interface InAppUpdateState {
     /** There is a newer version: let the user choose between an update and later. */
     data object Optional : InAppUpdateState
 
-    /** The installed version is older than the required one: let the user do nothing but update. */
+    /** The app has decided that the update is required: let the user do nothing but update. */
     data object Required : InAppUpdateState
 
     /** The new version is downloaded: offer a restart, which installs it. */

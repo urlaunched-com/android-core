@@ -62,15 +62,26 @@ interface InAppUpdateManager {
 /**
  * Creates the manager. Keep one for the whole app.
  *
+ * The app decides which updates are required:
+ *
+ * ```
+ * // The oldest version that may still be used comes from a config
+ * isUpdateRequired = { update -> update.isInstalledVersionBelow(config.getOldestVersion()) }
+ *
+ * // Every update
+ * isUpdateRequired = { true }
+ *
+ * // Releases with a high priority
+ * isUpdateRequired = { update -> update.priority >= 4 }
+ * ```
+ *
  * @param promptInterval for how long an update that is not required is not offered again
- * @param getRequiredVersion the oldest version that may still be used, for example from the remote config. The user has
- * to update if the installed version name is lower: "2.3" allows all of 2.3.x and forbids 2.2.9. Null, a blank value or
- * anything but numbers with dots never forces an update, so return null if the version cannot be read.
+ * @param isUpdateRequired tells whether the user has to install the update. It is asked at each check that finds one.
  */
 fun createInAppUpdateManager(
     context: Context,
     promptInterval: Duration,
-    getRequiredVersion: suspend () -> String?
+    isUpdateRequired: suspend (update: AvailableUpdate) -> Boolean
 ): InAppUpdateManager {
     val appContext = context.applicationContext
 
@@ -79,6 +90,6 @@ fun createInAppUpdateManager(
         updatePromptStore = UpdatePromptStoreImpl(appContext),
         installedVersion = appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName.orEmpty(),
         promptInterval = promptInterval,
-        getRequiredVersion = getRequiredVersion
+        isUpdateRequired = isUpdateRequired
     )
 }

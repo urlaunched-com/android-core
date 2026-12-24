@@ -4,7 +4,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import com.urlaunched.android.appupdate.decision.decideUpdate
 import com.urlaunched.android.appupdate.decision.isPromptDue
-import com.urlaunched.android.appupdate.decision.isVersionOlder
+import com.urlaunched.android.appupdate.play.PlayUpdate
 import com.urlaunched.android.appupdate.play.PlayUpdateStatus
 import com.urlaunched.android.appupdate.play.PlayUpdates
 import com.urlaunched.android.appupdate.store.UpdatePromptStore
@@ -21,7 +21,7 @@ internal class InAppUpdateManagerImpl(
     private val installedVersion: String,
     private val promptInterval: Duration,
     private val getCurrentTimeMillis: () -> Long = System::currentTimeMillis,
-    private val getRequiredVersion: suspend () -> String?
+    private val isUpdateRequired: suspend (update: AvailableUpdate) -> Boolean
 ) : InAppUpdateManager {
     private val _state = MutableStateFlow<InAppUpdateState>(InAppUpdateState.None)
     override val state: StateFlow<InAppUpdateState> = _state.asStateFlow()
@@ -30,7 +30,7 @@ internal class InAppUpdateManagerImpl(
 
     override suspend fun checkForUpdate() = checkMutex.withLock {
         val update = playUpdates.findUpdate() ?: return@withLock
-        val isRequired = isVersionOlder(installedVersion, getRequiredVersion())
+        val isRequired = update.status != PlayUpdateStatus.NONE && isUpdateRequired(update.toAvailableUpdate())
         val currentTimeMillis = getCurrentTimeMillis()
         val isPromptDue = isPromptDue(
             lastPromptTimeMillis = updatePromptStore.getLastPromptTimeMillis(),
@@ -78,4 +78,11 @@ internal class InAppUpdateManagerImpl(
     override fun completeUpdate() {
         playUpdates.completeUpdate()
     }
+
+    private fun PlayUpdate.toAvailableUpdate() = AvailableUpdate(
+        versionCode = versionCode,
+        priority = priority,
+        stalenessDays = stalenessDays,
+        installedVersion = installedVersion
+    )
 }

@@ -14,6 +14,9 @@ internal interface PlayUpdates {
 /** Starts one update at most, like the `AppUpdateInfo` behind it. */
 internal interface PlayUpdate {
     val status: PlayUpdateStatus
+    val versionCode: Int
+    val priority: Int
+    val stalenessDays: Int?
 
     fun startImmediate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean
 

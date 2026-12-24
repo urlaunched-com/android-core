@@ -19,7 +19,7 @@ class InAppUpdateManagerTest {
     private val launcher = mockk<ActivityResultLauncher<IntentSenderRequest>>()
     private val playUpdates = FakePlayUpdates()
     private val updatePromptStore = FakeUpdatePromptStore()
-    private var requiredVersion: String? = null
+    private var isUpdateRequired: suspend (AvailableUpdate) -> Boolean = { false }
     private var currentTimeMillis = 1_700_000_000_000
 
     private var updateManager = createManager()
@@ -58,7 +58,7 @@ class InAppUpdateManagerTest {
 
     @Test
     fun `required update opens over the screen and stays required when the user cancels it`() = runTest {
-        requiredVersion = "1.3"
+        isUpdateRequired = { true }
 
         updateManager.checkForUpdate()
         assertEquals(InAppUpdateState.Required, updateManager.state.value)
@@ -71,20 +71,42 @@ class InAppUpdateManagerTest {
     }
 
     @Test
-    fun `blank or broken required version leaves the update optional`() = runTest {
-        listOf(null, "", "latest").forEach { version ->
-            requiredVersion = version
-            updateManager.checkForUpdate()
-            assertEquals("$version", InAppUpdateState.Optional, updateManager.state.value)
+    fun `app decides with the facts about the update`() = runTest {
+        val updates = mutableListOf<AvailableUpdate>()
+        isUpdateRequired = { update ->
+            updates += update
+            update.isInstalledVersionBelow("1.3")
+        }
+
+        updateManager.checkForUpdate()
+
+        assertEquals(InAppUpdateState.Required, updateManager.state.value)
+        with(updates.single()) {
+            assertEquals(5, versionCode)
+            assertEquals(4, priority)
+            assertEquals(7, stalenessDays)
+            assertEquals("1.2.0", installedVersion)
+            assertTrue(isInstalledVersionBelow("1.2.1"))
+            listOf("1.2", null, "", "latest").forEach { assertFalse("$it", isInstalledVersionBelow(it)) }
         }
     }
 
     @Test
-    fun `update is not required any more when the required version is lowered`() = runTest {
-        requiredVersion = "1.3"
+    fun `app is not asked without an update`() = runTest {
+        isUpdateRequired = { error("There is no update") }
+        playUpdates.status = PlayUpdateStatus.NONE
+
         updateManager.checkForUpdate()
 
-        requiredVersion = "1.2"
+        assertEquals(InAppUpdateState.None, updateManager.state.value)
+    }
+
+    @Test
+    fun `update is not required any more when the app changes its mind`() = runTest {
+        isUpdateRequired = { true }
+        updateManager.checkForUpdate()
+
+        isUpdateRequired = { false }
         updateManager.postponeUpdate()
         updateManager.checkForUpdate()
 
@@ -108,7 +130,7 @@ class InAppUpdateManagerTest {
 
     @Test
     fun `update that is downloaded already is installed at once`() = runTest {
-        requiredVersion = "1.3"
+        isUpdateRequired = { true }
         playUpdates.status = PlayUpdateStatus.DOWNLOADED
         updateManager.checkForUpdate()
 
@@ -129,7 +151,7 @@ class InAppUpdateManagerTest {
 
     @Test
     fun `state stays when Google Play does not answer`() = runTest {
-        requiredVersion = "1.3"
+        isUpdateRequired = { true }
         updateManager.checkForUpdate()
 
         playUpdates.status = null
@@ -144,7 +166,7 @@ class InAppUpdateManagerTest {
         installedVersion = "1.2.0",
         promptInterval = 1.days,
         getCurrentTimeMillis = { currentTimeMillis },
-        getRequiredVersion = { requiredVersion }
+        isUpdateRequired = { isUpdateRequired(it) }
     )
 
     private class FakeUpdatePromptStore : UpdatePromptStore {
@@ -170,6 +192,10 @@ class InAppUpdateManagerTest {
         }
 
         private inner class FakePlayUpdate(override val status: PlayUpdateStatus) : PlayUpdate {
+            override val versionCode = 5
+            override val priority = 4
+            override val stalenessDays = 7
+
             override fun startImmediate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean {
                 calls += "immediate"
                 return canStart

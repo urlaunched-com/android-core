@@ -4,6 +4,12 @@ plugins {
 
 android {
     namespace = 'com.urlaunched.android.appupdate'
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -21,4 +27,5 @@ dependencies {
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.robolectric
 }

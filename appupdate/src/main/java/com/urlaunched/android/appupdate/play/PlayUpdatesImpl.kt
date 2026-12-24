@@ -59,6 +59,9 @@ internal class PlayUpdatesImpl(private val appUpdateManager: AppUpdateManager) :
 
             else -> PlayUpdateStatus.NONE
         }
+        override val versionCode: Int = info.availableVersionCode()
+        override val priority: Int = info.updatePriority()
+        override val stalenessDays: Int? = info.clientVersionStalenessDays()
 
         override fun startImmediate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean =
             start(launcher, AppUpdateType.IMMEDIATE)

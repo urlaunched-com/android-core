@@ -35,7 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ImageGallery`: `initialPage`
 - `Dimens`: `iconSize` tokens
 - Artifact `appupdate`: `createInAppUpdateManager` finds updates in Google Play and tells whether they are optional or
-  required by the version that the app gives
+  required. The app decides that for each `AvailableUpdate`, for example by the oldest version that it still supports
 - `common`: `validateEmail` and `validatePassword`, the `ValidationResult` tells what is wrong
 - `common`: `NotificationHelper` creates channels, shows a notification and tells whether notifications are enabled
 - `common`: `IntentHelper.openDialer` and `IntentHelper.openNotificationSettings`
