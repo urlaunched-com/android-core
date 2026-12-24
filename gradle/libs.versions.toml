@@ -33,6 +33,7 @@ pagingComposeVersion = "3.3.2"
 # testDependencies
 junitVersion = "4.13.2"
 junitKtxVersion = "1.2.1"
+mockkVersion = "1.14.2"
 
 # composePlaceholder
 composePlaceholderVersion = "1.0.8"
@@ -149,6 +150,7 @@ pagingDependencies-compose = { module = "androidx.paging:paging-compose", versio
 testDependencies-junit = { module = "junit:junit", version.ref = "junitVersion" }
 testDependencies-junitExt = { module = "androidx.test.ext:junit-ktx", version.ref = "junitKtxVersion" }
 testDependencies-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesVersion" }
+testDependencies-mockk = { module = "io.mockk:mockk", version.ref = "mockkVersion" }
 testDependencies-compose = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "composeVersion" }
 
 composePlaceholder-core = { module = "com.eygraber:compose-placeholder", version.ref = "composePlaceholderVersion" }

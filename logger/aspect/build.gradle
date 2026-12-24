@@ -36,6 +36,13 @@ android {
         jvmTarget = '17'
     }
 
+    testOptions {
+        unitTests.all {
+            // Weaves the aspect into the test classes
+            jvmArgumentProviders.add({ ["-javaagent:${configurations.aspectjAgent.singleFile}"] } as CommandLineArgumentProvider)
+        }
+    }
+
     mavenPublishing {
         // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
         // the first parameter represents whether to publish a sources jar
@@ -47,6 +54,10 @@ android {
 metalava {
     sourcePaths.setFrom("src/main")
     filename.set("api/current.api")
+}
+
+configurations {
+    aspectjAgent
 }
 
 dependencies {
@@ -66,4 +77,10 @@ dependencies {
     // Local modules
     implementation project(":common")
     implementation project(":logger:annotations")
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+    aspectjAgent libs.aspectjweaver
 }

@@ -5,20 +5,17 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import com.urlaunched.android.common.pagination.PagingFlowWithMeta
 import com.urlaunched.android.common.response.Response
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.flow
 import org.aspectj.lang.JoinPoint
 import org.aspectj.lang.ProceedingJoinPoint
 import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.annotation.Before
 import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.intercepted
+import kotlin.coroutines.jvm.internal.CoroutineStackFrame
 
 @Aspect
 class KotlinAspect {
@@ -26,106 +23,115 @@ class KotlinAspect {
         "execution(public * *..*ViewModel.*(..)) && " + "!execution(* *..*ViewModel.access$*(..)) && " + "!execution(* *..*ViewModel.getUiState(..)) && " + "!execution(* *..*ViewModel.getSideEffect(..)) && " + "!execution(* *..*ViewModel.*showSnackbar*(..)) && " + "!execution(* *..*ViewModel.*showSnackBar*(..)) && " + "!execution(* *..*ViewModel.*onPassword*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)"
     )
     fun log(joinPoint: JoinPoint?) {
-        val methodName = joinPoint?.signature?.name
-        val paramValues = joinPoint?.args?.map { it?.toString() }?.toList()
-
-        val methodWithParams = "$methodName(${
-            paramValues?.mapIndexed { index, arg -> "param${index + 1} = $arg" }
-                ?.filter { it.contains("Continuation").not() }
-                ?.joinToString(", ")
-        })"
-
-        Firebase.crashlytics.log(methodWithParams)
+        Firebase.crashlytics.log(joinPoint.toLogMessage())
     }
 
-    @Around("execution(public * *..*UseCase.*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
-    fun invokeUseCase(joinPoint: ProceedingJoinPoint?): Any? {
-        val methodName = joinPoint?.signature?.name
-        val args = joinPoint?.args
+    // The bodies of the @Around methods are copied into the use cases, so the code that needs private classes is in separate methods.
+    // A suspend function is recognized by its signature, because a suspend lambda in the arguments is a Continuation too
+    @Around("execution(public java.lang.Object *..*UseCase.*(.., kotlin.coroutines.Continuation)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
+    fun invokeSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? = proceedSuspendUseCase(joinPoint)
 
-        val methodWithParams = "$methodName(${
-            args?.mapIndexed { index, arg -> "param${index + 1} = $arg" }
-                ?.filter { it.contains("Continuation").not() }
-                ?.joinToString(", ")
-        })"
+    // Only the exact return types, because the result is replaced with another Flow. An override with its own type
+    // matches the type of the overridden method too, so it is excluded separately.
+    // $default is generated for default arguments, it calls the use case itself and doesn't have its annotations
+    @Around("(execution(public kotlinx.coroutines.flow.Flow *..*UseCase.*(..)) || execution(public com.urlaunched.android.common.pagination.PagingFlowWithMeta *..*UseCase.*(..))) && !execution((kotlinx.coroutines.flow.Flow+ && !kotlinx.coroutines.flow.Flow) *..*UseCase.*(..)) && !execution(* *..*UseCase.*\$default(..)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
+    fun invokeUseCase(joinPoint: ProceedingJoinPoint?): Any? = proceedFlowUseCase(joinPoint)
 
-        val originalContinuation = args?.firstOrNull { it is Continuation<*> }
+    private fun proceedSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? {
+        val args = joinPoint.args
+        val continuation = args.last() as Continuation<Any?>
 
-        if (originalContinuation != null) {
-            (originalContinuation as? Continuation<Any?>)?.let { continuation ->
-                val wrappedContinuation = object : Continuation<Any?> {
-                    override val context = continuation.context
+        if (!continuation.isResumedBy(joinPoint)) {
+            args[args.lastIndex] = LoggingContinuation(
+                continuation = continuation,
+                joinPoint = joinPoint.staticPart,
+                message = joinPoint.toLogMessage()
+            )
+        }
 
-                    override fun resumeWith(result: Result<Any?>) {
-                        result.fold(
-                            onSuccess = { continuationResult ->
-                                when (continuationResult) {
-                                    is Response.Success<*> -> {
-                                        Firebase.crashlytics.log(
-                                            "$methodWithParams ${
-                                                SUCCESS.format(
-                                                    continuationResult.toString().substringAfter("Success(data=")
-                                                        .substringBeforeLast(")")
-                                                )
-                                            }"
-                                        )
-                                    }
+        return joinPoint.proceed(args)
+    }
 
-                                    is Response.Error<*> -> {
-                                        Firebase.crashlytics.log(
-                                            "$methodWithParams ${ERROR.format(continuationResult.error)}"
-                                        )
-                                    }
+    // After every suspension the compiled use case calls itself with its own continuation.
+    // Wrapping that one again would start the use case from the beginning.
+    // Frames of the same class are skipped, because a recursive use case has one for each call
+    private fun Continuation<*>.isResumedBy(joinPoint: JoinPoint): Boolean {
+        val callerFrame = generateSequence(this as? CoroutineStackFrame) { it.callerFrame }
+            .firstOrNull { it.javaClass != javaClass }
 
-                                    else -> {
-                                        // Do nothing
-                                    }
-                                }
-                            },
-                            onFailure = { _ ->
-                                // Do nothing
-                            }
-                        )
+        return callerFrame is LoggingContinuation && callerFrame.joinPoint === joinPoint.staticPart
+    }
 
-                        continuation.resumeWith(result)
-                    }
-                }
-                args[args.indexOf(originalContinuation)] = wrappedContinuation
+    private fun proceedFlowUseCase(joinPoint: ProceedingJoinPoint?): Any? = when (val result = joinPoint?.proceed()) {
+        // It never completes and can be read as a state, so it isn't wrapped
+        is SharedFlow<*> -> {
+            result
+        }
+
+        is Flow<*> -> {
+            result.logFirstPagingData(joinPoint.toLogMessage())
+        }
+
+        is PagingFlowWithMeta<*, *> -> {
+            Firebase.crashlytics.log(joinPoint.toLogMessage())
+            result
+        }
+
+        else -> {
+            result
+        }
+    }
+
+    // Arguments and results can hold personal data, so only the class and the method name are logged.
+    // The class name comes from the source file, because R8 can rename the class itself
+    private fun JoinPoint?.toLogMessage(): String {
+        val className = this?.sourceLocation?.fileName?.substringBeforeLast(".")
+        val methodName = this?.signature?.name
+
+        return "$className.$methodName()"
+    }
+
+    private fun <T> Flow<T>.logFirstPagingData(message: String): Flow<T> = flow {
+        var isLogged = false
+
+        collect { data ->
+            if (!isLogged && data is PagingData<*>) {
+                isLogged = true
+                Firebase.crashlytics.log(message)
             }
 
-            return joinPoint?.proceed(args)
-        } else {
-            val result = joinPoint?.proceed(args)
+            emit(data)
+        }
+    }
 
-            when (result) {
-                is Flow<*> -> {
-                    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-                    scope.launch {
-                        try {
-                            result.first()?.let { data ->
-                                if (data is PagingData<*>) {
-                                    Firebase.crashlytics.log(methodWithParams)
-                                }
-                            }
-                        } finally {
-                            scope.cancel()
-                        }
-                    }
+    private class LoggingContinuation(
+        private val continuation: Continuation<Any?>,
+        val joinPoint: JoinPoint.StaticPart,
+        private val message: String
+    ) : Continuation<Any?>, CoroutineStackFrame {
+        override val context = continuation.context
+        override val callerFrame = continuation as? CoroutineStackFrame
 
-                    scope.coroutineContext[Job]?.invokeOnCompletion {
-                        scope.cancel()
-                    }
+        override fun getStackTraceElement(): StackTraceElement? = null
+
+        override fun resumeWith(result: Result<Any?>) {
+            when (val response = result.getOrNull()) {
+                is Response.Success<*> -> {
+                    Firebase.crashlytics.log("$message $SUCCESS_RESULT")
                 }
 
-                is PagingFlowWithMeta<*, *> -> {
-                    Firebase.crashlytics.log(methodWithParams)
+                is Response.Error<*> -> {
+                    Firebase.crashlytics.log("$message ${ERROR.format(response.error.code)}")
                 }
             }
 
-            return result
+            // The use case can finish on any thread, the caller has to continue on its own dispatcher
+            continuation.intercepted().resumeWith(result)
         }
     }
 }
 
+@Deprecated("Results are not logged anymore")
 const val SUCCESS = "Success: %s"
 const val ERROR = "Error: %s"
+private const val SUCCESS_RESULT = "Success"
