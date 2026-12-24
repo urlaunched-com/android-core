@@ -68,6 +68,59 @@ class RemotePagingSourceTest {
         assertEquals(emptyList<String>(), logs)
     }
 
+    @Test
+    fun `list opened in the middle loads back to the first page and stops there`() = runTest {
+        assertEquals(listOf(3, 2, 1), pagesLoadedBack(remotePagingSource(initialPage = 3) { _, _ -> fullPage() }))
+        assertEquals(listOf(1), pagesLoadedBack(remotePagingSource { _, _ -> fullPage() }))
+    }
+
+    @Test
+    fun `there is no page before the zero page`() = runTest {
+        assertEquals(listOf(0), pagesLoadedBack(remotePagingSource(initialPage = 0) { _, _ -> fullPage() }))
+    }
+
+    @Test
+    fun `list opened in the middle can go back to the zero page`() = runTest {
+        val source = remotePagingSource(initialPage = 2, firstPage = 0) { _, _ -> fullPage() }
+
+        assertEquals(listOf(2, 1, 0), pagesLoadedBack(source))
+    }
+
+    @Test
+    fun `error keeps everything the server told`() = runTest {
+        val error = ErrorData(code = 422, message = "Invalid", errorKeys = listOf("name"))
+        val result = remotePagingSource<String> { _, _ -> Response.Error(error) }.load(refreshParams(key = null))
+        val exception = (result as LoadResult.Error).throwable as PagingException
+
+        assertEquals(error, exception.error)
+        assertEquals("Invalid", exception.message)
+    }
+
+    @Test
+    fun `error without a message is not shown as null`() = runTest {
+        val source = remotePagingSource<String> { _, _ -> Response.Error(ErrorData(code = 500, message = null)) }
+        val result = source.load(refreshParams(key = null)) as LoadResult.Error
+
+        assertEquals("", result.throwable.message)
+    }
+
+    private fun fullPage() = Response.Success(listOf("first", "second"))
+
+    private suspend fun pagesLoadedBack(source: RemotePagingSource<String>): List<Int> {
+        val pages = mutableListOf<Int>()
+        var result = source.load(refreshParams(key = null)) as LoadResult.Page
+        // The page after the loaded one tells which one it was
+        pages += checkNotNull(result.nextKey) - 1
+
+        while (result.prevKey != null && pages.size < 10) {
+            val params = LoadParams.Prepend(checkNotNull(result.prevKey), loadSize = 2, placeholdersEnabled = false)
+            result = source.load(params) as LoadResult.Page
+            pages += checkNotNull(result.nextKey) - 1
+        }
+
+        return pages
+    }
+
     private suspend fun load(key: Int?, items: List<String>) =
         remotePagingSource { _, _ -> Response.Success(items) }.load(refreshParams(key))
 

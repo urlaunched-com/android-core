@@ -1,6 +1,8 @@
 package com.urlaunched.android.common.navigation
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
@@ -14,7 +16,7 @@ import com.urlaunched.android.common.lifecycle.HandleLifecycleEvents
 @Composable
 internal fun LogScreenEvents(route: String) {
     val routeName = route.split("/").first()
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current.findActivity()
 
     HandleLifecycleEvents(
         lifecycleOwner = LocalLifecycleOwner.current,
@@ -28,12 +30,12 @@ internal fun LogScreenEvents(route: String) {
 
     DisposableEffect(route) {
         val trace = FirebasePerformance.getInstance().newTrace(routeName).apply { start() }
-        val recorder = FrameMetricsRecorder(activity).apply { start() }
+        val recorder = activity?.let { FrameMetricsRecorder(it).apply { start() } }
 
         onDispose {
-            val metrics = recorder.stop()
+            val metrics = recorder?.stop()
 
-            if (metrics.isAvailable) {
+            if (metrics?.isAvailable == true) {
                 val frameMetrics = metrics.get()
                 trace.putMetric(FROZEN_FRAMES_TAG, frameMetrics.frozenFrames.toLong())
                 trace.putMetric(SLOW_FRAMES_TAG, frameMetrics.slowFrames.toLong())
@@ -43,6 +45,13 @@ internal fun LogScreenEvents(route: String) {
             trace.stop()
         }
     }
+}
+
+// The context of the composition may be a wrapper, for example one with another locale
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 const val FROZEN_FRAMES_TAG = "frozen_frames"

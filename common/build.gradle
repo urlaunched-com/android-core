@@ -52,6 +52,7 @@ android {
 dependencies {
     // Android
     implementation libs.androidCoreDependencies.core
+    // The crop activity of uCrop needs AppCompat but does not declare it
     implementation libs.androidCoreDependencies.appcompat
     implementation libs.androidCoreDependencies.lifecycle
 
@@ -63,14 +64,8 @@ dependencies {
     // Jetpack Compose
     implementation libs.composeDependencies.composeActivity
     implementation libs.composeDependencies.composeUi
-    implementation libs.composeDependencies.composePreview
-    implementation libs.composeDependencies.composeMaterial3
-    implementation libs.composeDependencies.composeMaterial2
     implementation libs.composeDependencies.composeNavigation
-    implementation libs.composeDependencies.composeConstraintLayout
     implementation libs.composeDependencies.lifecycleRuntime
-    debugImplementation libs.composeDependencies.composeUiTooling
-    debugImplementation libs.composeDependencies.composeUiTestManifest
 
     // Firebase
     implementation platform(libs.firebaseDependencies.bom)
@@ -79,14 +74,12 @@ dependencies {
 
     // Paging
     implementation libs.pagingDependencies.core
-    implementation libs.pagingDependencies.compose
 
     // Coil
     implementation libs.composeCoil.core
 
     // Data store
     implementation libs.datastoreDependencies.datastoreCore
-    implementation libs.datastoreDependencies.datastore
 
     // Browser
     implementation libs.browserDependencies.core
@@ -100,9 +93,6 @@ dependencies {
 
     // Accompanist
     implementation libs.composeAccompanist.navigation
-
-    // Kotlin reflect
-    implementation libs.kotlin.reflect
 
     // Test
     testImplementation libs.testDependencies.junit

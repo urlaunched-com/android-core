@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - License file, the library was already published under the Apache License 2.0
 - README, this changelog and descriptions of the artifacts in their POM files
 - Every pull request is built, tested and compared with the saved public API in `<module>/api/`
+- `Response.onError` and `Response.fold`
+- `PagingException`, the error of a page that `RemotePagingSource` could not load. It keeps the whole `ErrorData`, its
+  message is the message of the server as before
+- `remotePagingSource`: the parameter `firstPage` for a server that counts its pages from 0
+- `ModelSynchronizer`: the parameter `cacheResult` of `synchronize` and `synchronizeRelated` for paging flows, `false`
+  when the flow is changed further and cached after that
+- `DownloadImageHelper.downloadImage`: the parameter `extension`
+- `FileHelper.getVideoDownloadFolderPath`
 - `network`: `Call.executeCancellable` runs an OkHttp call on the IO dispatcher, cancels it with the coroutine and
   closes the response (#156)
 - `network`: `ActionCableSocket.close()`, and `getHeaders` and `keepConnectionMillis` in
@@ -19,6 +27,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ### Changed
 
+- `CoilCacheHelper.extractImageFromCachesOrDownloadFile` returns a temporary copy of the image and leaves the file in
+  the cache of Coil. `FileHelper.deleteTempFilesFromCache` deletes this copy
+- `FileHelper.deleteTempFilesFromCache` deletes only the temporary files that the library has created, before it deleted
+  every file with `temp_` in its name
+- `DownloadImageHelper` takes the extension of the file from the link when it is an image extension, before it was
+  always `jpg`
+- `CompressImageUtil` decodes an image that is far too big for the target size in a smaller size, with the default
+  values from 40 megapixels
+- `ModelSynchronizer`: `synchronize` and `synchronizeRelated` for paging flows publish a loaded item again only when it
+  differs from the one they published before. After a refresh that brings the same item as before, an update received in
+  between stays visible
+- `common` and `synchronizer-core` have fewer runtime dependencies: `common` without Material 3, ConstraintLayout, Paging
+  Compose and `kotlin-reflect`, `synchronizer-core` without AppCompat, Core KTX and Lifecycle. They never were on the
+  compile classpath of an app
 - `network`: code 1025 (`INTERNET_CONNECTION_ERROR`) covers every connection failure. TLS problems, connection resets
   and call timeouts had the code 1024 before and were reported to Crashlytics, now no connection failure is reported
   (#156)
@@ -39,6 +61,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `tempattachments`: a bitmap is uploaded as PNG or WebP if this is its media type, otherwise as JPEG with the content
   type `image/jpeg`. Before, it was always JPEG with the declared type (#156)
 
+### Deprecated
+
+- `FileHelper.getVideDownloadFolderPath`, use `getVideoDownloadFolderPath`
+
 ### Removed
 
 - **Breaking:** the artifacts `pdf` and `player`. If you need them, copy the code from
@@ -46,6 +72,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ### Fixed
 
+- `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
+- `Int?.formatNumber` returns "—" for `null` instead of an exception
+- `SocketManager`:
+  - a reload clears the deleted items, and the list does not change until the new data has come
+  - an item that comes with an event and with a page is shown once
+  - a `New` event shows a deleted item again
+  - a date separator is added between the same days of different years
+  - parallel calls of `subscribeUpdatesFromRemote` leave one subscription
+- `RemotePagingSource`:
+  - a list that is opened at the page 0 does not request the page -1
+  - the message of an error without a message is empty, before it was the text "null"
+- `ModelSynchronizer`:
+  - events that come quickly one after another or in parallel are not lost
+  - a deleted item is found by its id, also when it has changed
+  - a cancelled delete does not crash when the list became shorter and does not add an item that is already back
+  - the paging flows listen to events from the first collection until their scope is cancelled, before a flow that nobody
+    collected listened too
+  - old updates do not cover reloaded items
+- `FilePickerHelper`:
+  - `createFileFromUri` and `getVideoThumbnail` return `null` when they fail, before the result could be an empty or a
+    deleted file
+  - the extension is the part after the last dot, a name without a dot has none
+- `DownloadImageHelper` has timeouts, does not save the body of an unsuccessful answer as an image and stops when it is
+  cancelled
+- Copies, downloads and compressed images that fail leave no partial files
+- `FileHelper.moveFileToDirectory` creates the output directory and does not throw when the source file is missing,
+  `FileHelper.clearDirectory` returns `false` when a file could not be deleted
+- `CompressImageUtil` returns `null` for a file that is not an image instead of an exception
+- `PickMultipleFilesContract` offers only files that can be opened
+- `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
+  link, the settings or the shared text
+- `HandleLifecycleEvents` calls the lambdas of the last composition, and `onAny` is called for every event
+- `hasDestinationInStack` does not match a route that only starts with the same letters
+- The navigation wrappers work when the context is not the activity itself, for example with another locale
+- `createDataStoreSerializer` ignores fields that the model does not have anymore, before all saved data was lost
 - `network`: a request does not fail anymore if Crashlytics is not set up in the app (#156)
 - `network`: a 422 response without a JSON object had the code 1026 instead of 422, and quotes were removed from the
   texts of validation errors (#156)

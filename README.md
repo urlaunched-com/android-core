@@ -43,7 +43,8 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | compileSdk | 35 | all Android artifacts |
 | Java target | 17 | all artifacts |
 | Kotlin | 2.1.20, the app needs 2.0 or newer | all artifacts |
-| Compose | 1.7.3, Material 3 1.4.0 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Compose | 1.7.3 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Material 3 | 1.4.0 | `design`, `snapshottesting` |
 | Firebase BoM | 34.7.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
 | Google Play Billing | 7.1.1 | `purchase-data` |
 | ktlint | 1.3.1 | `ktlintrules` |

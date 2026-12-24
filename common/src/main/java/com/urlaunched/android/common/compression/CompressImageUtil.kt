@@ -8,16 +8,18 @@ import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
-import okio.use
+import com.urlaunched.android.common.files.copyFrom
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileOutputStream
 import java.util.UUID
 
 object CompressImageUtil {
     private const val DEFAULT_TARGET_SIZE_BYTES: Long = 5 * 1000 * 1000
     private const val DEFAULT_MIN_HEIGHT = 1080
     private const val DEFAULT_MIN_WIDTH = 1920
+
+    // Only an image that is far too big for the target size is decoded smaller, 40 megapixels and more by default
+    private const val PIXELS_PER_TARGET_BYTE = 2
 
     fun compressImage(
         input: File,
@@ -48,9 +50,13 @@ object CompressImageUtil {
         }
 
         val compressedFile = File(outDir, "compressed_${UUID.randomUUID()}.jpg")
-        val originalBitmap = context.contentResolver.openInputStream(input).use { inputStream ->
-            BitmapFactory.decodeStream(inputStream)
-        }
+        val minPixels = minWidth.toLong() * minHeight
+        val originalBitmap = decodeBitmap(
+            input = input,
+            context = context,
+            targetSize = targetSize,
+            minPixels = minPixels
+        ) ?: return null
 
         val orientation = context.contentResolver.openInputStream(input)?.use { inputStream ->
             val exif = ExifInterface(inputStream)
@@ -62,42 +68,65 @@ object CompressImageUtil {
         var targetWidth = rotatedBitmap.width
         var targetHeight = rotatedBitmap.height
 
-        var resizedBitmap = rotatedBitmap.scale(targetWidth, targetHeight)
+        var resizedBitmap = rotatedBitmap
+        val byteArrayOutputStream = ByteArrayOutputStream()
 
-        return ByteArrayOutputStream().use { byteArrayOutputStream ->
-            var fileSize: Long
+        try {
+            resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, byteArrayOutputStream)
 
-            do {
+            while (byteArrayOutputStream.size() > targetSize) {
+                targetWidth = (targetWidth * 0.9).toInt()
+                targetHeight = (targetHeight * 0.9).toInt()
+
+                if (targetWidth.toLong() * targetHeight < minPixels) {
+                    return null
+                }
+
+                if (resizedBitmap != rotatedBitmap) {
+                    resizedBitmap.recycle()
+                }
+                resizedBitmap = rotatedBitmap.scale(targetWidth, targetHeight)
+
                 byteArrayOutputStream.reset()
                 resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, byteArrayOutputStream)
-
-                val byteArray = byteArrayOutputStream.toByteArray()
-                fileSize = byteArray.size.toLong()
-
-                if (fileSize > targetSize) {
-                    targetWidth = (targetWidth * 0.9).toInt()
-                    targetHeight = (targetHeight * 0.9).toInt()
-
-                    if (targetWidth * targetHeight < minWidth * minHeight) {
-                        break
-                    }
-
-                    resizedBitmap = rotatedBitmap.scale(targetWidth, targetHeight)
-                }
-            } while (fileSize > targetSize)
-
-            if (fileSize > targetSize) {
-                resizedBitmap.recycle()
-                return null
             }
-
-            FileOutputStream(compressedFile).use { fos ->
-                fos.write(byteArrayOutputStream.toByteArray())
-            }
-
+        } finally {
             resizedBitmap.recycle()
+            rotatedBitmap.recycle()
+        }
 
-            compressedFile
+        compressedFile.copyFrom(byteArrayOutputStream.toByteArray().inputStream())
+        return compressedFile
+    }
+
+    private fun decodeBitmap(input: Uri, context: Context, targetSize: Long, minPixels: Long): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(input)?.use { inputStream ->
+            BitmapFactory.decodeStream(inputStream, null, options)
+        }
+
+        options.inJustDecodeBounds = false
+        options.inSampleSize = calculateSampleSize(
+            width = options.outWidth,
+            height = options.outHeight,
+            targetSize = targetSize,
+            minPixels = minPixels
+        )
+
+        return context.contentResolver.openInputStream(input)?.use { inputStream ->
+            BitmapFactory.decodeStream(inputStream, null, options)
+        }
+    }
+
+    /** The largest power of two by which both sides can be divided so that enough pixels are left. */
+    internal fun calculateSampleSize(width: Int, height: Int, targetSize: Long, minPixels: Long): Int {
+        var sampleSize = 1
+        while (true) {
+            val nextSampleSize = sampleSize * 2
+            val pixels = (width / nextSampleSize).toLong() * (height / nextSampleSize)
+            if (pixels <= 0 || pixels < minPixels || pixels / PIXELS_PER_TARGET_BYTE < targetSize) return sampleSize
+
+            sampleSize = nextSampleSize
         }
     }
 

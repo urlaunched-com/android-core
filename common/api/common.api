@@ -24,7 +24,8 @@ public final class com/urlaunched/android/common/coil/CoilExtensionsKt {
 public final class com/urlaunched/android/common/coil/DownloadImageHelper {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/urlaunched/android/common/coil/DownloadImageHelper;
-	public final fun downloadImage (Ljava/lang/String;Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun downloadImage (Ljava/lang/String;Landroid/content/Context;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun downloadImage$default (Lcom/urlaunched/android/common/coil/DownloadImageHelper;Ljava/lang/String;Landroid/content/Context;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/urlaunched/android/common/compression/CompressImageUtil {
@@ -65,6 +66,7 @@ public final class com/urlaunched/android/common/files/FileHelper {
 	public final fun getFileByName (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;
 	public final fun getFileByName (Ljava/io/File;Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;
 	public final fun getVideDownloadFolderPath (Landroid/content/Context;)Ljava/lang/String;
+	public final fun getVideoDownloadFolderPath (Landroid/content/Context;)Ljava/lang/String;
 	public final fun moveFileToDirectory (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/io/File;)V
 	public static synthetic fun moveFileToDirectory$default (Lcom/urlaunched/android/common/files/FileHelper;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/io/File;ILjava/lang/Object;)V
 }
@@ -253,6 +255,12 @@ public final class com/urlaunched/android/common/pagination/FilterUniqueKt {
 	public static final fun filterUnique (Landroidx/paging/PagingData;Lkotlin/jvm/functions/Function1;)Landroidx/paging/PagingData;
 }
 
+public final class com/urlaunched/android/common/pagination/PagingException : java/lang/Exception {
+	public static final field $stable I
+	public fun <init> (Lcom/urlaunched/android/common/response/ErrorData;)V
+	public final fun getError ()Lcom/urlaunched/android/common/response/ErrorData;
+}
+
 public final class com/urlaunched/android/common/pagination/PagingFlowWithMeta {
 	public static final field $stable I
 	public fun <init> (Lkotlinx/coroutines/flow/Flow;Ljava/lang/Object;)V
@@ -275,8 +283,8 @@ public final class com/urlaunched/android/common/pagination/RemotePagingSource :
 }
 
 public final class com/urlaunched/android/common/pagination/RemotePagingSourceKt {
-	public static final fun remotePagingSource (Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;)Lcom/urlaunched/android/common/pagination/RemotePagingSource;
-	public static synthetic fun remotePagingSource$default (Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)Lcom/urlaunched/android/common/pagination/RemotePagingSource;
+	public static final fun remotePagingSource (Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function3;)Lcom/urlaunched/android/common/pagination/RemotePagingSource;
+	public static synthetic fun remotePagingSource$default (Ljava/lang/Integer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/functions/Function3;ILjava/lang/Object;)Lcom/urlaunched/android/common/pagination/RemotePagingSource;
 }
 
 public abstract interface class com/urlaunched/android/common/resources/AppResources {
@@ -351,9 +359,11 @@ public final class com/urlaunched/android/common/response/Response$Success : com
 
 public final class com/urlaunched/android/common/response/ResponseKt {
 	public static final fun flatMap (Lcom/urlaunched/android/common/response/Response;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;
+	public static final fun fold (Lcom/urlaunched/android/common/response/Response;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public static final fun getOrNull (Lcom/urlaunched/android/common/response/Response;)Ljava/lang/Object;
 	public static final fun map (Lcom/urlaunched/android/common/response/Response;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;
 	public static final fun mapError (Lcom/urlaunched/android/common/response/Response$Error;)Lcom/urlaunched/android/common/response/Response;
+	public static final fun onError (Lcom/urlaunched/android/common/response/Response;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;
 	public static final fun onSuccess (Lcom/urlaunched/android/common/response/Response;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;
 	public static final fun wrapResponse (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;
 	public static final fun wrapResponseFlatten (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lcom/urlaunched/android/common/response/Response;

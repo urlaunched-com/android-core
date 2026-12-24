@@ -1,41 +1,52 @@
 package com.urlaunched.android.common.coil
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.urlaunched.android.common.files.copyFrom
+import com.urlaunched.android.common.files.createFileOnIo
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 object DownloadImageHelper {
-    suspend fun downloadImage(mediaLink: String, context: Context): File? = withContext(Dispatchers.IO) {
+    private const val DEFAULT_IMAGE_EXTENSION = "jpg"
+    private val imageExtensions = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif", "avif", "svg")
+    private const val CONNECT_TIMEOUT_MILLIS = 15_000
+    private const val READ_TIMEOUT_MILLIS = 30_000
+
+    suspend fun downloadImage(mediaLink: String, context: Context, extension: String? = null): File? = createFileOnIo {
         try {
-            val url = URL(mediaLink)
-            val connection: HttpURLConnection = url.openConnection() as HttpURLConnection
-            connection.doInput = true
-            connection.connect()
-            val inputStream: InputStream = connection.inputStream
+            val connection = URL(mediaLink).openConnection() as HttpURLConnection
+            connection.connectTimeout = CONNECT_TIMEOUT_MILLIS
+            connection.readTimeout = READ_TIMEOUT_MILLIS
 
-            val cacheDir = context.cacheDir
-            val directory = File(cacheDir.toString())
-            val outputFile = File.createTempFile("temp_cached_image", ".jpg", directory)
+            try {
+                if (connection.responseCode !in 200..299) {
+                    throw IOException("HTTP ${connection.responseCode}")
+                }
 
-            val outputStream = FileOutputStream(outputFile)
-            val buffer = ByteArray(1024)
-            var bytesRead: Int
-            while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-                outputStream.write(buffer, 0, bytesRead)
+                val fileSuffix = ".${extension ?: getImageExtension(mediaLink)}"
+                connection.inputStream.use { inputStream ->
+                    File.createTempFile("temp_cached_image", fileSuffix, context.cacheDir).apply {
+                        copyFrom(inputStream, ensureActive = { ensureActive() })
+                    }
+                }
+            } finally {
+                connection.disconnect()
             }
-            outputStream.flush()
-            outputStream.close()
-            inputStream.close()
-
-            return@withContext outputFile
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
-            return@withContext null
+            null
         }
     }
+
+    // The last dot of a link is not always followed by an extension
+    internal fun getImageExtension(link: String): String = File(link.substringBefore('?').substringBefore('#'))
+        .extension
+        .takeIf { it.lowercase() in imageExtensions }
+        ?: DEFAULT_IMAGE_EXTENSION
 }
