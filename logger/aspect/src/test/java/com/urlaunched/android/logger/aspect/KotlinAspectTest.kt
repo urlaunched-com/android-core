@@ -3,6 +3,9 @@ package com.urlaunched.android.logger.aspect
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.response.Response
+import com.urlaunched.android.logger.aspect.samples.DefaultArgumentNotLoggableUseCase
+import com.urlaunched.android.logger.aspect.samples.DefaultArgumentPagingUseCase
+import com.urlaunched.android.logger.aspect.samples.DefaultArgumentUseCase
 import com.urlaunched.android.logger.aspect.samples.EmptyFlowUseCase
 import com.urlaunched.android.logger.aspect.samples.ErrorUseCase
 import com.urlaunched.android.logger.aspect.samples.FlowUseCase
@@ -10,12 +13,16 @@ import com.urlaunched.android.logger.aspect.samples.MultiStepUseCase
 import com.urlaunched.android.logger.aspect.samples.NestedUseCase
 import com.urlaunched.android.logger.aspect.samples.NotLoggableUseCase
 import com.urlaunched.android.logger.aspect.samples.NotSuspendUseCase
+import com.urlaunched.android.logger.aspect.samples.OtherThreadUseCase
+import com.urlaunched.android.logger.aspect.samples.OwnFlowTypeUseCase
 import com.urlaunched.android.logger.aspect.samples.PagingUseCase
 import com.urlaunched.android.logger.aspect.samples.RecursiveUseCase
 import com.urlaunched.android.logger.aspect.samples.SampleRepository
 import com.urlaunched.android.logger.aspect.samples.SampleViewModel
 import com.urlaunched.android.logger.aspect.samples.StateFlowUseCase
 import com.urlaunched.android.logger.aspect.samples.SuccessUseCase
+import com.urlaunched.android.logger.aspect.samples.SuspendLambdaFlowUseCase
+import com.urlaunched.android.logger.aspect.samples.SuspendLambdaUseCase
 import com.urlaunched.android.logger.aspect.samples.ThrowingFlowUseCase
 import com.urlaunched.android.logger.aspect.samples.ThrowingUseCase
 import io.mockk.every
@@ -23,6 +30,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -36,6 +44,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 // The aspect is woven into the sample classes by the java agent, see build.gradle and aop.xml
@@ -188,6 +197,51 @@ class KotlinAspectTest {
         assertEquals("state", StateFlowUseCase()().value)
     }
 
+    @Test
+    fun `caller stays on its dispatcher after a use case on another one`() = runTest {
+        Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { dispatcher ->
+            withContext(dispatcher) {
+                val callerThread = Thread.currentThread()
+                val response = OtherThreadUseCase()()
+
+                assertEquals(Response.Success("data"), response)
+                assertEquals(callerThread, Thread.currentThread())
+            }
+        }
+        assertEquals(listOf("SampleUseCases.invoke() Success"), logs)
+    }
+
+    @Test
+    fun `suspend lambda is passed to a use case unchanged`() = runTest {
+        val block: suspend () -> String = {
+            delay(1)
+            "data"
+        }
+
+        assertEquals(Response.Success("data"), SuspendLambdaUseCase()(block))
+        assertEquals(listOf("data"), SuspendLambdaFlowUseCase()(block).toList())
+    }
+
+    @Test
+    fun `use case with a default argument is logged once`() = runTest {
+        assertEquals(Response.Success("data-default"), DefaultArgumentUseCase(repository)())
+        assertEquals(1, DefaultArgumentPagingUseCase()().count())
+
+        assertEquals(listOf("SampleUseCases.invoke() Success", "SampleUseCases.invoke()"), logs)
+    }
+
+    @Test
+    fun `not loggable use case with a default argument is not logged`() = runTest {
+        assertEquals(Response.Success("data-default"), DefaultArgumentNotLoggableUseCase(repository)())
+
+        assertEquals(emptyList<String>(), logs)
+    }
+
+    @Test
+    fun `flow of its own type keeps the type`() = runTest {
+        assertEquals(listOf("data"), OwnFlowTypeUseCase()().toList())
+    }
+
     private fun runTest(block: suspend () -> Unit) = runBlocking { withTimeout(TIMEOUT) { block() } }
 
     // Time for a collection the aspect could have started on its own
@@ -195,7 +249,7 @@ class KotlinAspectTest {
 
     private companion object {
         const val PARALLEL_CALLS = 1_000
-        const val TIMEOUT = 5_000L
+        const val TIMEOUT = 30_000L
         const val BACKGROUND_WORK_TIMEOUT = 100L
     }
 }

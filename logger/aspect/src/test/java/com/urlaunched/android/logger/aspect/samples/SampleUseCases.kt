@@ -4,12 +4,14 @@ import androidx.paging.PagingData
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.logger.annotations.NotLoggable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
 class SampleRepository {
@@ -113,4 +115,40 @@ class StateFlowUseCase {
     private val state = MutableStateFlow("state")
 
     operator fun invoke(): StateFlow<String> = state
+}
+
+class OtherThreadUseCase {
+    suspend operator fun invoke(): Response<String> = withContext(Dispatchers.IO) {
+        Thread.sleep(10)
+        Response.Success("data")
+    }
+}
+
+class SuspendLambdaUseCase {
+    suspend operator fun invoke(block: suspend () -> String): Response<String> = Response.Success(block())
+}
+
+class SuspendLambdaFlowUseCase {
+    operator fun invoke(block: suspend () -> String): Flow<String> = flow { emit(block()) }
+}
+
+class DefaultArgumentUseCase(private val repository: SampleRepository) {
+    suspend operator fun invoke(value: String = "default") = repository.getData(value)
+}
+
+class DefaultArgumentNotLoggableUseCase(private val repository: SampleRepository) {
+    @NotLoggable
+    suspend operator fun invoke(value: String = "default") = repository.getData(value)
+}
+
+class DefaultArgumentPagingUseCase {
+    operator fun invoke(value: String = "default"): Flow<PagingData<String>> = flow {
+        emit(PagingData.from(listOf(value)))
+    }
+}
+
+class SampleFlow(private val flow: Flow<String>) : Flow<String> by flow
+
+class OwnFlowTypeUseCase {
+    operator fun invoke(): SampleFlow = SampleFlow(flow { emit("data") })
 }

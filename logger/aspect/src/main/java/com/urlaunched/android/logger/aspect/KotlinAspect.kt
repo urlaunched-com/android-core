@@ -14,6 +14,7 @@ import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.annotation.Before
 import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.intercepted
 import kotlin.coroutines.jvm.internal.CoroutineStackFrame
 
 @Aspect
@@ -25,23 +26,22 @@ class KotlinAspect {
         Firebase.crashlytics.log(joinPoint.toLogMessage())
     }
 
-    @Around("execution(public * *..*UseCase.*(..)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
-    fun invokeUseCase(joinPoint: ProceedingJoinPoint?): Any? {
-        val args = joinPoint?.args
-        val continuationIndex = args?.indexOfFirst { it is Continuation<*> } ?: -1
+    // The bodies of the @Around methods are copied into the use cases, so the code that needs private classes is in separate methods.
+    // A suspend function is recognized by its signature, because a suspend lambda in the arguments is a Continuation too
+    @Around("execution(public java.lang.Object *..*UseCase.*(.., kotlin.coroutines.Continuation)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
+    fun invokeSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? = proceedSuspendUseCase(joinPoint)
 
-        return if (args != null && continuationIndex >= 0) {
-            invokeSuspendUseCase(joinPoint, args, continuationIndex)
-        } else {
-            invokeRegularUseCase(joinPoint)
-        }
-    }
+    // Only the exact return types, because the result is replaced with another Flow.
+    // $default is generated for default arguments, it calls the use case itself and doesn't have its annotations
+    @Around("(execution(public kotlinx.coroutines.flow.Flow *..*UseCase.*(..)) || execution(public com.urlaunched.android.common.pagination.PagingFlowWithMeta *..*UseCase.*(..))) && !execution(* *..*UseCase.*\$default(..)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
+    fun invokeUseCase(joinPoint: ProceedingJoinPoint?): Any? = proceedFlowUseCase(joinPoint)
 
-    private fun invokeSuspendUseCase(joinPoint: ProceedingJoinPoint, args: Array<Any?>, continuationIndex: Int): Any? {
-        val continuation = args[continuationIndex] as Continuation<Any?>
+    private fun proceedSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? {
+        val args = joinPoint.args
+        val continuation = args.last() as Continuation<Any?>
 
         if (!continuation.isResumedBy(joinPoint)) {
-            args[continuationIndex] = LoggingContinuation(
+            args[args.lastIndex] = LoggingContinuation(
                 continuation = continuation,
                 joinPoint = joinPoint.staticPart,
                 message = joinPoint.toLogMessage()
@@ -61,8 +61,8 @@ class KotlinAspect {
         return callerFrame is LoggingContinuation && callerFrame.joinPoint === joinPoint.staticPart
     }
 
-    private fun invokeRegularUseCase(joinPoint: ProceedingJoinPoint?): Any? = when (val result = joinPoint?.proceed()) {
-        // The caller expects a SharedFlow or a StateFlow back, so it can't be wrapped
+    private fun proceedFlowUseCase(joinPoint: ProceedingJoinPoint?): Any? = when (val result = joinPoint?.proceed()) {
+        // It never completes and can be read as a state, so it isn't wrapped
         is SharedFlow<*> -> {
             result
         }
@@ -124,7 +124,8 @@ class KotlinAspect {
                 }
             }
 
-            continuation.resumeWith(result)
+            // The use case can finish on any thread, the caller has to continue on its own dispatcher
+            continuation.intercepted().resumeWith(result)
         }
     }
 }
