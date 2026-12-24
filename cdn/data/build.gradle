@@ -67,4 +67,10 @@ dependencies {
     implementation project(":cdn:models:domainn")
     implementation project(":cdn:models:remote")
     implementation project(":cdn:domain")
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.mockWebServer
 }

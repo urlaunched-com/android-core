@@ -1,46 +1,53 @@
 package com.urlaunched.android.cdn.data.remote.source
 
 import com.urlaunched.android.cdn.data.remote.api.CdnMediaApi
+import com.urlaunched.android.cdn.models.domain.download.DownloadException
 import com.urlaunched.android.cdn.models.domain.download.DownloadState
 import com.urlaunched.android.cdn.models.domain.download.DownloadableCdnDomainModel
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.common.response.map
+import com.urlaunched.android.network.utils.executeCancellable
 import com.urlaunched.android.network.utils.executeRequest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOf
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.ResponseBody
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
 
 class DownloadCdnDataSourceImpl(
     private val cdnMediaApi: CdnMediaApi,
     private val okHttpClient: OkHttpClient
 ) : DownloadCdnDataSource {
     override suspend fun downloadFile(downloadableCdn: DownloadableCdnDomainModel, path: String): Flow<DownloadState> =
-        try {
-            when (downloadableCdn) {
-                is DownloadableCdnDomainModel.Public -> {
-                    downloadFileWithStreaming(downloadableCdn.link, path)
-                }
+        when (downloadableCdn) {
+            is DownloadableCdnDomainModel.Public -> {
+                downloadFileWithStreaming(downloadableCdn.link, path)
+            }
 
-                is DownloadableCdnDomainModel.Private -> {
-                    when (
-                        val response = executeRequest { cdnMediaApi.generateDownloadLink(downloadableCdn.id) }
-                    ) {
-                        is Response.Success -> {
-                            downloadFileWithStreaming(response.data.downloadLink, path)
-                        }
+            is DownloadableCdnDomainModel.Private -> {
+                when (
+                    val response = executeRequest { cdnMediaApi.generateDownloadLink(downloadableCdn.id) }
+                ) {
+                    is Response.Success -> {
+                        downloadFileWithStreaming(response.data.downloadLink, path)
+                    }
 
-                        is Response.Error -> {
-                            flowOf(DownloadState.Failed(RuntimeException(response.error.message)))
-                        }
+                    is Response.Error -> {
+                        flowOf(
+                            DownloadState.Failed(
+                                DownloadException(code = response.error.code, message = response.error.message)
+                            )
+                        )
                     }
                 }
             }
-        } catch (e: Exception) {
-            flowOf(DownloadState.Failed(e))
         }
 
     override suspend fun getPrivateFileLink(downloadableCdn: DownloadableCdnDomainModel.Private): Response<String> =
@@ -50,41 +57,76 @@ class DownloadCdnDataSourceImpl(
             it.downloadLink
         }
 
-    private fun downloadFileWithStreaming(link: String, path: String): Flow<DownloadState> = flow {
+    private fun downloadFileWithStreaming(link: String, path: String): Flow<DownloadState> = channelFlow {
         try {
             val request = Request.Builder()
                 .url(link)
                 .build()
 
-            emit(DownloadState.Downloading(0))
+            send(DownloadState.Downloading(0))
 
-            okHttpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw IOException("Unexpected code $response")
+            val finishedState = okHttpClient.newCall(request).executeCancellable { response ->
+                val destinationFile = File(path + request.url.getFileExtension())
+                val progress = response.requireBody().writeTo(destinationFile) { progress ->
+                    trySendBlocking(DownloadState.Downloading(progress))
                 }
-                val destinationFile = File("$path.${link.split(".").lastOrNull()?.substringBefore("?")}")
 
-                response.body?.byteStream()?.use { inputStream ->
-                    destinationFile.outputStream().use { outputStream ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        var progressBytes = 0L
-                        var bytes = inputStream.read(buffer)
-                        val kb = 1024
+                DownloadState.Finished(progress = progress, file = destinationFile)
+            }
 
-                        while (bytes >= 0) {
-                            outputStream.write(buffer, 0, bytes)
-                            progressBytes += bytes
-                            bytes = inputStream.read(buffer)
+            send(finishedState)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            send(DownloadState.Failed(e))
+        }
+    }
 
-                            emit(DownloadState.Downloading(progressBytes / kb))
-                        }
+    // The link of a private file is signed, so it can't be a part of the message
+    private fun okhttp3.Response.requireBody(): ResponseBody {
+        if (!isSuccessful) {
+            throw DownloadException(code = code, message = message.ifBlank { code.toString() })
+        }
 
-                        emit(DownloadState.Finished(progress = progressBytes / kb, file = destinationFile))
+        return body.takeIf { code != HttpURLConnection.HTTP_NO_CONTENT }
+            ?: throw DownloadException(code = code, message = "The response has no content")
+    }
+
+    /** @return the size of the file in KB. */
+    private fun ResponseBody.writeTo(file: File, onProgress: (progress: Long) -> Unit): Long {
+        val outputStream = file.outputStream()
+        var progressBytes = 0L
+
+        try {
+            outputStream.use {
+                byteStream().use { inputStream ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var bytes = inputStream.read(buffer)
+
+                    while (bytes >= 0) {
+                        outputStream.write(buffer, 0, bytes)
+                        progressBytes += bytes
+                        bytes = inputStream.read(buffer)
+
+                        onProgress(progressBytes / BYTES_IN_KB)
                     }
                 }
             }
-        } catch (e: Exception) {
-            emit(DownloadState.Failed(e))
+        } catch (e: IOException) {
+            file.delete()
+            throw e
         }
+
+        return progressBytes / BYTES_IN_KB
+    }
+
+    private fun HttpUrl.getFileExtension(): String {
+        val extension = encodedPathSegments.last().substringAfterLast('.', "")
+
+        return if (extension.isEmpty()) "" else ".$extension"
+    }
+
+    companion object {
+        private const val BYTES_IN_KB = 1024
     }
 }
