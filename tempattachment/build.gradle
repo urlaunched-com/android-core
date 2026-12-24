@@ -69,4 +69,10 @@ dependencies {
     // Local modules
     implementation project(":common")
     implementation project(":network")
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.mockWebServer
 }
