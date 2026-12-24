@@ -67,6 +67,19 @@ inline fun <T : Any> Response<T>.onSuccess(block: (T) -> Unit): Response<T> {
     return this
 }
 
+inline fun <T : Any> Response<T>.onError(block: (error: ErrorData) -> Unit): Response<T> {
+    if (this is Response.Error) {
+        block(error)
+    }
+
+    return this
+}
+
+inline fun <T : Any, R> Response<T>.fold(onSuccess: (data: T) -> R, onError: (error: ErrorData) -> R): R = when (this) {
+    is Response.Success -> onSuccess(data)
+    is Response.Error -> onError(error)
+}
+
 fun <T : Any, R : Any> Response.Error<T>.mapError(): Response<R> = Response.Error(error)
 
 fun <T : Any> Response<T>.getOrNull(): T? = if (this is Response.Success) {
