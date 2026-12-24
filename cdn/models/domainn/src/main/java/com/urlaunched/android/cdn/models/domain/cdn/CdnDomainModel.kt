@@ -11,7 +11,7 @@ data class CdnDomainModel(
             cdnRawLink
                 .substringAfter("://")
                 .substringAfter('/')
-                .substringBefore('.')
+                .substringBefore('/')
 
         else -> {
             cdnRawLink

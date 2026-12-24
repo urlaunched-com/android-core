@@ -24,4 +24,7 @@ dependencies {
 
     // Local modules
     implementation project(":cdn:models:domainn")
+
+    // Test
+    testImplementation libs.testDependencies.junit
 }
