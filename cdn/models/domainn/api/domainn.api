@@ -1,0 +1,99 @@
+public final class com/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel {
+	public static final field Companion Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel$Companion;
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBucket ()Ljava/lang/String;
+	public final fun getCdnRawLink ()Ljava/lang/String;
+	public final fun getId ()I
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getObjectKey ()Ljava/lang/String;
+	public final fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel$Companion {
+}
+
+public abstract class com/urlaunched/android/cdn/models/domain/download/DownloadState {
+}
+
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadState$Downloading : com/urlaunched/android/cdn/models/domain/download/DownloadState {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Downloading;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Downloading;JILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Downloading;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProgress ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadState$Failed : com/urlaunched/android/cdn/models/domain/download/DownloadState {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Throwable;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Failed;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Failed;Ljava/lang/Throwable;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/Throwable;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadState$Finished : com/urlaunched/android/cdn/models/domain/download/DownloadState {
+	public fun <init> (JLjava/io/File;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/io/File;
+	public final fun copy (JLjava/io/File;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Finished;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Finished;JLjava/io/File;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadState$Finished;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Ljava/io/File;
+	public final fun getProgress ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel {
+	public abstract fun getId ()I
+	public abstract fun getLink ()Ljava/lang/String;
+	public abstract fun getSizeKb ()Ljava/lang/Integer;
+}
+
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private : com/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel {
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Integer;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;ILjava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()I
+	public fun getLink ()Ljava/lang/String;
+	public fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public : com/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel {
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Integer;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;ILjava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()I
+	public fun getLink ()Ljava/lang/String;
+	public fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

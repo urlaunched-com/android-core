@@ -1,0 +1,164 @@
+public abstract interface class com/urlaunched/android/tempattachment/data/remote/api/TempAttachmentsApi {
+	public abstract fun sendFile (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSource {
+	public abstract fun sendFile (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSourceImpl : com/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSource {
+	public static final field Companion Lcom/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSourceImpl$Companion;
+	public fun <init> (Lcom/urlaunched/android/tempattachment/data/remote/api/TempAttachmentsApi;)V
+	public fun sendFile (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSourceImpl$Companion {
+}
+
+public final class com/urlaunched/android/tempattachment/data/repository/TempAttachmentsRepositoryImpl : com/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/data/remote/datasource/TempAttachmentsRemoteDataSource;Lokhttp3/OkHttpClient;Landroid/content/Context;)V
+	public fun getPresignedAndPublicUrl (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun uploadBitmapToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/net/Uri;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository {
+	public abstract fun getPresignedAndPublicUrl (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun uploadBitmapToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/net/Uri;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository$DefaultImpls {
+	public static synthetic fun uploadBitmapToPresignedUrl$default (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/usecases/GetPresignedAndPublicUrlUseCase {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;)V
+	public final fun invoke (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun invoke$default (Lcom/urlaunched/android/tempattachment/domain/usecases/GetPresignedAndPublicUrlUseCase;Ljava/lang/String;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/usecases/UploadBitmapAndGetPublicUrlUseCase {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;)V
+	public final fun invoke (Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ZILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun invoke$default (Lcom/urlaunched/android/tempattachment/domain/usecases/UploadBitmapAndGetPublicUrlUseCase;Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ZILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/usecases/UploadFileAndGetPublicUrlUseCase {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;)V
+	public final fun invoke (Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun invoke$default (Lcom/urlaunched/android/tempattachment/domain/usecases/UploadFileAndGetPublicUrlUseCase;Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/usecases/UploadToPresignedUrlUseCase {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;)V
+	public final fun invoke (Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/domain/usecases/UploadUriAndGetPublicUrlUseCase {
+	public fun <init> (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;Landroid/content/Context;)V
+	public final fun invoke (Lcom/urlaunched/android/common/files/MediaType;Landroid/net/Uri;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun invoke$default (Lcom/urlaunched/android/tempattachment/domain/usecases/UploadUriAndGetPublicUrlUseCase;Lcom/urlaunched/android/common/files/MediaType;Landroid/net/Uri;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/tempattachment/models/domain/TempAttachmentsDomainModel {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/tempattachment/models/domain/TempAttachmentsDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/tempattachment/models/domain/TempAttachmentsDomainModel;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/tempattachment/models/domain/TempAttachmentsDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPresignedUrl ()Ljava/lang/String;
+	public final fun getPublicUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel {
+	public static final field Companion Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccess ()Ljava/lang/String;
+	public final fun getFileName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel {
+	public static final field Companion Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPresignedUrl ()Ljava/lang/String;
+	public final fun getPublicUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModelKt {
+	public static final fun toDomainModel (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;)Lcom/urlaunched/android/tempattachment/models/domain/TempAttachmentsDomainModel;
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel {
+	public static final field Companion Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$Companion;
+	public fun <init> (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;)V
+	public final fun component1 ()Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
+	public final fun copy (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;ILjava/lang/Object;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttachment ()Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

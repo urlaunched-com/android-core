@@ -1,0 +1,17 @@
+public final class com/urlaunched/android/logger/aspect/KotlinAspect {
+	public static synthetic field ajc$perSingletonInstance Lcom/urlaunched/android/logger/aspect/KotlinAspect;
+	public fun <init> ()V
+	public static synthetic fun ajc$inlineAccessMethod$com_urlaunched_android_logger_aspect_KotlinAspect$com_urlaunched_android_logger_aspect_KotlinAspect$proceedFlowUseCase (Lcom/urlaunched/android/logger/aspect/KotlinAspect;Lorg/aspectj/lang/ProceedingJoinPoint;)Ljava/lang/Object;
+	public static synthetic fun ajc$inlineAccessMethod$com_urlaunched_android_logger_aspect_KotlinAspect$com_urlaunched_android_logger_aspect_KotlinAspect$proceedSuspendUseCase (Lcom/urlaunched/android/logger/aspect/KotlinAspect;Lorg/aspectj/lang/ProceedingJoinPoint;)Ljava/lang/Object;
+	public static fun aspectOf ()Lcom/urlaunched/android/logger/aspect/KotlinAspect;
+	public static fun hasAspect ()Z
+	public final fun invokeSuspendUseCase (Lorg/aspectj/lang/ProceedingJoinPoint;)Ljava/lang/Object;
+	public final fun invokeUseCase (Lorg/aspectj/lang/ProceedingJoinPoint;)Ljava/lang/Object;
+	public final fun log (Lorg/aspectj/lang/JoinPoint;)V
+}
+
+public final class com/urlaunched/android/logger/aspect/KotlinAspectKt {
+	public static final field ERROR Ljava/lang/String;
+	public static final field SUCCESS Ljava/lang/String;
+}
+
