@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 
 object IntentHelper {
     private const val PACKAGE_SCHEME = "package"
+    private const val PHONE_SCHEME = "tel"
     private const val PLAIN_TEXT = "text/plain"
 
     fun openLink(context: Context, url: String) {
@@ -43,6 +44,23 @@ object IntentHelper {
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 data = Uri.parse("mailto:?subject=$subject&body=$text&to=$email")
             }
+            context.startActivity(intent)
+        }
+    }
+
+    /** Opens the dialer with the number filled in, so no call permission is needed. Without a dialer nothing happens. */
+    fun openDialer(context: Context, phoneNumber: String) {
+        runCatching {
+            // Uri.parse would take the end of a number with a # for a fragment
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts(PHONE_SCHEME, phoneNumber, null)))
+        }
+    }
+
+    /** Opens the notification settings of the app, where the user can allow notifications and switch channels. */
+    fun openNotificationSettings(context: Context) {
+        runCatching {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             context.startActivity(intent)
         }
     }
