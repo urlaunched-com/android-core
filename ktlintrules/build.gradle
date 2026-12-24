@@ -1,13 +1,12 @@
 plugins {
-    id 'java-library'
-    alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.mavenPublish)
+    id 'androidcore.jvm-library'
 }
 
 dependencies {
-    // Local modules
-    implementation libs.ktlint.core
+    // Ktlint
     implementation libs.ktlint.cli
     implementation libs.ktlint.ruleset
+
+    // Test
+    testImplementation libs.testDependencies.junit
 }

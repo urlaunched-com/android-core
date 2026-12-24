@@ -1,67 +1,16 @@
-import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
-import kotlinx.validation.KotlinApiBuildTask
-
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.mavenPublish)
-    id 'com.ibotta.gradle.aop'
+    id 'androidcore.android-library'
+    id 'com.urlaunched.android.logger'
 }
 
 android {
-    namespace 'com.urlaunched.android.logger.aspect'
-    compileSdk gradleDependencies.compileSdk
-
-    defaultConfig {
-        minSdk gradleDependencies.minSdk
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles "consumer-rules.pro"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = '17'
-    }
+    namespace = 'com.urlaunched.android.logger.aspect'
 
     testOptions {
         unitTests.all {
             // Weaves the aspect into the test classes
             jvmArgumentProviders.add({ ["-javaagent:${configurations.aspectjAgent.singleFile}"] } as CommandLineArgumentProvider)
         }
-    }
-
-    mavenPublishing {
-        // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
-        // the first parameter represents whether to publish a sources jar
-        // the second whether to publish a javadoc jar
-        configure(new AndroidSingleVariantLibrary("release", true, false))
-    }
-}
-
-// The AOP plugin moves the compiled classes to its own folder, without this the API dump is empty
-tasks.withType(KotlinApiBuildTask).configureEach {
-    dependsOn("aopWeaveRelease")
-    inputClassesDirs.from(layout.buildDirectory.dir("postWeave/release"))
-}
-
-// The weaver writes its errors only to build/aop.log and the build goes on.
-// Without the classes of the previous build the API check fails then
-tasks.matching { it.name == "aopWeaveRelease" }.configureEach {
-    doFirst {
-        project.delete(outputDir)
     }
 }
 

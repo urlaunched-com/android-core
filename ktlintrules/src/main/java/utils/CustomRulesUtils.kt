@@ -28,7 +28,7 @@ object CustomRulesUtils {
         get() {
             if (KtPsiUtil.isLocal(this)) return false
             val visibilityModifier = visibilityModifierType()
-            return visibilityModifier == null || visibilityModifier == KtTokens.PRIVATE_KEYWORD
+            return visibilityModifier == KtTokens.PRIVATE_KEYWORD
         }
 
     val KtClass.isInternal: Boolean

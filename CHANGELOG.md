@@ -44,9 +44,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `design`: `ClickableText` with one or several links
 - `design`: `AnimatedNullableVisibility`
 - `design`: `Modifier.clearFocusOnTapOutside` and `Modifier.rtlRotation`
+- Artifact `logger-plugin`: the Gradle plugin `com.urlaunched.android.logger` weaves the logger into the release build of
+  an app. It works with the Android Gradle plugin 8 and 9 and with the configuration cache
+- [Migration guide](docs/migration-1.0.0.md) from 0.0.x
 
 ### Changed
 
+- **Breaking:** an app needs compileSdk 37.1, the Android Gradle plugin 9.1 and Kotlin 2.4, because the new versions of
+  AndroidX need them. The steps are in the [migration guide](docs/migration-1.0.0.md)
+- **Breaking:** the logger is woven by the artifact `logger-plugin` instead of `com.ibotta:plugin`, which does not work
+  with the Android Gradle plugin 9
+- **Breaking:** `NavGraphBuilder.bottomSheet` needs the navigator of `androidx.compose.material:material-navigation`
+  instead of Accompanist, which has no new versions
+- **Breaking:** `ble` uses Kable 0.46: `BleScanner.scanDevices` returns `PlatformAdvertisement` instead of
+  `AndroidAdvertisement`, and `Filter.Service` takes a `kotlin.uuid.Uuid`
+- **Breaking:** `snapshottesting` uses Paparazzi 2.0.0-alpha06, which needs JDK 21 and new snapshots. Snapshots use the
+  target SDK of the module, before it was always 34
+- **Breaking:** `ktlintrules` is built for ktlint 1.8.0
+- Versions of the dependencies:
+  - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
+  - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2
+  - Navigation 2.8.2 → 2.10.2, Paging 3.3.2 → 3.5.3, Lifecycle 2.8.6 → 2.11.1, Activity 1.9.2 → 1.13.1
+  - AppCompat 1.7.0 → 1.8.0, Core 1.13.1 → 1.20.0, Browser 1.8.0 → 1.10.0, DataStore 1.1.1 → 1.3.0, Room 2.6.1 → 2.8.5
+  - OkHttp 4.12.0 → 5.5.1, Retrofit 2.11.0 → 3.0.0, Coil 3.1.0 → 3.7.0, Telephoto 0.16.0 → 0.19.0, Kable 0.29.1 → 0.46.1
+  - Firebase BoM 34.7.0 → 35.3.0, AspectJ 1.9.22.1 → 1.9.27, Composables 1.33.0 → 1.49.9, Placeholder 1.0.8 → 1.0.12
+- `ExpandableText`: the words "more" and "less" are links for accessibility services, a tap on the other text is not
+  consumed anymore
+- `ble`: the state of Bluetooth is read by the library itself, because Kable has removed it
+- The frames of a screen are counted with `FrameMetricsAggregator` of AndroidX instead of an internal class of Firebase
 - `CoilCacheHelper.extractImageFromCachesOrDownloadFile` returns a temporary copy of the image and leaves the file in
   the cache of Coil. `FileHelper.deleteTempFilesFromCache` deletes this copy
 - `FileHelper.deleteTempFilesFromCache` deletes only the temporary files that the library has created, before it deleted
@@ -99,6 +124,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ### Fixed
 
+- Logger: a `suspend` use case that finishes without a suspension is logged, before its result was missing
+- `network`: the values of `token` and `access_token` in an address are not written to the request log
+- `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception
 - `SocketManager`:

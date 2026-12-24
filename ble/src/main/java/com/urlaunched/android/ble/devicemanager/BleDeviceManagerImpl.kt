@@ -2,15 +2,14 @@ package com.urlaunched.android.ble.devicemanager
 
 import android.content.Context
 import android.content.pm.PackageManager
-import com.juul.kable.Bluetooth
 import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.characteristicOf
 import com.juul.kable.logs.Logging
-import com.juul.kable.peripheral
 import com.urlaunched.android.ble.models.DeviceState
 import com.urlaunched.android.ble.models.toDeviceState
 import com.urlaunched.android.ble.utils.BlePermissionsUtil
+import com.urlaunched.android.ble.utils.bluetoothAvailability
 import com.urlaunched.android.ble.utils.toResponse
 import com.urlaunched.android.common.response.Response
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,9 +37,11 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 class BleDeviceManagerImpl(
     private val loggingEnabled: Boolean,
@@ -57,6 +58,8 @@ class BleDeviceManagerImpl(
     private var connectionAttempt = 0
 
     private val reconnectChannel = Channel<Unit>()
+
+    private val bluetoothAvailability = context.bluetoothAvailability()
 
     private val permissionsGranted = flow {
         while (true) {
@@ -86,20 +89,23 @@ class BleDeviceManagerImpl(
         reconnectFailed.value = false
         connectionAttempt = 0
 
-        childCoroutineScope.peripheral(address) {
+        val connectionScope = childCoroutineScope
+        Peripheral(address) {
             logging {
                 level = if (loggingEnabled) Logging.Level.Data else Logging.Level.Events
             }
         }.let { peripheral ->
+            // The peripheral has a scope of its own, without this the device stays connected
+            connectionScope.coroutineContext.job.invokeOnCompletion { peripheral.close() }
             currentPeripheral.value = peripheral
-            enableAutoReconnect(childCoroutineScope, peripheral)
+            enableAutoReconnect(connectionScope, peripheral)
 
             combine(
                 peripheral.state,
-                Bluetooth.availability,
+                bluetoothAvailability,
                 permissionsGranted
-            ) { state, bluetooth, permissionsGranted ->
-                if (bluetooth is Bluetooth.Availability.Unavailable || !permissionsGranted) {
+            ) { state, isBluetoothAvailable, permissionsGranted ->
+                if (!isBluetoothAvailable || !permissionsGranted) {
                     DeviceState.BluetoothUnavailable
                 } else {
                     state.toDeviceState(connectionAttempt)
@@ -143,8 +149,8 @@ class BleDeviceManagerImpl(
                 peripheral
                     .observe(
                         characteristicOf(
-                            service = service,
-                            characteristic = characteristic
+                            service = Uuid.parse(service),
+                            characteristic = Uuid.parse(characteristic)
                         )
                     )
                     .onStart {
@@ -156,14 +162,14 @@ class BleDeviceManagerImpl(
     override suspend fun readCharacteristic(service: String, characteristic: String): Response<ByteArray> =
         runCatching {
             currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().read(
-                characteristicOf(service = service, characteristic = characteristic)
+                characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic))
             )
         }.toResponse()
 
     override suspend fun writeData(service: String, characteristic: String, data: ByteArray): Response<Unit> =
         runCatching {
             currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().write(
-                characteristic = characteristicOf(service = service, characteristic = characteristic),
+                characteristic = characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic)),
                 data = data
             )
         }.toResponse()
@@ -172,9 +178,9 @@ class BleDeviceManagerImpl(
     // Will retry connection for several times with a delay until giving up
     private fun enableAutoReconnect(scope: CoroutineScope, peripheral: Peripheral) {
         scope.launch {
-            combine(Bluetooth.availability, peripheral.state, permissionsGranted, BleDeviceManagerImpl::AutoConnectInfo)
-                .filter { (bluetoothAvailability, connectionState, permissionsGranted) ->
-                    bluetoothAvailability == Bluetooth.Availability.Available && connectionState is State.Disconnected && permissionsGranted
+            combine(bluetoothAvailability, peripheral.state, permissionsGranted, BleDeviceManagerImpl::AutoConnectInfo)
+                .filter { (isBluetoothAvailable, connectionState, permissionsGranted) ->
+                    isBluetoothAvailable && connectionState is State.Disconnected && permissionsGranted
                 }.collect {
                     // Ble connection status transitions from Disconnected to Connecting and again to Disconnected on connect failure,
                     // so this collectLatest block will be triggered again
@@ -204,7 +210,7 @@ class BleDeviceManagerImpl(
     }
 
     private data class AutoConnectInfo(
-        val bluetoothAvailability: Bluetooth.Availability,
+        val isBluetoothAvailable: Boolean,
         val peripheralState: State,
         val permissionsGranted: Boolean
     )

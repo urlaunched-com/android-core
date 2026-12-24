@@ -1,0 +1,3 @@
+# Paparazzi needs JDK 21, the classes are built for Java 17
+jdk:
+  - openjdk21

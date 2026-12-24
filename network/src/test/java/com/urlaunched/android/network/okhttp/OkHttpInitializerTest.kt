@@ -43,6 +43,7 @@ class OkHttpInitializerTest {
         assertTrue(logs.toString(), logs.contains("request body") && logs.contains("response body"))
         assertTrue(logs.toString(), logs.contains("X-Language: uk"))
         assertTrue(logs.toString(), logs.contains("authorization: ██"))
+        assertTrue(logs.toString(), logs.contains("page=2"))
         assertFalse(logs.toString(), logs.contains("secret"))
     }
 
@@ -56,7 +57,7 @@ class OkHttpInitializerTest {
     private fun execute(enableLogging: Boolean) {
         server.enqueue(MockResponse().addHeader("Set-Cookie", "secret").setBody("response body"))
         val request = Request.Builder()
-            .url(server.url("/"))
+            .url(server.url("/cable?token=secret&page=2"))
             .header("authorization", "Bearer secret")
             .header("Cookie", "secret")
             .header("X-Language", "uk")

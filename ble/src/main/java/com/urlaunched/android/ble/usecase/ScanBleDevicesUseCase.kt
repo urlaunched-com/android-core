@@ -1,13 +1,13 @@
 package com.urlaunched.android.ble.usecase
 
-import com.benasher44.uuid.uuidFrom
-import com.juul.kable.AndroidAdvertisement
-import com.juul.kable.Bluetooth
-import com.juul.kable.BluetoothDisabledException
 import com.juul.kable.Filter
+import com.juul.kable.PlatformAdvertisement
+import com.juul.kable.UnmetRequirementException
 import com.urlaunched.android.ble.models.BleAdvertisement
 import com.urlaunched.android.ble.models.ScanStatus
 import com.urlaunched.android.ble.scanner.BleScanner
+import com.urlaunched.android.ble.utils.bleContext
+import com.urlaunched.android.ble.utils.bluetoothAvailability
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
@@ -15,11 +15,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.uuid.Uuid
 
 class ScanBleDevicesUseCase(private val bleScanner: BleScanner) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(uuidFilter: String) = Bluetooth.availability.flatMapLatest { bluetoothAvailability ->
-        if (bluetoothAvailability is Bluetooth.Availability.Available) {
+    operator fun invoke(uuidFilter: String) = bleContext.bluetoothAvailability().flatMapLatest { isBluetoothAvailable ->
+        if (isBluetoothAvailable) {
             getScannerFlow(uuidFilter)
         } else {
             flowOf(ScanStatus.BluetoothDisabled)
@@ -27,11 +28,11 @@ class ScanBleDevicesUseCase(private val bleScanner: BleScanner) {
     }
 
     private fun getScannerFlow(uuidFilter: String) =
-        bleScanner.scanDevices(scanFilters = listOf(Filter.Service(uuidFrom(uuidFilter))))
-            .scan(mapOf<String, AndroidAdvertisement>()) { accumulator, value ->
+        bleScanner.scanDevices(scanFilters = listOf(Filter.Service(Uuid.parse(uuidFilter))))
+            .scan(mapOf<String, PlatformAdvertisement>()) { accumulator, value ->
                 accumulator + (value.address to value) // Accumulate and filter out duplicated devices over several scans by their address
             }
-            .map<Map<String, AndroidAdvertisement>, ScanStatus> { foundDevices ->
+            .map<Map<String, PlatformAdvertisement>, ScanStatus> { foundDevices ->
                 ScanStatus.ScanResults(
                     foundDevices.values
                         .filter { it.isConnectable == true }
@@ -49,7 +50,7 @@ class ScanBleDevicesUseCase(private val bleScanner: BleScanner) {
                         throw cause // Cancellation exception need to be rethrown for coroutines cancellations guarantees
                     }
 
-                    is BluetoothDisabledException -> {
+                    is UnmetRequirementException -> {
                         emit(ScanStatus.BluetoothDisabled)
                     }
 

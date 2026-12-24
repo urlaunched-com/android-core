@@ -1,0 +1,28 @@
+plugins {
+    id 'androidcore.jvm-library'
+}
+
+dependencies {
+    // Gradle and the Android plugin are there in every app, AspectJ is loaded only by the task
+    compileOnly gradleApi()
+    compileOnly libs.gradlePlugins.androidApi
+    compileOnly libs.aspectjtools
+
+    // Test
+    testImplementation(platform(libs.kotlinDependencies.bom))
+    testImplementation libs.kotlinDependencies.stdlib
+    testImplementation gradleTestKit()
+    testImplementation libs.testDependencies.junit
+}
+
+// The tests build small apps that take the plugin and the aspect from a Maven repository, as every app does
+tasks.named("test") {
+    def modules = [":common", ":logger:annotations", ":logger:aspect", ":logger:plugin"]
+    modules.each { dependsOn("$it:publishAllPublicationsToTestRepository") }
+
+    inputs.dir(rootProject.layout.buildDirectory.dir("test-repository")).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("test.repository", rootProject.layout.buildDirectory.dir("test-repository").get().asFile.path)
+    systemProperty("test.gradleHome", gradle.gradleUserHomeDir.path)
+    systemProperty("test.androidPlugin", libs.versions.androidGradlePluginVersion.get())
+    systemProperty("test.kotlin", libs.versions.kotlinVersion.get())
+}

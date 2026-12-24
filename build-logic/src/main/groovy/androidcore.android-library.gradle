@@ -1,0 +1,36 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
+
+plugins {
+    id 'com.android.library'
+    id 'androidcore.published-library'
+}
+
+android {
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        minSdk = 26
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    abiValidation {
+        enabled = true
+    }
+}
+
+mavenPublishing {
+    configure(new AndroidSingleVariantLibrary(new JavadocJar.None(), new SourcesJar.Sources(), "release"))
+}

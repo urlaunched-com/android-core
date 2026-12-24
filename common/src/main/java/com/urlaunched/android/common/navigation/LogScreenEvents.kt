@@ -10,7 +10,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import com.google.firebase.perf.FirebasePerformance
-import com.google.firebase.perf.application.FrameMetricsRecorder
 import com.urlaunched.android.common.lifecycle.HandleLifecycleEvents
 
 @Composable
@@ -30,16 +29,13 @@ internal fun LogScreenEvents(route: String) {
 
     DisposableEffect(route) {
         val trace = FirebasePerformance.getInstance().newTrace(routeName).apply { start() }
-        val recorder = activity?.let { FrameMetricsRecorder(it).apply { start() } }
+        val screenFrames = activity?.let { ScreenFrames(it).apply { start() } }
 
         onDispose {
-            val metrics = recorder?.stop()
-
-            if (metrics?.isAvailable == true) {
-                val frameMetrics = metrics.get()
-                trace.putMetric(FROZEN_FRAMES_TAG, frameMetrics.frozenFrames.toLong())
-                trace.putMetric(SLOW_FRAMES_TAG, frameMetrics.slowFrames.toLong())
-                trace.putMetric(TOTAL_FRAMES_TAG, frameMetrics.totalFrames.toLong())
+            screenFrames?.stop()?.let { frames ->
+                trace.putMetric(FROZEN_FRAMES_TAG, frames.frozen)
+                trace.putMetric(SLOW_FRAMES_TAG, frames.slow)
+                trace.putMetric(TOTAL_FRAMES_TAG, frames.total)
             }
 
             trace.stop()

@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
-import com.google.accompanist.navigation.material.ExperimentalMaterialNavigationApi
-import com.google.accompanist.navigation.material.bottomSheet as defaultBottomSheet
+import androidx.compose.material.navigation.bottomSheet as defaultBottomSheet
 
-@OptIn(ExperimentalMaterialNavigationApi::class)
+/**
+ * The `NavController` needs the navigator of `androidx.compose.material.navigation.rememberBottomSheetNavigator`, the one
+ * of Accompanist does not fit.
+ */
 fun NavGraphBuilder.bottomSheet(
     route: String,
     arguments: List<NamedNavArgument>? = null,
