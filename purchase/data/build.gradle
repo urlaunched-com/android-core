@@ -44,9 +44,11 @@ android {
 }
 
 dependencies {
+    // Kotlin
+    implementation libs.kotlinDependencies.coroutines
+
     // Billing
     implementation libs.billingDependencies.billing
-    implementation libs.billingDependencies.ktx
     implementation libs.composeDependencies.runtime
 
     implementation project(":common")
@@ -54,4 +56,9 @@ dependencies {
 
     implementation project(":purchase:models:domainn")
     implementation project(":purchase:domain")
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
 }

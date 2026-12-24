@@ -61,7 +61,7 @@ okHttpVersion = "4.12.0"
 firebaseBomVersion = "34.7.0"
 
 # billingDependencies
-billingVersion = "7.1.1"
+billingVersion = "9.2.1"
 
 # libs.composeAccompanist
 accompanistVersion = "0.36.0"

@@ -1,19 +1,45 @@
-public final class com/urlaunched/android/purchase/domain/errors/UserCancelError : java/lang/Exception {
-	public static final field INSTANCE Lcom/urlaunched/android/purchase/domain/errors/UserCancelError;
+public final class com/urlaunched/android/purchase/domain/errors/PurchaseError : java/lang/Enum {
+	public static final field ALREADY_OWNED Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field BILLING_UNAVAILABLE Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field Companion Lcom/urlaunched/android/purchase/domain/errors/PurchaseError$Companion;
+	public static final field DEVELOPER_ERROR Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field FEATURE_NOT_SUPPORTED Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field ITEM_UNAVAILABLE Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field NETWORK Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field NOT_OWNED Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field OFFER_NOT_ELIGIBLE Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field PAYMENT_DECLINED Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field PENDING Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field SERVICE_UNAVAILABLE Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field UNKNOWN Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static final field USER_CANCELLED Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public final fun getCode ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+	public static fun values ()[Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+}
+
+public final class com/urlaunched/android/purchase/domain/errors/PurchaseError$Companion {
+	public final fun fromCode (Ljava/lang/Integer;)Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
+}
+
+public final class com/urlaunched/android/purchase/domain/errors/PurchaseErrorKt {
+	public static final fun getPurchaseError (Lcom/urlaunched/android/common/response/ErrorData;)Lcom/urlaunched/android/purchase/domain/errors/PurchaseError;
 }
 
 public abstract interface class com/urlaunched/android/purchase/domain/repository/PurchaseRepository {
 	public abstract fun acknowledgePurchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun billingSetup (Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public abstract fun billingSetup (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun consumePurchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getProductsInfo (Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getPurchaseCompleted ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getPurchaseCompleted ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun getUserPurchases (Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun makePurchase (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;)Lcom/urlaunched/android/common/response/Response;
+	public abstract fun makePurchase (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refreshPurchases (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/urlaunched/android/purchase/domain/repository/PurchaseRepository$DefaultImpls {
-	public static synthetic fun billingSetup$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun makePurchase$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/common/response/Response;
+	public static synthetic fun makePurchase$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/urlaunched/android/purchase/domain/usecase/AcknowledgePurchaseUseCase {
@@ -23,13 +49,17 @@ public final class com/urlaunched/android/purchase/domain/usecase/AcknowledgePur
 
 public final class com/urlaunched/android/purchase/domain/usecase/BillingSetupUseCase {
 	public fun <init> (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;)V
-	public final fun invoke (Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
-	public static synthetic fun invoke$default (Lcom/urlaunched/android/purchase/domain/usecase/BillingSetupUseCase;Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public final fun invoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/purchase/domain/usecase/ConsumePurchaseUseCase {
+	public fun <init> (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;)V
+	public final fun invoke (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/urlaunched/android/purchase/domain/usecase/GetOnPurchaseCompletedUseCase {
 	public fun <init> (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;)V
-	public final fun invoke ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun invoke ()Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class com/urlaunched/android/purchase/domain/usecase/GetProductsInfoUseCase {
@@ -44,7 +74,12 @@ public final class com/urlaunched/android/purchase/domain/usecase/GetUserPurchas
 
 public final class com/urlaunched/android/purchase/domain/usecase/MakePurchaseUseCase {
 	public fun <init> (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;)V
-	public final fun invoke (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;)Lcom/urlaunched/android/common/response/Response;
-	public static synthetic fun invoke$default (Lcom/urlaunched/android/purchase/domain/usecase/MakePurchaseUseCase;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/common/response/Response;
+	public final fun invoke (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun invoke$default (Lcom/urlaunched/android/purchase/domain/usecase/MakePurchaseUseCase;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/purchase/domain/usecase/RefreshPurchasesUseCase {
+	public fun <init> (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;)V
+	public final fun invoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
