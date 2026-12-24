@@ -1,6 +1,9 @@
 package com.urlaunched.android.design.ui.imagepicker
 
-/** Why [rememberImagePicker] gives no image. The text of the message is up to the app. */
+/**
+ * Why [rememberImagePicker] gives no image. The text of the message is up to the app. A `when` needs an `else`, there can
+ * be more cases later.
+ */
 sealed interface ImagePickerError {
     /** The user refused the camera permission now or before. If it was for good, only the app settings can grant it. */
     data object CameraPermissionDenied : ImagePickerError

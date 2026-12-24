@@ -51,6 +51,9 @@ object NotificationHelper {
      * )
      * ```
      *
+     * The extras of the [contentIntent] arrive in `onCreate` of the activity when it has to be started, and in
+     * `onNewIntent` when it is running already. Handle them in both.
+     *
      * @param contentIntent the activity to open on a tap, null if a tap opens nothing
      * @param notificationId a notification with the same id is replaced; by default each one is new
      * @param lockScreenVisibility one of the `NotificationCompat.VISIBILITY_` constants. By default the text is hidden
