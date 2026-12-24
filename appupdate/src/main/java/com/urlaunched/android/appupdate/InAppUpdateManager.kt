@@ -1,0 +1,84 @@
+package com.urlaunched.android.appupdate
+
+import android.content.Context
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.urlaunched.android.appupdate.play.PlayUpdatesImpl
+import com.urlaunched.android.appupdate.store.UpdatePromptStoreImpl
+import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration
+
+/**
+ * Finds updates of the app in Google Play and tells what to show about them. The dialogs are up to the app.
+ *
+ * ```
+ * val updateLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
+ *
+ * LifecycleResumeEffect(Unit) {
+ *     scope.launch { updateManager.checkForUpdate() }
+ *     onPauseOrDispose {}
+ * }
+ *
+ * when (updateState) {
+ *     InAppUpdateState.Optional -> UpdateDialog(
+ *         onUpdateClick = {
+ *             scope.launch { if (!updateManager.startUpdate(updateLauncher)) openStorePage() }
+ *         },
+ *         onLaterClick = updateManager::postponeUpdate
+ *     )
+ *     ...
+ * }
+ * ```
+ */
+interface InAppUpdateManager {
+    val state: StateFlow<InAppUpdateState>
+
+    /**
+     * Asks Google Play and updates the [state]. Call it each time the app comes to the front: meanwhile an update can
+     * be published, downloaded or left halfway. If Google Play does not answer, the state stays.
+     */
+    suspend fun checkForUpdate()
+
+    /**
+     * Opens the update of Google Play: over the whole screen if it is required, otherwise with a download in the
+     * background. After a required update that the user cancels the state is still [InAppUpdateState.Required].
+     *
+     * @param launcher is registered with `ActivityResultContracts.StartIntentSenderForResult`; its result is not needed
+     * @return false if Google Play cannot update the app from inside, then open its store page
+     */
+    suspend fun startUpdate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean
+
+    /**
+     * Hides an update that is not required. It is offered again after the prompt interval, a downloaded one at the next
+     * check.
+     */
+    fun postponeUpdate()
+
+    /** Installs the downloaded update, which restarts the app. */
+    fun completeUpdate()
+}
+
+/**
+ * Creates the manager. Keep one for the whole app.
+ *
+ * @param promptInterval for how long an update that is not required is not offered again
+ * @param getRequiredVersion the oldest version that may still be used, for example from the remote config. The user has
+ * to update if the installed version name is lower: "2.3" allows all of 2.3.x and forbids 2.2.9. Null, a blank value or
+ * anything but numbers with dots never forces an update, so return null if the version cannot be read.
+ */
+fun createInAppUpdateManager(
+    context: Context,
+    promptInterval: Duration,
+    getRequiredVersion: suspend () -> String?
+): InAppUpdateManager {
+    val appContext = context.applicationContext
+
+    return InAppUpdateManagerImpl(
+        playUpdates = PlayUpdatesImpl(AppUpdateManagerFactory.create(appContext)),
+        updatePromptStore = UpdatePromptStoreImpl(appContext),
+        installedVersion = appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName.orEmpty(),
+        promptInterval = promptInterval,
+        getRequiredVersion = getRequiredVersion
+    )
+}

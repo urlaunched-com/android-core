@@ -63,6 +63,9 @@ firebaseBomVersion = "34.7.0"
 # billingDependencies
 billingVersion = "7.1.1"
 
+# playDependencies
+appUpdateVersion = "2.1.0"
+
 # libs.composeAccompanist
 accompanistVersion = "0.36.0"
 
@@ -94,6 +97,7 @@ espressoCoreVersion = "3.6.1"
 materialVersion = "1.12.0"
 
 [libraries]
+androidCoreDependencies-activity = { module = "androidx.activity:activity", version.ref = "composeActivity" }
 androidCoreDependencies-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidAppCompatVersion" }
 androidCoreDependencies-core = { module = "androidx.core:core-ktx", version.ref = "androidxCoreVersion" }
 androidCoreDependencies-lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidLifecycleVersion" }
@@ -130,6 +134,8 @@ ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint
 
 billingDependencies-billing = { module = "com.android.billingclient:billing", version.ref = "billingVersion" }
 billingDependencies-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingVersion" }
+
+playDependencies-appUpdate = { module = "com.google.android.play:app-update", version.ref = "appUpdateVersion" }
 
 pagingDependencies-core = { module = "androidx.paging:paging-runtime", version.ref = "pagingVersion" }
 pagingDependencies-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingComposeVersion" }
