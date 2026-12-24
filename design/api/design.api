@@ -26,6 +26,13 @@ public final class com/urlaunched/android/design/resources/dimens/Dimens {
 	public final fun getCornerRadiusNormalSpecial-D9Ej5fM ()F
 	public final fun getCornerRadiusSmall-D9Ej5fM ()F
 	public final fun getCornerRadiusTiny-D9Ej5fM ()F
+	public final fun getIconSizeBig-D9Ej5fM ()F
+	public final fun getIconSizeBigSpecial-D9Ej5fM ()F
+	public final fun getIconSizeExtraLarge-D9Ej5fM ()F
+	public final fun getIconSizeExtraLargeSpecial-D9Ej5fM ()F
+	public final fun getIconSizeLarge-D9Ej5fM ()F
+	public final fun getIconSizeNormal-D9Ej5fM ()F
+	public final fun getIconSizeNormalSpecial-D9Ej5fM ()F
 	public final fun getSpacingBig-D9Ej5fM ()F
 	public final fun getSpacingBigSpecial-D9Ej5fM ()F
 	public final fun getSpacingExtraLarge-D9Ej5fM ()F
@@ -45,7 +52,12 @@ public final class com/urlaunched/android/design/ui/backhandler/DisableBackButto
 }
 
 public final class com/urlaunched/android/design/ui/bottomsheet/BaseBottomSheetKt {
-	public static final fun BaseBottomSheet-Ccamzx0 (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFJLandroidx/compose/foundation/shape/RoundedCornerShape;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun BaseBottomSheet-RV86XK4 (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFJLandroidx/compose/foundation/shape/RoundedCornerShape;FZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/urlaunched/android/design/ui/bottomsheet/RestrictSheetDragToTopAreaKt {
+	public static final fun restrictSheetDragToTopArea-3ABfNKs (Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
+	public static synthetic fun restrictSheetDragToTopArea-3ABfNKs$default (Landroidx/compose/ui/Modifier;FILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/urlaunched/android/design/ui/clickable/DebouncedClickableKt {
@@ -128,11 +140,17 @@ public final class com/urlaunched/android/design/ui/exposedDropdown/PagingDropdo
 public final class com/urlaunched/android/design/ui/image/ComposableSingletons$UrlImageKt {
 	public static final field INSTANCE Lcom/urlaunched/android/design/ui/image/ComposableSingletons$UrlImageKt;
 	public fun <init> ()V
-	public final fun getLambda$-702798753$design_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-693788133$design_release ()Lkotlin/jvm/functions/Function2;
+}
+
+public final class com/urlaunched/android/design/ui/image/UrlImageDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/image/UrlImageDefaults;
+	public final fun getMaxCdnImageSize-YbymL2g ()J
 }
 
 public final class com/urlaunched/android/design/ui/image/UrlImageKt {
-	public static final fun UrlImage-6auVNGo (Landroidx/compose/ui/Modifier;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/layout/ContentScale;Landroidx/compose/ui/layout/ContentScale;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/graphics/ColorFilter;Ljava/lang/String;Landroidx/compose/ui/unit/DpSize;FLcoil3/ImageLoader;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun UrlImage-l7FnDZ8 (Landroidx/compose/ui/Modifier;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/layout/ContentScale;Landroidx/compose/ui/layout/ContentScale;Landroidx/compose/ui/Alignment;Landroidx/compose/ui/graphics/ColorFilter;Ljava/lang/String;Landroidx/compose/ui/unit/DpSize;FLcoil3/ImageLoader;FLkotlin/jvm/functions/Function1;JLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/urlaunched/android/design/ui/imageGallery/ComposableSingletons$ImageGalleryKt {
@@ -154,7 +172,7 @@ public final class com/urlaunched/android/design/ui/imageGallery/ImageGalleryDim
 
 public final class com/urlaunched/android/design/ui/imageGallery/ImageGalleryKt {
 	public static final fun GalleryHorizontalPager (Landroidx/compose/foundation/layout/ColumnScope;Ljava/util/List;Landroidx/compose/foundation/pager/PagerState;Landroidx/compose/ui/input/nestedscroll/NestedScrollConnection;FFLandroidx/compose/ui/layout/ContentScale;Landroidx/compose/runtime/Composer;II)V
-	public static final fun ImageGallery-aqv2aB4 (Landroidx/compose/ui/Modifier;Ljava/util/List;Lcom/urlaunched/android/design/ui/imageGallery/ImageGalleryStyle;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;FFLandroidx/compose/ui/layout/ContentScale;Lkotlin/jvm/functions/Function6;FLandroidx/compose/runtime/Composer;II)V
+	public static final fun ImageGallery-J1qPv4o (Landroidx/compose/ui/Modifier;Ljava/util/List;Lcom/urlaunched/android/design/ui/imageGallery/ImageGalleryStyle;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;FFLandroidx/compose/ui/layout/ContentScale;Lkotlin/jvm/functions/Function6;FILandroidx/compose/runtime/Composer;III)V
 	public static final fun ImageGalleryCustomThumbnailPreview (Landroidx/compose/runtime/Composer;I)V
 }
 
@@ -264,12 +282,12 @@ public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$
 public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$PagingHorizontalGridKt {
 	public static final field INSTANCE Lcom/urlaunched/android/design/ui/paging/ComposableSingletons$PagingHorizontalGridKt;
 	public fun <init> ()V
-	public final fun getLambda$-2051134450$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-377643072$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$1885501954$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$47881222$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$717716168$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$790142714$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-1336943268$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-190850418$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-512051372$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$1370638928$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$194550088$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$985238422$design_release ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$PagingPullRefreshColumnKt {
@@ -286,12 +304,12 @@ public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$
 public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$PagingPullRefreshVerticalGridKt {
 	public static final field INSTANCE Lcom/urlaunched/android/design/ui/paging/ComposableSingletons$PagingPullRefreshVerticalGridKt;
 	public fun <init> ()V
-	public final fun getLambda$-1497795852$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-430256784$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$-762128582$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$1819540018$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$215502844$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$300457848$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-1714629866$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-1807380838$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-1957162016$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-276690216$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$1527075102$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$807114658$design_release ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$PagingRowKt {
@@ -308,12 +326,12 @@ public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$
 public final class com/urlaunched/android/design/ui/paging/ComposableSingletons$PagingVerticalGridKt {
 	public static final field INSTANCE Lcom/urlaunched/android/design/ui/paging/ComposableSingletons$PagingVerticalGridKt;
 	public fun <init> ()V
-	public final fun getLambda$-135332096$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$-1741709816$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$-2129321022$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$-522943302$design_release ()Lkotlin/jvm/functions/Function4;
-	public final fun getLambda$1320923306$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$62424242$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-1051049712$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-1091646456$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-206758954$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-247355698$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$-307415552$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$948161528$design_release ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingColumnKt {
@@ -328,9 +346,9 @@ public final class com/urlaunched/android/design/ui/paging/PagingContainerKt {
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingHorizontalGridKt {
-	public static final fun PagingHorizontalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingHorizontalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingHorizontalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingHorizontalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingHorizontalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingHorizontalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingPullRefreshColumnKt {
@@ -340,9 +358,9 @@ public final class com/urlaunched/android/design/ui/paging/PagingPullRefreshColu
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingPullRefreshVerticalGridKt {
-	public static final fun PagingPullRefreshVerticalGrid-WUsRY1s (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingPullRefreshVerticalGrid-WUsRY1s (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingPullRefreshVerticalGrid-WUsRY1s (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingPullRefreshVerticalGrid-RNjNKc0 (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingPullRefreshVerticalGrid-RNjNKc0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingPullRefreshVerticalGrid-RNjNKc0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingRowKt {
@@ -376,24 +394,24 @@ public final class com/urlaunched/android/design/ui/paging/PagingState {
 }
 
 public final class com/urlaunched/android/design/ui/paging/PagingVerticalGridKt {
-	public static final fun PagingVerticalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingVerticalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
-	public static final fun PagingVerticalGrid-8i40NJ0 (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingVerticalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Landroidx/paging/compose/LazyPagingItems;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingVerticalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PagingVerticalGrid-CfJUBJs (Landroidx/compose/ui/Modifier;Lkotlinx/coroutines/flow/Flow;Landroidx/compose/foundation/lazy/grid/GridCells;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/lazy/grid/LazyGridState;ZLandroidx/compose/foundation/layout/Arrangement$Vertical;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/foundation/gestures/FlingBehavior;ZIJJLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/urlaunched/android/design/ui/progressbarcontainer/ComposableSingletons$ProgressBarContainerKt {
 	public static final field INSTANCE Lcom/urlaunched/android/design/ui/progressbarcontainer/ComposableSingletons$ProgressBarContainerKt;
 	public fun <init> ()V
-	public final fun getLambda$-1398887182$design_release ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1635290640$design_release ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$2057347172$design_release ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$514119787$design_release ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$834358411$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-170110518$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-2102750157$design_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$130495436$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$1373116867$design_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$932694801$design_release ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class com/urlaunched/android/design/ui/progressbarcontainer/ProgressBarContainerKt {
-	public static final fun ProgressBarContainer-pAZo6Ak (Landroidx/compose/ui/Modifier;ZJJFLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public static final fun ProgressBarContainer-t6yy7ic (Landroidx/compose/ui/Modifier;ZJJLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ProgressBarContainer-HeMV0OM (Landroidx/compose/ui/Modifier;ZJJJLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ProgressBarContainer-tUrWTGE (Landroidx/compose/ui/Modifier;ZJJFJLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/pulltorefresh/ComposableSingletons$PullToRefreshBoxKt {
@@ -585,12 +603,13 @@ public final class com/urlaunched/android/design/ui/textfield/LocalTextFieldConf
 }
 
 public final class com/urlaunched/android/design/ui/textfield/PasswordTextFieldKt {
-	public static final fun PasswordTextField-LAWsSPY (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun PasswordTextField-s-vTE4o (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/foundation/text/KeyboardOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class com/urlaunched/android/design/ui/textfield/TextFieldKt {
-	public static final fun TextField-xN61_N8 (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/input/TextFieldValue;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Landroidx/compose/ui/Alignment$Vertical;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldCounterConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldsSpacerConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;ZIILandroidx/compose/ui/text/input/VisualTransformation;ZLandroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIIIII)V
-	public static final fun TextField-xN61_N8 (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Landroidx/compose/ui/Alignment$Vertical;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldCounterConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldsSpacerConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;ZIILandroidx/compose/ui/text/input/VisualTransformation;ZLandroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIIIII)V
+	public static final fun TextField-316VGQc (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/input/TextFieldValue;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Landroidx/compose/ui/Alignment$Vertical;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldCounterConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldsSpacerConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;ZIILandroidx/compose/ui/text/input/VisualTransformation;ZLandroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIIIII)V
+	public static final fun TextField-316VGQc (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Landroidx/compose/ui/Alignment$Vertical;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldCounterConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldsSpacerConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;ZIILandroidx/compose/ui/text/input/VisualTransformation;ZLandroidx/compose/ui/unit/Dp;ZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;IIIIII)V
+	public static final fun TextField-8pUaSGU (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;Landroidx/compose/ui/Alignment$Vertical;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldErrorTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldInputPlaceholderTextConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldTopLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBottomLabelConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldCounterConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig;Lcom/urlaunched/android/design/ui/textfield/models/TextFieldsSpacerConfig;JJLandroidx/compose/ui/graphics/Brush;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/foundation/text/input/TextFieldLineLimits;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;ZLandroidx/compose/ui/unit/Dp;Landroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLjava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function2;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;IIIIII)V
 }
 
 public final class com/urlaunched/android/design/ui/textfield/models/TextFieldBackgroundConfig {
@@ -612,18 +631,20 @@ public final class com/urlaunched/android/design/ui/textfield/models/TextFieldBa
 
 public final class com/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig {
 	public static final field $stable I
-	public synthetic fun <init> (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/unit/Dp;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/unit/Dp;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component2-0d7_KjU ()J
 	public final fun component3-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component4-D9Ej5fM ()F
 	public final fun component5 ()Landroidx/compose/ui/graphics/Shape;
-	public final fun copy-4rg-dJQ (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;)Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;
-	public static synthetic fun copy-4rg-dJQ$default (Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;ILjava/lang/Object;)Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;
+	public final fun component6-lTKBWiU ()Landroidx/compose/ui/unit/Dp;
+	public final fun copy-29ZbvIA (JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/unit/Dp;)Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;
+	public static synthetic fun copy-29ZbvIA$default (Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;JJLandroidx/compose/ui/graphics/Color;FLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/unit/Dp;ILjava/lang/Object;)Lcom/urlaunched/android/design/ui/textfield/models/TextFieldBorderConfig;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getErrorColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun getFocusedColor-0d7_KjU ()J
+	public final fun getFocusedWidth-lTKBWiU ()Landroidx/compose/ui/unit/Dp;
 	public final fun getShape ()Landroidx/compose/ui/graphics/Shape;
 	public final fun getUnfocusedColor-0d7_KjU ()J
 	public final fun getWidth-D9Ej5fM ()F
