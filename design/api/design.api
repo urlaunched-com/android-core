@@ -40,6 +40,10 @@ public final class com/urlaunched/android/design/resources/dimens/Dimens {
 	public final fun getZeroDp-D9Ej5fM ()F
 }
 
+public final class com/urlaunched/android/design/ui/animation/AnimatedNullableVisibilityKt {
+	public static final fun AnimatedNullableVisibility (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Landroidx/compose/animation/EnterTransition;Landroidx/compose/animation/ExitTransition;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/urlaunched/android/design/ui/backhandler/DisableBackButtonKt {
 	public static final fun DisableBackButton (Landroidx/compose/runtime/Composer;I)V
 }
@@ -173,8 +177,91 @@ public final class com/urlaunched/android/design/ui/imageGallery/ImageGallerySty
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/urlaunched/android/design/ui/imagepicker/ImageCompression {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (JII)V
+	public synthetic fun <init> (JIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (JII)Lcom/urlaunched/android/design/ui/imagepicker/ImageCompression;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/design/ui/imagepicker/ImageCompression;JIIILjava/lang/Object;)Lcom/urlaunched/android/design/ui/imagepicker/ImageCompression;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMinHeight ()I
+	public final fun getMinWidth ()I
+	public final fun getTargetSizeBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/urlaunched/android/design/ui/imagepicker/ImagePicker {
+	public abstract fun isProcessing ()Z
+	public abstract fun pickFromGallery ()V
+	public abstract fun takePhoto ()V
+}
+
+public abstract interface class com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/ImagePickerError$AppNotFound : com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$AppNotFound;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/ImagePickerError$CameraPermissionDenied : com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$CameraPermissionDenied;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/ImagePickerError$CompressionFailed : com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$CompressionFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/ImagePickerError$FileAccessFailed : com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$FileAccessFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/ImagePickerError$TooLarge : com/urlaunched/android/design/ui/imagepicker/ImagePickerError {
+	public static final field $stable I
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$TooLarge;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$TooLarge;JILjava/lang/Object;)Lcom/urlaunched/android/design/ui/imagepicker/ImagePickerError$TooLarge;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxFileSizeBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/imagepicker/RememberImagePickerKt {
+	public static final fun rememberImagePicker (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;IJLcom/urlaunched/android/design/ui/imagepicker/ImageCompression;Landroidx/compose/runtime/Composer;II)Lcom/urlaunched/android/design/ui/imagepicker/ImagePicker;
+}
+
+public final class com/urlaunched/android/design/ui/modifiers/ClearFocusOnTapOutsideKt {
+	public static final fun clearFocusOnTapOutside (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/focus/FocusManager;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+}
+
 public final class com/urlaunched/android/design/ui/modifiers/IfNotNullKt {
 	public static final fun ifNotNull (Landroidx/compose/ui/Modifier;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/urlaunched/android/design/ui/modifiers/RtlRotationKt {
+	public static final fun rtlRotation (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
 }
 
 public final class com/urlaunched/android/design/ui/otpcontainer/OTPCellScope {
@@ -567,6 +654,39 @@ public final class com/urlaunched/android/design/ui/shimmer/ShimmerKt {
 public final class com/urlaunched/android/design/ui/slider/MaterialSliderKt {
 	public static final fun Thumb-t6WNq80 (Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/ui/Modifier;Landroidx/compose/material3/SliderColors;ZJJLandroidx/compose/runtime/Composer;II)V
 	public static final fun Track (Landroidx/compose/material3/SliderState;Landroidx/compose/ui/Modifier;Landroidx/compose/material3/SliderColors;ZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/urlaunched/android/design/ui/snackbar/ComposableSingletons$SnackbarScaffoldKt {
+	public static final field INSTANCE Lcom/urlaunched/android/design/ui/snackbar/ComposableSingletons$SnackbarScaffoldKt;
+	public fun <init> ()V
+	public final fun getLambda$-129883229$design_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-532024403$design_release ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$1646621363$design_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$394896337$design_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$5942419$design_release ()Lkotlin/jvm/functions/Function2;
+}
+
+public final class com/urlaunched/android/design/ui/snackbar/SnackbarScaffoldKt {
+	public static final fun SnackbarScaffold-Z7ljNNo (Landroidx/compose/ui/Modifier;Landroidx/compose/material3/SnackbarHostState;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;IJJLandroidx/compose/foundation/layout/WindowInsets;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/urlaunched/android/design/ui/text/ClickableLink {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/jvm/functions/Function0;
+	public final fun copy (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lcom/urlaunched/android/design/ui/text/ClickableLink;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/design/ui/text/ClickableLink;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/urlaunched/android/design/ui/text/ClickableLink;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
+	public final fun getSubstring ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/design/ui/text/ClickableTextKt {
+	public static final fun ClickableText-0LN52Ww (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJLandroidx/compose/ui/text/style/TextAlign;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ClickableText-xiW3RSQ (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/ui/text/TextStyle;JJLandroidx/compose/ui/text/style/TextAlign;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/textfield/LocalTextFieldConfigsKt {
