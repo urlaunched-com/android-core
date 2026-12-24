@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.Collections
 
 object ModelSynchronizer {
     // A loaded page publishes all its items at once, slow collectors must not lose any of them
@@ -164,6 +165,7 @@ object ModelSynchronizer {
 
 /**
  * Applies the updates of the related models to the loaded items and publishes the related model of every loaded item.
+ * An item is published again only when its related model differs from the one published before.
  *
  * The updates are listened to from the first collection until [coroutineScope] is cancelled, also while nobody collects
  * the result. When this is called again and again, for example in `flatMapLatest`, every call needs its own scope.
@@ -178,6 +180,7 @@ inline fun <reified ACTUAL : Synchronizable<ID>, reified RELATED : Synchronizabl
     cacheResult: Boolean = true
 ): Flow<PagingData<ACTUAL>> {
     val accumulatedUpdates = MutableStateFlow<Map<ID, RELATED>>(mapOf())
+    val publishedItems = Collections.synchronizedMap(mutableMapOf<ID, RELATED>())
 
     val pagingDataFlow = channelFlow {
         launch(coroutineDispatcher, start = CoroutineStart.UNDISPATCHED) {
@@ -191,12 +194,11 @@ inline fun <reified ACTUAL : Synchronizable<ID>, reified RELATED : Synchronizabl
         }
 
         this@synchronizeRelated.collect { pagingData ->
-            val publishedIds = mutableSetOf<ID>()
-
             send(
                 pagingData.map { item ->
-                    if (publishedIds.add(item.id)) {
-                        val related = mapActualToRelated(item)
+                    val related = mapActualToRelated(item)
+                    // The same items also come again without a reload, that must not undo the updates received since
+                    if (publishedItems.put(related.id, related) != related) {
                         // An old update must not cover the loaded item until its own event has come back
                         accumulatedUpdates.update { currentData -> currentData + Pair(related.id, related) }
                         updateModel.emit(related)
@@ -223,6 +225,8 @@ inline fun <reified ACTUAL : Synchronizable<ID>, reified RELATED : Synchronizabl
 
 /**
  * Applies the updates and deletions of the models to the loaded items and publishes every loaded item as an update.
+ * An item is published again only when it differs from the one published before. When the source itself changes an
+ * item, it counts as newer than the updates received before, so change the items after this function, not before it.
  *
  * The events are listened to from the first collection until [coroutineScope] is cancelled, also while nobody collects
  * the result. When this is called again and again, for example in `flatMapLatest`, every call needs its own scope.
@@ -235,6 +239,7 @@ inline fun <reified MODEL : Synchronizable<ID>, ID> Flow<PagingData<MODEL>>.sync
     cacheResult: Boolean = true
 ): Flow<PagingData<MODEL>> {
     val accumulatedUpdates = MutableStateFlow<Map<ID, MODEL>>(mapOf())
+    val publishedItems = Collections.synchronizedMap(mutableMapOf<ID, MODEL>())
     val accumulatedDeletions = MutableStateFlow<Map<ID, MODEL>>(mapOf())
 
     val pagingDataFlow = channelFlow {
@@ -269,11 +274,10 @@ inline fun <reified MODEL : Synchronizable<ID>, ID> Flow<PagingData<MODEL>>.sync
         }
 
         this@synchronize.collect { pagingData ->
-            val publishedIds = mutableSetOf<ID>()
-
             send(
                 pagingData.map { item ->
-                    if (publishedIds.add(item.id)) {
+                    // The same items also come again without a reload, that must not undo the updates received since
+                    if (publishedItems.put(item.id, item) != item) {
                         // An old update must not cover the loaded item until its own event has come back
                         accumulatedUpdates.update { currentData -> currentData + Pair(item.id, item) }
                         updateModel.emit(item)
