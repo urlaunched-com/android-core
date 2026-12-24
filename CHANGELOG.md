@@ -38,9 +38,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ModelSynchronizer`: `synchronize` and `synchronizeRelated` for paging flows publish a loaded item again only when it
   differs from the one they published before. After a refresh that brings the same item as before, an update received in
   between stays visible
-- `common` does not bring Material, Material 3, ConstraintLayout, Paging Compose, Preferences DataStore and
-  `kotlin-reflect` anymore, `synchronizer-core` does not bring AppCompat, Core KTX and Lifecycle. An app that uses them
-  has to declare them
+- `common` and `synchronizer-core` have fewer runtime dependencies: `common` without Material 3, ConstraintLayout, Paging
+  Compose and `kotlin-reflect`, `synchronizer-core` without AppCompat, Core KTX and Lifecycle. They never were on the
+  compile classpath of an app
 - `network`: code 1025 (`INTERNET_CONNECTION_ERROR`) covers every connection failure. TLS problems, connection resets
   and call timeouts had the code 1024 before and were reported to Crashlytics, now no connection failure is reported
   (#156)

@@ -227,6 +227,7 @@ inline fun <reified ACTUAL : Synchronizable<ID>, reified RELATED : Synchronizabl
  * Applies the updates and deletions of the models to the loaded items and publishes every loaded item as an update.
  * An item is published again only when it differs from the one published before. When the source itself changes an
  * item, it counts as newer than the updates received before, so change the items after this function, not before it.
+ * The models need `equals`, as data classes have, otherwise every item that comes again undoes its updates.
  *
  * The events are listened to from the first collection until [coroutineScope] is cancelled, also while nobody collects
  * the result. When this is called again and again, for example in `flatMapLatest`, every call needs its own scope.
