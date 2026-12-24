@@ -1,6 +1,6 @@
 package com.urlaunched.android.appupdate
 
-/** What the app should show about an update from Google Play. */
+/** What the app should show about an update from Google Play. A `when` needs an `else`, there can be more cases later. */
 sealed interface InAppUpdateState {
     data object None : InAppUpdateState
 

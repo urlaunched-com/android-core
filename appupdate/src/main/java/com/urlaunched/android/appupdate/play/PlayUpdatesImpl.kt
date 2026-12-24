@@ -25,7 +25,8 @@ internal class PlayUpdatesImpl(private val appUpdateManager: AppUpdateManager) :
         appUpdateManager.completeUpdate()
     }
 
-    private fun startListening(onDownloaded: () -> Unit) {
+    @Synchronized
+    override fun startListening(onDownloaded: () -> Unit) {
         // The user may have cancelled an earlier update before its download, then its listener is still there
         stopListening()
 
@@ -43,6 +44,7 @@ internal class PlayUpdatesImpl(private val appUpdateManager: AppUpdateManager) :
         downloadListener = listener
     }
 
+    @Synchronized
     private fun stopListening() {
         downloadListener?.let(appUpdateManager::unregisterListener)
         downloadListener = null

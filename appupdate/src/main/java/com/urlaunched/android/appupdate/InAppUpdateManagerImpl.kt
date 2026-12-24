@@ -8,9 +8,12 @@ import com.urlaunched.android.appupdate.play.PlayUpdate
 import com.urlaunched.android.appupdate.play.PlayUpdateStatus
 import com.urlaunched.android.appupdate.play.PlayUpdates
 import com.urlaunched.android.appupdate.store.UpdatePromptStore
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration
@@ -29,8 +32,11 @@ internal class InAppUpdateManagerImpl(
     private val checkMutex = Mutex()
 
     override suspend fun checkForUpdate() = checkMutex.withLock {
+        val previousState = _state.value
         val update = playUpdates.findUpdate() ?: return@withLock
-        val isRequired = update.status != PlayUpdateStatus.NONE && isUpdateRequired(update.toAvailableUpdate())
+        if (update.status == PlayUpdateStatus.IN_PROGRESS) playUpdates.startListening(::onDownloaded)
+
+        val isRequired = update.status != PlayUpdateStatus.NONE && isRequired(update.toAvailableUpdate())
         val currentTimeMillis = getCurrentTimeMillis()
         val isPromptDue = isPromptDue(
             lastPromptTimeMillis = updatePromptStore.getLastPromptTimeMillis(),
@@ -38,45 +44,61 @@ internal class InAppUpdateManagerImpl(
             promptInterval = promptInterval
         )
 
-        // The interval starts when the prompt appears, so a check while it is open must not take it away
-        val isPromptOpen = _state.value == InAppUpdateState.Optional
-        val newState = decideUpdate(
-            status = update.status,
-            isRequired = isRequired,
-            isPromptDue = isPromptDue || isPromptOpen
-        )
-        _state.value = newState
+        var isPromptNew = false
+        _state.update { state ->
+            // The download can end after Google Play has answered
+            val isDownloadedMeanwhile = state == InAppUpdateState.Downloaded && state != previousState
+            // The interval starts when the prompt appears, so a check while it is open must not take it away
+            val isPromptOpen = state == InAppUpdateState.Optional
 
-        if (newState == InAppUpdateState.Optional && !isPromptOpen) {
-            updatePromptStore.saveLastPromptTimeMillis(currentTimeMillis)
+            val newState = decideUpdate(
+                status = if (isDownloadedMeanwhile) PlayUpdateStatus.DOWNLOADED else update.status,
+                isRequired = isRequired,
+                isPromptDue = isPromptDue || isPromptOpen
+            )
+            isPromptNew = newState == InAppUpdateState.Optional && !isPromptOpen
+            newState
         }
+
+        if (isPromptNew) updatePromptStore.saveLastPromptTimeMillis(currentTimeMillis)
     }
 
     override suspend fun startUpdate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean {
-        val isRequired = _state.value == InAppUpdateState.Required
-        postponeUpdate()
-
         val update = playUpdates.findUpdate() ?: return false
-        return when {
+        val isStarted = when {
             update.status == PlayUpdateStatus.DOWNLOADED -> {
                 completeUpdate()
                 true
             }
 
-            isRequired -> update.startImmediate(launcher)
+            _state.value == InAppUpdateState.Required -> update.startImmediate(launcher)
 
-            else -> update.startFlexible(launcher, onDownloaded = { _state.value = InAppUpdateState.Downloaded })
+            else -> update.startFlexible(launcher, ::onDownloaded)
         }
+
+        if (isStarted) postponeUpdate()
+        return isStarted
     }
 
-    override fun postponeUpdate() {
-        if (_state.value != InAppUpdateState.Required) {
-            _state.value = InAppUpdateState.None
-        }
-    }
+    override fun postponeUpdate() = setUnlessRequired(InAppUpdateState.None)
 
     override fun completeUpdate() {
         playUpdates.completeUpdate()
+    }
+
+    private fun onDownloaded() = setUnlessRequired(InAppUpdateState.Downloaded)
+
+    private fun setUnlessRequired(newState: InAppUpdateState) = _state.update { state ->
+        if (state == InAppUpdateState.Required) state else newState
+    }
+
+    private suspend fun isRequired(update: AvailableUpdate): Boolean = try {
+        isUpdateRequired(update)
+    } catch (e: Exception) {
+        // The check is cancelled, unlike with the exception of a timeout inside
+        currentCoroutineContext().ensureActive()
+        e.printStackTrace()
+        false
     }
 
     private fun PlayUpdate.toAvailableUpdate() = AvailableUpdate(

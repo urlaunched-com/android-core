@@ -28,6 +28,7 @@ import kotlin.time.Duration
  *         onLaterClick = updateManager::postponeUpdate
  *     )
  *     ...
+ *     else -> {}
  * }
  * ```
  */
@@ -42,10 +43,14 @@ interface InAppUpdateManager {
 
     /**
      * Opens the update of Google Play: over the whole screen if it is required, otherwise with a download in the
-     * background. After a required update that the user cancels the state is still [InAppUpdateState.Required].
+     * background. The prompt disappears when Google Play has started an update that is not required. After a required
+     * update that the user cancels the state is still [InAppUpdateState.Required].
+     *
+     * Call it on the main thread and in a scope that lives as long as the screen.
      *
      * @param launcher is registered with `ActivityResultContracts.StartIntentSenderForResult`; its result is not needed
-     * @return false if Google Play cannot update the app from inside, then open its store page
+     * @return false if Google Play cannot update the app from inside, then open its store page. The state stays in this
+     * case
      */
     suspend fun startUpdate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean
 
@@ -77,6 +82,7 @@ interface InAppUpdateManager {
  *
  * @param promptInterval for how long an update that is not required is not offered again
  * @param isUpdateRequired tells whether the user has to install the update. It is asked at each check that finds one.
+ * If it throws an exception, the update is not required.
  */
 fun createInAppUpdateManager(
     context: Context,
