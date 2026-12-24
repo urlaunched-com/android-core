@@ -31,7 +31,7 @@ class RemotePagingSource<T : Any> internal constructor(
                 val isEndOfPagination = list.size < params.loadSize
 
                 if (list.isNotEmpty()) {
-                    Firebase.crashlytics.log("page: $page ${list.map { it.toString() }}")
+                    Firebase.crashlytics.log("page: $page, items: ${list.size}")
                 }
 
                 LoadResult.Page(
