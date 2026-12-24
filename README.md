@@ -23,9 +23,9 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | `cdn-models-presentation` | `:cdn:models:presentation` | CDN file and image models for the UI, links to resized images |
 | `cdn-models-remote` | `:cdn:models:remote` | CDN file models of the API |
 | `tempattachments` | `:tempattachment` | Upload of files, content links and bitmaps through presigned links |
-| `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository |
-| `purchase-domain` | `:purchase:domain` | Use cases and the repository interface for purchases and subscriptions |
-| `purchase-models-domain` | `:purchase:models:domainn` | Models of products, purchases and subscription replacement |
+| `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository, see [Purchases](#purchases) |
+| `purchase-domain` | `:purchase:domain` | Use cases, typed errors and the repository interface for purchases and subscriptions |
+| `purchase-models-domain` | `:purchase:models:domainn` | Models of products, subscription offers, purchases and subscription replacement |
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
@@ -45,7 +45,7 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | Kotlin | 2.1.20, the app needs 2.0 or newer | all artifacts |
 | Compose | 1.7.3, Material 3 1.4.0 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
 | Firebase BoM | 34.7.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
-| Google Play Billing | 7.1.1 | `purchase-data` |
+| Google Play Billing | 9.2.1 | `purchase-data` |
 | ktlint | 1.3.1 | `ktlintrules` |
 | Paparazzi | 1.3.5 | `snapshottesting` |
 
@@ -96,6 +96,65 @@ An artifact brings the other artifacts it needs, but their classes are not visib
 them, add those artifacts too: for example `cdn-models-domain` and `common` next to `cdn-domain`.
 
 The versions are the [releases](https://github.com/urlaunched-com/android-core/releases) of this repository.
+
+## Purchases
+
+`purchase-data` needs no Hilt module of its own, create the repository once for the whole app:
+
+```kotlin
+@Provides
+@Singleton
+fun providePurchaseRepository(@ApplicationContext context: Context): PurchaseRepository = PurchaseRepositoryImpl(context)
+```
+
+The library does not decide that a purchase is good, the server does. The app passes each purchase on, for as long as
+the process lives and not only while a screen is open:
+
+```kotlin
+applicationScope.launch {
+    getOnPurchaseCompletedUseCase().collect { result ->
+        result.onSuccess { purchase -> confirmPurchaseOnServer(purchase.purchaseToken) }
+    }
+}
+```
+
+and looks for purchases made or paid while it was closed each time it comes to the front:
+
+```kotlin
+override fun onStart(owner: LifecycleOwner) {
+    applicationScope.launch { refreshPurchasesUseCase() }
+}
+```
+
+A screen starts the purchase and shows why it failed:
+
+```kotlin
+val result = makePurchaseUseCase(
+    activity = activity,
+    productType = PurchaseTypeDomainModel.SUBSCRIPTION,
+    productId = product.id,
+    offerToken = offer.offerToken,
+    obfuscatedAccountId = accountIdHash
+)
+
+if (result is Response.Error) {
+    when (result.error.purchaseError) {
+        PurchaseError.USER_CANCELLED -> Unit
+        PurchaseError.ALREADY_OWNED -> refreshPurchasesUseCase()
+        else -> showError()
+    }
+}
+```
+
+- `Response.Success` of `makePurchaseUseCase` means that the payment sheet is open. The result of the payment comes to
+  `getOnPurchaseCompletedUseCase`, a success there is always a paid purchase. `USER_CANCELLED`, `PENDING` and other
+  errors come there too, collect them in the scope of the view model.
+- Nothing is consumed or acknowledged by itself. The server verifies the purchase and acknowledges it, otherwise Google
+  Play gives the money back after three days. A product that can be bought again needs `ConsumePurchaseUseCase` after
+  that. An app without a server calls `AcknowledgePurchaseUseCase`.
+- A purchase comes once until the process restarts. When the server cannot be reached, the app has to try again.
+- `SubscriptionOfferDomainModel` has the recurring price, the introductory prices and the free trial as separate fields.
+- Purchases that are paid later, for example in cash, are supported for one-time products but not for prepaid plans.
 
 ## Logger
 
