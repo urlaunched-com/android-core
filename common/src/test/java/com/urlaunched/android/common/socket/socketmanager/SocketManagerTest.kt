@@ -1,0 +1,158 @@
+package com.urlaunched.android.common.socket.socketmanager
+
+import com.urlaunched.android.common.socket.ActionCableSocketEventMessage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SocketManagerTest {
+    private val events = mutableListOf<ActionCableSocketEventMessage<String>>()
+    private val subscriptionTimes = mutableListOf<Long>()
+
+    @Test
+    fun `every message is passed to onEvent in order`() = runTest {
+        val messages = listOf(
+            ActionCableSocketEventMessage.Subscribed(CHANNEL),
+            ActionCableSocketEventMessage.Message(CHANNEL, "first"),
+            ActionCableSocketEventMessage.Message(CHANNEL, "second")
+        )
+
+        createSocketManager().subscribeUpdatesFromRemote(flowOf(*messages.toTypedArray()), events::add)
+        runCurrent()
+
+        assertEquals(messages, events)
+    }
+
+    @Test
+    fun `does not subscribe again when the flow completes`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(
+            socketFlow { emit(ActionCableSocketEventMessage.Message(CHANNEL, "last")) },
+            events::add
+        )
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(1, subscriptionTimes.size)
+        assertEquals(1, events.size)
+    }
+
+    @Test
+    fun `subscribes again after an error and reports it`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(
+            socketFlow { attempt ->
+                if (attempt == 1) {
+                    emit(ActionCableSocketEventMessage.Error(null))
+                } else {
+                    emit(ActionCableSocketEventMessage.Message(CHANNEL, "back online"))
+                }
+                awaitCancellation()
+            },
+            events::add
+        )
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(
+            listOf(
+                ActionCableSocketEventMessage.Error(null),
+                ActionCableSocketEventMessage.Message(CHANNEL, "back online")
+            ),
+            events
+        )
+    }
+
+    @Test
+    fun `waits longer after every error in a row`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(failingFlow(), events::add)
+        advanceTimeBy(3 * ONE_MINUTE)
+
+        assertEquals(listOf(1L, 2L, 4L, 8L, 16L, 30L, 30L, 30L), subscriptionGapsInSeconds().take(8))
+        assertEquals(subscriptionTimes.size, events.size)
+    }
+
+    @Test
+    fun `starts from the shortest delay after a successful subscription`() = runTest {
+        createSocketManager().subscribeUpdatesFromRemote(
+            socketFlow { attempt ->
+                if (attempt == 4) {
+                    emit(ActionCableSocketEventMessage.Subscribed(CHANNEL))
+                }
+                emit(ActionCableSocketEventMessage.Error(null))
+            },
+            events::add
+        )
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(listOf(1L, 2L, 4L, 1L, 2L), subscriptionGapsInSeconds().take(5))
+    }
+
+    @Test
+    fun `cancel stops subscribing`() = runTest {
+        val socketManager = createSocketManager()
+        socketManager.subscribeUpdatesFromRemote(failingFlow(), events::add)
+        advanceTimeBy(ONE_MINUTE)
+        val subscriptionsBeforeCancel = subscriptionTimes.size
+
+        socketManager.cancel()
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(subscriptionsBeforeCancel, subscriptionTimes.size)
+    }
+
+    @Test
+    fun `new subscription replaces the previous one`() = runTest {
+        val socketManager = createSocketManager()
+        socketManager.subscribeUpdatesFromRemote(failingFlow(), events::add)
+        runCurrent()
+        events.clear()
+
+        socketManager.subscribeUpdatesFromRemote(
+            flowOf(ActionCableSocketEventMessage.Message(CHANNEL, "new")),
+            events::add
+        )
+        advanceTimeBy(ONE_MINUTE)
+
+        assertEquals(listOf(ActionCableSocketEventMessage.Message(CHANNEL, "new")), events)
+    }
+
+    private fun TestScope.createSocketManager() = SocketManager<String, String>(
+        pagingDataFlow = emptyFlow(),
+        mapper = { it },
+        itemId = { it.hashCode().toLong() },
+        itemCreatedAt = { null },
+        scope = backgroundScope,
+        coroutineDispatcher = StandardTestDispatcher(testScheduler)
+    )
+
+    private fun TestScope.failingFlow() = socketFlow { emit(ActionCableSocketEventMessage.Error(null)) }
+
+    private fun TestScope.socketFlow(
+        block: suspend FlowCollector<ActionCableSocketEventMessage<String>>.(attempt: Int) -> Unit
+    ): Flow<ActionCableSocketEventMessage<String>> = flow {
+        subscriptionTimes += currentTime
+        // Without a delay between the subscriptions the virtual time never moves
+        check(subscriptionTimes.size <= MAX_SUBSCRIPTIONS) { "Subscribes in a loop" }
+        block(subscriptionTimes.size)
+    }
+
+    private fun subscriptionGapsInSeconds() = subscriptionTimes
+        .zipWithNext { previous, next -> next - previous }
+        .map { it / 1_000 }
+
+    private companion object {
+        const val CHANNEL = "channel"
+        const val ONE_MINUTE = 60_000L
+        const val MAX_SUBSCRIPTIONS = 1_000
+    }
+}

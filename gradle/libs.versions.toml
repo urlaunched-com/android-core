@@ -148,6 +148,7 @@ pagingDependencies-compose = { module = "androidx.paging:paging-compose", versio
 
 testDependencies-junit = { module = "junit:junit", version.ref = "junitVersion" }
 testDependencies-junitExt = { module = "androidx.test.ext:junit-ktx", version.ref = "junitKtxVersion" }
+testDependencies-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesVersion" }
 testDependencies-compose = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "composeVersion" }
 
 composePlaceholder-core = { module = "com.eygraber:compose-placeholder", version.ref = "composePlaceholderVersion" }

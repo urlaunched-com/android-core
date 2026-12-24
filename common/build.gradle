@@ -109,4 +109,8 @@ dependencies {
 
     // Kotlin reflect
     implementation libs.kotlin.reflect
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
 }
