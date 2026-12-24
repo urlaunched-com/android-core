@@ -13,9 +13,9 @@ import coil3.request.ImageRequest
 import coil3.request.ImageResult
 import coil3.request.allowHardware
 import com.urlaunched.android.common.files.FileHelper
-import com.urlaunched.android.common.files.writeAndClose
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.urlaunched.android.common.files.copyFrom
+import com.urlaunched.android.common.files.createFileOnIo
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.IOException
 
@@ -44,11 +44,13 @@ object CoilCacheHelper {
 
     // The file in the cache belongs to Coil: it can not be moved and may be deleted at any time
     private suspend fun DiskCache.copyToTempFile(context: Context, key: String, extension: String): File? =
-        withContext(Dispatchers.IO) {
+        createFileOnIo {
             try {
                 openSnapshot(key)?.use { snapshot ->
-                    FileHelper.createTempFile(context, ".$extension").apply {
-                        writeAndClose(snapshot.data.toFile().inputStream())
+                    snapshot.data.toFile().inputStream().use { inputStream ->
+                        FileHelper.createTempFile(context, ".$extension").apply {
+                            copyFrom(inputStream, ensureActive = { ensureActive() })
+                        }
                     }
                 }
             } catch (e: IOException) {

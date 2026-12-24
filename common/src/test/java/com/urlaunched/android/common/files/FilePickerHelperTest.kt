@@ -53,13 +53,29 @@ class FilePickerHelperTest {
 
     @Test
     fun `failed copy returns null and leaves no file`() {
-        val brokenStream = object : InputStream() {
-            override fun read(): Int = throw IOException()
-        }
-        givenFile(name = "photo.jpg", content = brokenStream)
+        // A content provider of another app may fail with any exception
+        listOf(IOException(), IllegalStateException()).forEach { exception ->
+            val brokenStream = object : InputStream() {
+                override fun read(): Int = throw exception
+            }
+            givenFile(name = "photo.jpg", content = brokenStream)
 
-        assertNull(FilePickerHelper.createFileFromUri(context, uri))
-        assertEquals(emptyList<String>(), cacheFolder.root.list()?.toList())
+            assertNull(FilePickerHelper.createFileFromUri(context, uri))
+            assertEquals(emptyList<String>(), cacheFolder.root.list()?.toList())
+        }
+    }
+
+    @Test
+    fun `picked file is deleted with the temporary files whatever its name is`() {
+        listOf("photo.jpg", "photo", "report.final version", "photo.jpg (1)", "archive.a-b_c").forEach { name ->
+            givenFile(name = name, content = "content".byteInputStream())
+
+            val file = FilePickerHelper.createFileFromUri(context, uri)
+            assertEquals(true, file?.exists())
+            FileHelper.deleteTempFilesFromCache(context)
+
+            assertEquals(false, file?.exists())
+        }
     }
 
     @Test

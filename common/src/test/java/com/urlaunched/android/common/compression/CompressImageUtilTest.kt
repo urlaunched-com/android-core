@@ -16,9 +16,25 @@ class CompressImageUtilTest {
     @Test
     fun `unknown size is not divided`() {
         assertEquals(1, sampleSize(width = -1, height = -1))
-        assertEquals(1, CompressImageUtil.calculateSampleSize(width = 0, height = 0, minPixels = 0))
+        assertEquals(1, sampleSize(width = 0, height = 0, targetSize = 0, minPixels = 0))
     }
 
-    private fun sampleSize(width: Int, height: Int) =
-        CompressImageUtil.calculateSampleSize(width = width, height = height, minPixels = 10_000_000)
+    @Test
+    fun `image is not divided when its size is not limited`() {
+        assertEquals(1, sampleSize(width = 12_000, height = 9_000, targetSize = Long.MAX_VALUE))
+    }
+
+    @Test
+    fun `at least the minimum size is left`() {
+        assertEquals(4, sampleSize(width = 8_000, height = 6_000, targetSize = 1_000, minPixels = 2_000_000))
+        assertEquals(2, sampleSize(width = 8_000, height = 6_000, targetSize = 1_000, minPixels = 3_000_001))
+    }
+
+    private fun sampleSize(width: Int, height: Int, targetSize: Long = 5_000_000, minPixels: Long = 1920 * 1080) =
+        CompressImageUtil.calculateSampleSize(
+            width = width,
+            height = height,
+            targetSize = targetSize,
+            minPixels = minPixels
+        )
 }

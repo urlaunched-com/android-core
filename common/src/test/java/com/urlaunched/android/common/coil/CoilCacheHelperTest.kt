@@ -10,6 +10,9 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toOkioPath
 import org.junit.After
@@ -22,7 +25,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-@OptIn(DelicateCoilApi::class)
+@OptIn(DelicateCoilApi::class, ExperimentalCoroutinesApi::class)
 class CoilCacheHelperTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
@@ -34,7 +37,10 @@ class CoilCacheHelperTest {
     @Before
     fun setUp() {
         cacheDir = temporaryFolder.newFolder("cache")
-        diskCache = DiskCache.Builder().directory(File(cacheDir, "image_cache").toOkioPath()).maxSizeBytes(1_000).build()
+        diskCache = DiskCache.Builder()
+            .directory(File(cacheDir, "image_cache").toOkioPath())
+            .maxSizeBytes(1_000)
+            .build()
 
         every { context.cacheDir } returns cacheDir
         every { context.applicationContext } returns context
@@ -69,6 +75,23 @@ class CoilCacheHelperTest {
 
         assertEquals("image", file?.readText())
         assertEquals("webp", file?.extension)
+    }
+
+    @Test
+    fun `copied image leaves no file when nobody waits for it anymore`() = runTest {
+        val url = "https://example.com/photo.png"
+        putIntoCache(url)
+        val copiedFiles = { cacheDir.listFiles().orEmpty().filter { it.isFile } }
+
+        val job = backgroundScope.launch { CoilCacheHelper.extractImageFromCachesOrDownloadFile(context, url) }
+        runCurrent()
+        // The copy is complete, but the caller has not got it yet
+        while (copiedFiles().none { it.length() == 5L }) Thread.sleep(10)
+        Thread.sleep(100)
+        job.cancel()
+        job.join()
+
+        assertEquals(emptyList<File>(), copiedFiles())
     }
 
     @Test

@@ -28,8 +28,8 @@ class FileHelperTest {
 
     @Test
     fun `only temporary files of the library are deleted`() {
-        FileHelper.createTempFile(context, ".jpg")
-        File(cacheDir, "temp_cached_image123.jpg").createNewFile()
+        listOf(".jpg", "jpg", "_small.jpg", ".photo.2026.jpg").forEach { FileHelper.createTempFile(context, it) }
+        File(cacheDir, "temp_cached_image1234567890123456789.jpg").createNewFile()
         val otherFiles = listOf("photo_temp_1.jpg", "temp_avatar.jpg", "temp_2_draft.jpg", "photo.jpg")
         otherFiles.forEach { File(cacheDir, it).createNewFile() }
         File(cacheDir, "temp_3").mkdir()

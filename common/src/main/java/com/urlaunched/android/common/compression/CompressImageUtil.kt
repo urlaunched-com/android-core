@@ -8,7 +8,7 @@ import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
-import com.urlaunched.android.common.files.writeAndClose
+import com.urlaunched.android.common.files.copyFrom
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
@@ -54,7 +54,8 @@ object CompressImageUtil {
         val originalBitmap = decodeBitmap(
             input = input,
             context = context,
-            minPixels = maxOf(minPixels, targetSize * PIXELS_PER_TARGET_BYTE)
+            targetSize = targetSize,
+            minPixels = minPixels
         ) ?: return null
 
         val orientation = context.contentResolver.openInputStream(input)?.use { inputStream ->
@@ -94,32 +95,39 @@ object CompressImageUtil {
             rotatedBitmap.recycle()
         }
 
-        compressedFile.writeAndClose(byteArrayOutputStream.toByteArray().inputStream())
+        compressedFile.copyFrom(byteArrayOutputStream.toByteArray().inputStream())
         return compressedFile
     }
 
-    private fun decodeBitmap(input: Uri, context: Context, minPixels: Long): Bitmap? {
+    private fun decodeBitmap(input: Uri, context: Context, targetSize: Long, minPixels: Long): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(input)?.use { inputStream ->
             BitmapFactory.decodeStream(inputStream, null, options)
         }
 
         options.inJustDecodeBounds = false
-        options.inSampleSize = calculateSampleSize(options.outWidth, options.outHeight, minPixels)
+        options.inSampleSize = calculateSampleSize(
+            width = options.outWidth,
+            height = options.outHeight,
+            targetSize = targetSize,
+            minPixels = minPixels
+        )
 
         return context.contentResolver.openInputStream(input)?.use { inputStream ->
             BitmapFactory.decodeStream(inputStream, null, options)
         }
     }
 
-    /** The largest power of two by which both sides can be divided so that at least [minPixels] are left. */
-    internal fun calculateSampleSize(width: Int, height: Int, minPixels: Long): Int {
+    /** The largest power of two by which both sides can be divided so that enough pixels are left. */
+    internal fun calculateSampleSize(width: Int, height: Int, targetSize: Long, minPixels: Long): Int {
         var sampleSize = 1
-        while ((width / (sampleSize * 2)).toLong() * (height / (sampleSize * 2)) >= minPixels.coerceAtLeast(1)) {
-            sampleSize *= 2
-        }
+        while (true) {
+            val nextSampleSize = sampleSize * 2
+            val pixels = (width / nextSampleSize).toLong() * (height / nextSampleSize)
+            if (pixels <= 0 || pixels < minPixels || pixels / PIXELS_PER_TARGET_BYTE < targetSize) return sampleSize
 
-        return sampleSize
+            sampleSize = nextSampleSize
+        }
     }
 
     private fun rotateBitmapIfNeeded(bitmap: Bitmap, orientation: Int): Bitmap {

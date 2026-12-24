@@ -9,8 +9,8 @@ object FileHelper {
     private const val CAMERA_PICKER_CACHE_FOLDER = "image_pick"
     private const val VIDEO_DOWNLOAD_FOLDER = "video_download"
 
-    // The names given by createTempFile and DownloadImageHelper: the prefix, a random number and the extension
-    private val tempFileName = Regex("$TEMP_FILE_PREFIX(cached_image)?\\d+\\.?\\p{Alnum}*")
+    // The names given by createTempFile and DownloadImageHelper begin with the prefix and a long random number
+    private val tempFileName = Regex("^$TEMP_FILE_PREFIX(cached_image)?\\d{10}")
 
     fun deleteFileByName(context: Context, directory: String, name: String): Boolean =
         deleteFileByName(filesDir = context.filesDir, directory = directory, name = name)
@@ -60,7 +60,7 @@ object FileHelper {
 
     fun deleteTempFilesFromCache(context: Context) {
         val cacheDir = context.cacheDir
-        val tempFiles = cacheDir.listFiles { file -> file.isFile && file.name.matches(tempFileName) }
+        val tempFiles = cacheDir.listFiles { file -> file.isFile && file.name.contains(tempFileName) }
 
         if (tempFiles != null) {
             for (file in tempFiles) {
@@ -106,7 +106,7 @@ object FileHelper {
 
         try {
             outputDir.mkdirs()
-            destinationFile.writeAndClose(sourceFile.inputStream())
+            sourceFile.inputStream().use { destinationFile.copyFrom(it) }
         } catch (e: IOException) {
             e.printStackTrace()
             return
