@@ -153,7 +153,8 @@ Only the build type `release` is woven, debug builds stay as they are. The plugi
 itself, not in `afterEvaluate`. The build fails when the aspect is missing or the weaver reports an error. The plugin has
 no marker for the `plugins { }` block, because JitPack can not serve one.
 
-What it logs, always only names and never arguments or returned data:
+What it logs, always only names and never arguments or returned data. The class name in the log is the name of the source
+file, because R8 can rename the class, so give every use case its own file:
 
 | Class name ends with | Method | Log |
 | --- | --- | --- |

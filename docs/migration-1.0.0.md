@@ -119,8 +119,9 @@ which has no new versions. The app still compiles without this change, but stops
 - Run Gradle on JDK 21, locally and on CI.
 - Add `app.cash.paparazzi.reportType=native` to `gradle.properties`. Without it a failed comparison ends with
   `Invalid HTML tag: 'details'` instead of the report when the configuration cache is on.
-- Record all snapshots again with `recordPaparazziRelease` and look at the difference: apps on 1.3.5 get new images,
-  because the renderer is a newer Android. The tests run with the targetSdk of the module, before it was always 34.
+- Record all snapshots again with `recordPaparazziDebug`, or with `recordPaparazziRelease` when the property from step 1
+  switches on the release unit tests, and look at the difference: apps on 1.3.5 get
+  new images, because the renderer is a newer Android. The tests run with the targetSdk of the module, before it was always 34.
 
 ## 7. ktlint rules
 
