@@ -70,6 +70,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   - Firebase BoM 34.7.0 → 35.3.0, AspectJ 1.9.22.1 → 1.9.27, Composables 1.33.0 → 1.49.9, Placeholder 1.0.8 → 1.0.12
 - `ExpandableText`: the words "more" and "less" are links for accessibility services, a tap on the other text is not
   consumed anymore
+- `ble`: the Bluetooth and location permissions that an app gets from the library come from `kable-default-permissions`,
+  they are the same as before
 - `ble`: the state of Bluetooth is read by the library itself, because Kable has removed it
 - The frames of a screen are counted with `FrameMetricsAggregator` of AndroidX instead of an internal class of Firebase
 - `CoilCacheHelper.extractImageFromCachesOrDownloadFile` returns a temporary copy of the image and leaves the file in

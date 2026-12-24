@@ -25,6 +25,7 @@ dependencies {
 
     // Kable
     implementation libs.kableDependencies.core
+    implementation libs.kableDependencies.permissions
 
     // Local modules
     implementation project(":common")

@@ -146,6 +146,7 @@ roomDependencies-room = { module = "androidx.room:room-runtime", version.ref = "
 roomDependencies-ktx = { module = "androidx.room:room-ktx", version.ref = "roomVersion" }
 
 kableDependencies-core = { module = "com.juul.kable:kable-core", version.ref = "kableVersion" }
+kableDependencies-permissions = { module = "com.juul.kable:kable-default-permissions", version.ref = "kableVersion" }
 
 networkDependencies-retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofitVersion" }
 networkDependencies-okHttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okHttpVersion" }
