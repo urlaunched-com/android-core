@@ -103,8 +103,9 @@ fun <T : Any> PagingDropdownMenuTextField(
                 PagingColumn(
                     modifier = Modifier.heightIn(max = maxHeight),
                     state = lazyListState,
-                    pagingDataFlow = pagingDataFlow,
-                    showSnackbar = showSnackbar,
+                    pagingItems = pagingState.pagingItems,
+                    // The container around the menu already shows the errors
+                    showSnackbar = {},
                     horizontalAlignment = Alignment.CenterHorizontally,
                     placeholderItem = placeholderItem,
                     placeholderItemsNum = shimmersCount,
