@@ -1,0 +1,10 @@
+public final class com/urlaunched/synchronizer/core/ModelSynchronizer {
+	public static final field INSTANCE Lcom/urlaunched/synchronizer/core/ModelSynchronizer;
+	public final fun emitCancelDelete (Lcom/urlaunched/android/synchonizer/model/Synchronizable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emitDelete (Lcom/urlaunched/android/synchonizer/model/Synchronizable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emitUpdate (Lcom/urlaunched/android/synchonizer/model/Synchronizable;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getCancelDeleteModel ()Lkotlinx/coroutines/flow/MutableSharedFlow;
+	public final fun getDeletedModel ()Lkotlinx/coroutines/flow/MutableSharedFlow;
+	public final fun getUpdateModel ()Lkotlinx/coroutines/flow/MutableSharedFlow;
+}
+

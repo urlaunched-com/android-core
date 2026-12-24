@@ -1,0 +1,336 @@
+public final class com/urlaunched/android/cdn/models/presentation/CdnConfig {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/CdnConfig$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBucket ()Ljava/lang/String;
+	public final fun getPrivateBucket ()Ljava/lang/String;
+	public final fun getPrivateMediaCdn ()Ljava/lang/String;
+	public final fun getPrivateMediaEndpoint ()Ljava/lang/String;
+	public final fun getPublicImageCdn ()Ljava/lang/String;
+	public final fun getPublicMediaCdn ()Ljava/lang/String;
+	public final fun getTempBucket ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/CdnConfig$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/CdnConfig$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/CdnConfig$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel {
+	public static final field $stable I
+	protected abstract fun getCdnRawLink ()Ljava/lang/String;
+	public abstract fun getId ()I
+	public abstract fun getLink ()Ljava/lang/String;
+	public abstract fun getMediaType ()Ljava/lang/String;
+	public abstract fun getSizeKb ()Ljava/lang/Integer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Private : com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Private;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Private;ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Private;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()I
+	public fun getLink ()Ljava/lang/String;
+	public fun getMediaType ()Ljava/lang/String;
+	public fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun toDomainModel ()Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Public : com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel {
+	public static final field $stable I
+	public fun <init> (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Public;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Public;ILjava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Public;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()I
+	public fun getLink ()Ljava/lang/String;
+	public fun getMediaType ()Ljava/lang/String;
+	public fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun toDomainModel ()Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModelKt {
+	public static final fun toCdnPresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel;
+	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Private;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;
+	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/cdn/CdnPresentationModel$Public;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel$Companion;
+	public fun <init> (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun originalLink ()Ljava/lang/String;
+	public final fun resizedLink (II)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModelKt {
+	public static final fun toCdnImage2PresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImage2PresentationModel;
+}
+
+public abstract class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Companion;
+	public synthetic fun <init> (ILkotlinx/serialization/internal/SerializationConstructorMarker;)V
+	public static final synthetic fun write$Self (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel;Lkotlinx/serialization/encoding/CompositeEncoder;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private : com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private$Companion;
+	public fun <init> (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCdnRawLink ()Ljava/lang/String;
+	public final fun getId ()I
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun toDomainModel ()Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public : com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public$Companion;
+	public fun <init> (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;ILjava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getSizeKb ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun originalLink ()Ljava/lang/String;
+	public final fun resizedLink (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)Ljava/lang/String;
+	public final fun toDomainModel ()Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModelKt {
+	public static final fun toCdnPrivateImagePresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;
+	public static final fun toCdnPublicImagePresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;
+	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;
+	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/Edits {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits$Companion;
+	public fun <init> (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;Z)V
+	public synthetic fun <init> (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;
+	public final fun component2 ()Z
+	public final fun copy (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;Z)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;ZILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResize ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;
+	public fun hashCode ()I
+	public final fun isGrayscale ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/transform/Edits$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/Edits$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/Resize {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize$Companion;
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/lang/Integer;Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public final fun copy (Ljava/lang/Integer;Ljava/lang/Integer;Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;Ljava/lang/Integer;Ljava/lang/Integer;Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getResizeMode ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/transform/Resize$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Resize;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/Resize$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode : java/lang/Enum {
+	public static final field CONTAIN Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static final field COVER Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode$Companion;
+	public static final field FILL Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static final field INSIDE Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static final field OUTSIDE Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+	public static fun values ()[Lcom/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/ResizeMode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/TransformData {
+	public static final field $stable I
+	public static final field Companion Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;ILjava/lang/Object;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBucket ()Ljava/lang/String;
+	public final fun getEdits ()Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;
+	public final fun getObjectKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class com/urlaunched/android/cdn/models/presentation/image/transform/TransformData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/presentation/image/transform/TransformData;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/urlaunched/android/cdn/models/presentation/image/transform/TransformData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface annotation class com/urlaunched/android/cdn/models/presentation/utils/SensitiveApi : java/lang/annotation/Annotation {
+}
+

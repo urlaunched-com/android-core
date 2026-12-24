@@ -1,0 +1,134 @@
+public abstract interface class com/urlaunched/android/ble/devicemanager/BleDeviceManager {
+	public abstract fun connectToDevice (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun observeCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun readCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun reconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun writeData (Ljava/lang/String;Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/ble/devicemanager/BleDeviceManager$DefaultImpls {
+	public static synthetic fun observeCharacteristic$default (Lcom/urlaunched/android/ble/devicemanager/BleDeviceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/urlaunched/android/ble/devicemanager/BleDeviceManagerImpl : com/urlaunched/android/ble/devicemanager/BleDeviceManager {
+	public static final field Companion Lcom/urlaunched/android/ble/devicemanager/BleDeviceManagerImpl$Companion;
+	public fun <init> (ZLkotlinx/coroutines/CoroutineDispatcher;Landroid/content/Context;)V
+	public fun connectToDevice (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public fun observeCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public fun readCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun reconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun writeData (Ljava/lang/String;Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/ble/devicemanager/BleDeviceManagerImpl$Companion {
+}
+
+public final class com/urlaunched/android/ble/models/BleAdvertisement {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/urlaunched/android/ble/models/BleAdvertisement;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/ble/models/BleAdvertisement;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/ble/models/BleAdvertisement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/urlaunched/android/ble/models/DeviceState {
+}
+
+public final class com/urlaunched/android/ble/models/DeviceState$BluetoothUnavailable : com/urlaunched/android/ble/models/DeviceState {
+	public static final field INSTANCE Lcom/urlaunched/android/ble/models/DeviceState$BluetoothUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/ble/models/DeviceState$Connected : com/urlaunched/android/ble/models/DeviceState {
+	public static final field INSTANCE Lcom/urlaunched/android/ble/models/DeviceState$Connected;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/ble/models/DeviceState$Connecting : com/urlaunched/android/ble/models/DeviceState {
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/urlaunched/android/ble/models/DeviceState$Connecting;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/ble/models/DeviceState$Connecting;IILjava/lang/Object;)Lcom/urlaunched/android/ble/models/DeviceState$Connecting;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttempt ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/ble/models/DeviceState$Disconnected : com/urlaunched/android/ble/models/DeviceState {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/urlaunched/android/ble/models/DeviceState$Disconnected;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/ble/models/DeviceState$Disconnected;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/ble/models/DeviceState$Disconnected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/urlaunched/android/ble/models/ScanStatus {
+}
+
+public final class com/urlaunched/android/ble/models/ScanStatus$BluetoothDisabled : com/urlaunched/android/ble/models/ScanStatus {
+	public static final field INSTANCE Lcom/urlaunched/android/ble/models/ScanStatus$BluetoothDisabled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/ble/models/ScanStatus$Failed : com/urlaunched/android/ble/models/ScanStatus {
+	public fun <init> (Ljava/lang/Throwable;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun copy (Ljava/lang/Throwable;)Lcom/urlaunched/android/ble/models/ScanStatus$Failed;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/ble/models/ScanStatus$Failed;Ljava/lang/Throwable;ILjava/lang/Object;)Lcom/urlaunched/android/ble/models/ScanStatus$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/ble/models/ScanStatus$ScanResults : com/urlaunched/android/ble/models/ScanStatus {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/urlaunched/android/ble/models/ScanStatus$ScanResults;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/ble/models/ScanStatus$ScanResults;Ljava/util/List;ILjava/lang/Object;)Lcom/urlaunched/android/ble/models/ScanStatus$ScanResults;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdvertisements ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/urlaunched/android/ble/scanner/BleScanner {
+	public abstract fun scanDevices (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/urlaunched/android/ble/scanner/BleScanner$DefaultImpls {
+	public static synthetic fun scanDevices$default (Lcom/urlaunched/android/ble/scanner/BleScanner;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/urlaunched/android/ble/scanner/BleScannerImpl : com/urlaunched/android/ble/scanner/BleScanner {
+	public fun <init> (Z)V
+	public fun scanDevices (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/urlaunched/android/ble/usecase/ScanBleDevicesUseCase {
+	public fun <init> (Lcom/urlaunched/android/ble/scanner/BleScanner;)V
+	public final fun invoke (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/urlaunched/android/ble/utils/BlePermissionsUtil {
+	public static final field INSTANCE Lcom/urlaunched/android/ble/utils/BlePermissionsUtil;
+	public final fun getBlePermissionsForApi ()Ljava/util/List;
+}
+
