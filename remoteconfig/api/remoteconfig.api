@@ -1,8 +1,14 @@
 public abstract class com/urlaunched/android/remoteconfig/basehandler/BaseRemoteConfigHandler {
+	public static final field Companion Lcom/urlaunched/android/remoteconfig/basehandler/BaseRemoteConfigHandler$Companion;
 	public fun <init> (Z)V
 	public final fun fetchAndActivate (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
 	public final fun fetchAndActivateAsync (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	protected final fun getFirebaseRemoteConfig ()Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;
+	public final fun logReadError (Lcom/urlaunched/android/remoteconfig/data/RemoteConfig;Ljava/lang/Exception;)V
+}
+
+public final class com/urlaunched/android/remoteconfig/basehandler/BaseRemoteConfigHandler$Companion {
+	public final fun getRemoteConfigJson ()Lkotlinx/serialization/json/Json;
 }
 
 public abstract interface class com/urlaunched/android/remoteconfig/data/RemoteConfig {

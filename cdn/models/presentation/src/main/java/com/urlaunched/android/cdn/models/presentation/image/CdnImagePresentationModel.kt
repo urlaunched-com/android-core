@@ -21,13 +21,9 @@ sealed class CdnImagePresentationModel {
         private val cdnRawLink: String,
         private val cdnConfig: CdnConfig
     ) : CdnImagePresentationModel() {
-        private val bucket = cdnRawLink
-            .substringAfter("://")
-            .substringBefore('.')
+        private val bucket = toDomainModel().bucket
 
-        private val objectKey = cdnRawLink
-            .substringAfter("://")
-            .substringAfter('/')
+        private val objectKey = toDomainModel().objectKey
 
         @SensitiveApi
         fun originalLink(): String = "${cdnConfig.publicMediaCdn}/$objectKey"

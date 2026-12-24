@@ -32,6 +32,7 @@ public final class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel$C
 
 public final class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModelKt {
 	public static final fun toDomainModel (Lcom/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel;)Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;
+	public static final fun toRemoteModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;)Lcom/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel;
 }
 
 public final class com/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel {
