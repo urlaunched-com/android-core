@@ -26,8 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `cdn-models-remote`: `CdnDomainModel.toRemoteModel()` (#156)
 - `TextField`: an overload with `TextFieldState`, the slot `bottomEndIcon` and `TextFieldBorderConfig.focusedWidth`
 - `PasswordTextField`: `keyboardOptions`
-- `BaseBottomSheet`: `allowSwipeToDismiss`, `contentPadding`, `contentWindowInsets` and `topFloatingContent`;
-  `Modifier.restrictSheetDragToTopArea` lets only the top of the sheet drag it
+- `BaseBottomSheet`: `allowSwipeToDismiss`, `topDragAreaHeight` (only the top of the sheet drags it, all other gestures
+  stay with the content), `contentPadding`, `contentWindowInsets` and `topFloatingContent`
 - `PagingVerticalGrid`, `PagingHorizontalGrid` and `PagingPullRefreshVerticalGrid`: `placeholderSpan`, the last one also
   `onRefresh`
 - `UrlImage`: `maxCdnImageSize`
@@ -106,7 +106,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `tempattachments`: a bitmap is uploaded as PNG or WebP if this is its media type, otherwise as JPEG with the content
   type `image/jpeg`. Before, it was always JPEG with the declared type (#156)
 - `UrlImage` requests at most 4096 px a side from the CDN and keeps the ratio, set `maxCdnImageSize` for another limit
-- `PasswordTextField` takes its default styles from the `LocalTextField...` composition locals, as `TextField` does
+- `PasswordTextField` takes its default styles from the `LocalTextField...` composition locals, as `TextField` does, and
+  always turns autocorrect off
 - `debouncedClickable` creates an interaction source only when it is needed, `interactionSource` can be null
 - Dropdown menus fade out when they close, before they disappeared at once
 - Paging containers: loading placeholders and the indicator, error and empty items have own stable keys
@@ -188,10 +189,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   error in a row instead of only the first one
 - `PagingPullRefreshColumn` and `PagingPullRefreshVerticalGrid`: the refresh indicator stays until the refresh ends, at
   least one second
-- `PagingDropdownMenuTextField` loads its data once and shows an error once, before both happened twice
-- `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet
+- `PagingDropdownMenuTextField` loads its data once and shows an error once, before both happened twice. A failed load
+  starts again when the menu is opened
+- `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet.
+  An image that had its size only from `errorPlaceholder` needs one from `modifier`, `fixedImageSize` or `placeholder`
 - `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
   does not go over `minCount` and `maxCount`
+- The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack
 - `ExpandableText` shows a new `text` while it is collapsed
 - `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
 

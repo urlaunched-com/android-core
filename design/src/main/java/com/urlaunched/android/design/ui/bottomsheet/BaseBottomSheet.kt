@@ -1,6 +1,7 @@
 package com.urlaunched.android.design.ui.bottomsheet
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import com.composables.core.ModalBottomSheet
 import com.composables.core.Scrim
 import com.composables.core.Sheet
@@ -31,8 +35,9 @@ import com.composables.core.rememberModalBottomSheetState
 import com.urlaunched.android.design.resources.dimens.Dimens
 
 /**
- * @param allowSwipeToDismiss false turns every drag of the sheet off, a tap outside and the back button still dismiss it.
- * To keep the drag by the top of the sheet only use [restrictSheetDragToTopArea]
+ * @param allowSwipeToDismiss false turns every drag of the sheet off, a tap outside and the back button still dismiss it
+ * @param topDragAreaHeight only a drag that starts within this height from the top of the sheet moves it, for a sheet with
+ * a list, a map or a zoomable image. By default the whole sheet does
  * @param contentPadding padding between the background of the sheet and [content]
  * @param contentWindowInsets system insets that [content] is kept out of, the background goes under them. It is read
  * inside the window of the sheet, so `{ WindowInsets.ime }` works too
@@ -50,12 +55,15 @@ fun BaseBottomSheet(
         RoundedCornerShape(topStart = Dimens.cornerRadiusNormal, topEnd = Dimens.cornerRadiusNormal),
     partiallyExpandedFraction: Float = 0.6f,
     allowSwipeToDismiss: Boolean = true,
+    topDragAreaHeight: Dp = Dp.Unspecified,
     contentPadding: PaddingValues = PaddingValues(),
     contentWindowInsets: @Composable () -> WindowInsets = { WindowInsets(0, 0, 0, 0) },
     topFloatingContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     var contentHeight by remember { mutableStateOf(Dimens.zeroDp) }
+    var isTopAreaDragged by remember { mutableStateOf(false) }
+    val isDraggedByTopAreaOnly = allowSwipeToDismiss && topDragAreaHeight.isSpecified
 
     val partiallyExpanded = SheetDetent(identifier = PARTIALLY_EXPANDED_ID) { containerHeight, _ ->
         containerHeight * partiallyExpandedFraction
@@ -86,6 +94,16 @@ fun BaseBottomSheet(
             contentHeight = (it.height / density.density).dp
         }
         val contentModifier = Modifier
+            .then(
+                if (isDraggedByTopAreaOnly) {
+                    Modifier.sheetTopDragArea(
+                        height = topDragAreaHeight,
+                        onSheetEnabledChange = { isTopAreaDragged = it }
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .windowInsetsPadding(contentWindowInsets())
             .padding(contentPadding)
 
@@ -93,28 +111,41 @@ fun BaseBottomSheet(
             modifier = modifier
                 .fillMaxWidth()
                 .then(if (topFloatingContent == null) surfaceModifier else Modifier),
-            enabled = allowSwipeToDismiss
+            enabled = if (isDraggedByTopAreaOnly) isTopAreaDragged else allowSwipeToDismiss
         ) {
-            if (topFloatingContent == null) {
-                Box(modifier = heightModifier.then(contentModifier)) {
-                    content()
-                }
-            } else {
-                Column(
-                    modifier = heightModifier,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    topFloatingContent()
-
+            // One layout for both cases, the content keeps its state when the floating content comes or goes
+            Column(
+                modifier = heightModifier,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (topFloatingContent != null) {
+                    // The sheet covers the scrim here and takes the taps from it
                     Box(
                         modifier = Modifier
+                            .fillMaxWidth()
+                            .pointerInput(sheetState) {
+                                detectTapGestures { sheetState.targetDetent = SheetDetent.Hidden }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(modifier = Modifier.pointerInput(Unit) { detectTapGestures {} }) {
+                            topFloatingContent()
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = if (topFloatingContent == null) {
+                        contentModifier
+                    } else {
+                        Modifier
                             .weight(weight = 1f, fill = false)
                             .fillMaxWidth()
                             .then(surfaceModifier)
                             .then(contentModifier)
-                    ) {
-                        content()
                     }
+                ) {
+                    content()
                 }
             }
         }

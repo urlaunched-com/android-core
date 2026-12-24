@@ -56,12 +56,7 @@ public final class com/urlaunched/android/design/ui/backhandler/DisableBackButto
 }
 
 public final class com/urlaunched/android/design/ui/bottomsheet/BaseBottomSheetKt {
-	public static final fun BaseBottomSheet-RV86XK4 (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFJLandroidx/compose/foundation/shape/RoundedCornerShape;FZLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
-}
-
-public final class com/urlaunched/android/design/ui/bottomsheet/RestrictSheetDragToTopAreaKt {
-	public static final fun restrictSheetDragToTopArea-3ABfNKs (Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;
-	public static synthetic fun restrictSheetDragToTopArea-3ABfNKs$default (Landroidx/compose/ui/Modifier;FILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+	public static final fun BaseBottomSheet-Ggavcdo (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFJLandroidx/compose/foundation/shape/RoundedCornerShape;FZFLandroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/urlaunched/android/design/ui/clickable/DebouncedClickableKt {

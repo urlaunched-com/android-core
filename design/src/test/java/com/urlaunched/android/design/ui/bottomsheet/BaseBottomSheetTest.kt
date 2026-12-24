@@ -1,5 +1,9 @@
 package com.urlaunched.android.design.ui.bottomsheet
 
+import android.view.MotionEvent
+import android.view.View
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,18 +15,25 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,19 +84,19 @@ class BaseBottomSheetTest {
 
     @Test
     fun `restricted sheet is dragged only by its top area`() {
-        setSheet {
-            BaseBottomSheet(
-                modifier = Modifier.restrictSheetDragToTopArea(topAreaHeight = 50.dp),
-                isShow = isShow,
-                onDismiss = { dismissals++ }
-            ) { Content() }
-        }
+        setSheet { RestrictedSheet { Content() } }
 
-        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown(startY = 60f, endY = 390f) }
-        waitForAnimation()
-        assertEquals(0, dismissals)
+        // The top area is not active any more after a tap
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { click(Offset(200f, 40f)) }
+        composeRule.onNodeWithTag(CONTENT).dragDown(startY = 60f)
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
 
-        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown(startY = 40f, endY = 390f) }
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { up() }
+        composeRule.onNodeWithTag(CONTENT).dragDown(startY = 40f)
+        val top = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top
+        assertTrue("top $top", top > 600.dp)
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { up() }
         waitForAnimation()
         assertEquals(1, dismissals)
     }
@@ -93,17 +104,7 @@ class BaseBottomSheetTest {
     @Test
     fun `list in a restricted sheet scrolls and does not drag the sheet`() {
         val listState = LazyListState(firstVisibleItemIndex = 5)
-        setSheet {
-            BaseBottomSheet(
-                modifier = Modifier.restrictSheetDragToTopArea(topAreaHeight = 50.dp),
-                isShow = isShow,
-                onDismiss = { dismissals++ }
-            ) {
-                LazyColumn(modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp), state = listState) {
-                    items(20) { Box(modifier = Modifier.height(50.dp)) }
-                }
-            }
-        }
+        setSheet { RestrictedSheet { ListContent(listState) } }
 
         // The second swipe starts with the list at its top
         repeat(2) {
@@ -113,6 +114,67 @@ class BaseBottomSheetTest {
 
         assertEquals(0, listState.firstVisibleItemIndex)
         assertEquals(0, dismissals)
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `list in the top area of a restricted sheet drags the sheet when it is at its start`() {
+        setSheet { RestrictedSheet { ListContent(LazyListState()) } }
+
+        composeRule.onNodeWithTag(CONTENT).dragDown(startY = 40f)
+        val top = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top
+        assertTrue("top $top", top > 600.dp)
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { up() }
+        waitForAnimation()
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `content of a restricted sheet can be zoomed`() {
+        var zoom = 1f
+        setSheet {
+            val zoomState = rememberTransformableState { change, _, _ -> zoom *= change }
+            RestrictedSheet { Content(modifier = Modifier.transformable(zoomState)) }
+        }
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput {
+            pinch(
+                start0 = Offset(200f, 180f),
+                end0 = Offset(200f, 80f),
+                start1 = Offset(200f, 220f),
+                end1 = Offset(200f, 380f)
+            )
+        }
+
+        assertTrue("zoom $zoom", zoom > 2f)
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `android view in a restricted sheet gets the whole vertical pan`() {
+        val actions = mutableListOf<Int>()
+        setSheet {
+            RestrictedSheet {
+                AndroidView(
+                    modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp),
+                    factory = { context ->
+                        View(context).apply {
+                            setOnTouchListener { _, event -> actions.add(event.actionMasked) }
+                        }
+                    }
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(CONTENT).dragDown(startY = 60f)
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { up() }
+        waitForAnimation()
+
+        assertEquals(
+            listOf(MotionEvent.ACTION_DOWN) + List(10) { MotionEvent.ACTION_MOVE } + MotionEvent.ACTION_UP,
+            actions
+        )
         assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
     }
 
@@ -151,10 +213,66 @@ class BaseBottomSheetTest {
         assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
     }
 
+    @Test
+    fun `tap beside the floating content dismisses the sheet`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = { dismissals++ },
+                topFloatingContent = { Box(modifier = Modifier.testTag(FLOATING).size(100.dp)) }
+            ) { Content() }
+        }
+
+        composeRule.onNodeWithTag(FLOATING).performTouchInput { click() }
+        waitForAnimation()
+        assertEquals(0, dismissals)
+
+        composeRule.onNodeWithTag(FLOATING).performTouchInput { click(Offset(-100f, 50f)) }
+        waitForAnimation()
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `content keeps its state when floating content appears and disappears`() {
+        val states = mutableSetOf<Any>()
+        var isFloatingShown by mutableStateOf(false)
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = {},
+                topFloatingContent = if (isFloatingShown) {
+                    { Box(modifier = Modifier.testTag(FLOATING).size(100.dp)) }
+                } else {
+                    null
+                }
+            ) {
+                states += remember { Any() }
+                Content()
+            }
+        }
+
+        isFloatingShown = true
+        waitForAnimation()
+        composeRule.onNodeWithTag(FLOATING).assertIsDisplayed()
+        isFloatingShown = false
+        waitForAnimation()
+
+        assertEquals(1, states.size)
+    }
+
     private fun setSheet(sheet: @Composable () -> Unit) {
         composeRule.setContent(sheet)
         waitForAnimation()
         composeRule.onNodeWithTag(CONTENT).assertIsDisplayed()
+    }
+
+    /** Each move is an own injection: the compose rule does not recompose between the events of one. */
+    private fun SemanticsNodeInteraction.dragDown(startY: Float) {
+        performTouchInput { down(Offset(200f, startY)) }
+        repeat(10) {
+            performTouchInput { moveBy(Offset(0f, 30f)) }
+        }
+        composeRule.waitForIdle()
     }
 
     private fun waitForAnimation() {
@@ -164,8 +282,25 @@ class BaseBottomSheetTest {
     }
 
     @Composable
-    private fun Content() {
-        Box(modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp))
+    private fun RestrictedSheet(content: @Composable () -> Unit) {
+        BaseBottomSheet(
+            isShow = isShow,
+            onDismiss = { dismissals++ },
+            topDragAreaHeight = 50.dp,
+            content = content
+        )
+    }
+
+    @Composable
+    private fun Content(modifier: Modifier = Modifier) {
+        Box(modifier = modifier.testTag(CONTENT).fillMaxWidth().height(400.dp))
+    }
+
+    @Composable
+    private fun ListContent(state: LazyListState) {
+        LazyColumn(modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp), state = state) {
+            items(20) { Box(modifier = Modifier.height(50.dp)) }
+        }
     }
 
     private companion object {
