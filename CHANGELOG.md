@@ -10,11 +10,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - License file, the library was already published under the Apache License 2.0
 - README, this changelog and descriptions of the artifacts in their POM files
 - Every pull request is built, tested and compared with the saved public API in `<module>/api/`
+- `TextField`: an overload with `TextFieldState`, the slot `bottomEndIcon` and `TextFieldBorderConfig.focusedWidth`
+- `PasswordTextField`: `keyboardOptions`
+- `BaseBottomSheet`: `allowSwipeToDismiss`, `contentPadding`, `contentWindowInsets` and `topFloatingContent`;
+  `Modifier.restrictSheetDragToTopArea` lets only the top of the sheet drag it
+- `PagingVerticalGrid`, `PagingHorizontalGrid` and `PagingPullRefreshVerticalGrid`: `placeholderSpan`, the last one also
+  `onRefresh`
+- `UrlImage`: `maxCdnImageSize`
+- `ProgressBarContainer`: `containerColor`
+- `ImageGallery`: `initialPage`
+- `Dimens`: `iconSize` tokens
+
+### Changed
+
+- `UrlImage` requests at most 4096 px a side from the CDN and keeps the ratio, set `maxCdnImageSize` for another limit
+- `PasswordTextField` takes its default styles from the `LocalTextField...` composition locals, as `TextField` does
+- `debouncedClickable` creates an interaction source only when it is needed, `interactionSource` can be null
+- Dropdown menus fade out when they close, before they disappeared at once
+- Paging containers: loading placeholders and the indicator, error and empty items have own stable keys
+
+### Deprecated
+
+- `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake
 
 ### Removed
 
 - **Breaking:** the artifacts `pdf` and `player`. If you need them, copy the code from
   [0.0.104](https://github.com/urlaunched-com/android-core/tree/0.0.104) (#155)
+
+### Fixed
+
+- `TextField`: a long error or helper text wraps and does not push the counter out
+- Paging columns and grids: the default append and prepend indicators are centered, in grids they are not stretched
+  anymore
+- Paging containers: `showSnackbar` gets an empty string instead of "null" for an error without a message, and every
+  error in a row instead of only the first one
+- `PagingPullRefreshColumn` and `PagingPullRefreshVerticalGrid`: the refresh indicator stays until the refresh ends, at
+  least one second
+- `PagingDropdownMenuTextField` loads its data once and shows an error once, before both happened twice
+- `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet
+- `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
+  does not go over `minCount` and `maxCount`
+- `ExpandableText` shows a new `text` while it is collapsed
+- `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
 
 ## [0.0.104] - 2026-12-24
 
