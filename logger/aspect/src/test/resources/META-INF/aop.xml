@@ -1,0 +1,9 @@
+<aspectj>
+    <aspects>
+        <aspect name="com.urlaunched.android.logger.aspect.KotlinAspect" />
+    </aspects>
+    <weaver>
+        <include within="com.urlaunched.android.logger.aspect.samples..*" />
+        <include within="com.urlaunched.android.logger.aspect.KotlinAspect*" />
+    </weaver>
+</aspectj>
