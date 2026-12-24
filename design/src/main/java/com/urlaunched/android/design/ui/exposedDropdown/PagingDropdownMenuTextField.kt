@@ -79,6 +79,11 @@ fun <T : Any> PagingDropdownMenuTextField(
             }
         }
 
+        LaunchedEffect(expanded) {
+            // Starts a failed load again, does nothing without an error
+            if (expanded) pagingState.pagingItems.retry()
+        }
+
         CustomDropdownMenuTextField(
             modifier = modifier,
             menuModifier = menuModifier,
