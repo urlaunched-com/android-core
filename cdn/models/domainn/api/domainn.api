@@ -21,6 +21,11 @@ public final class com/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel {
 public final class com/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel$Companion {
 }
 
+public final class com/urlaunched/android/cdn/models/domain/download/DownloadException : java/io/IOException {
+	public fun <init> (Ljava/lang/Integer;Ljava/lang/String;)V
+	public final fun getCode ()Ljava/lang/Integer;
+}
+
 public abstract class com/urlaunched/android/cdn/models/domain/download/DownloadState {
 }
 
