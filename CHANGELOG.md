@@ -158,6 +158,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `FileHelper.moveFileToDirectory` creates the output directory and does not throw when the source file is missing,
   `FileHelper.clearDirectory` returns `false` when a file could not be deleted
 - `CompressImageUtil` returns `null` for a file that is not an image instead of an exception
+- `CompressImageUtil` draws a transparent image on white, before its background became black
 - `PickMultipleFilesContract` offers only files that can be opened
 - `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
   link, the settings or the shared text
