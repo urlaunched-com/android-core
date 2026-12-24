@@ -9,7 +9,6 @@ import com.urlaunched.android.common.response.map
 import com.urlaunched.android.network.utils.executeCancellable
 import com.urlaunched.android.network.utils.executeRequest
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOf
@@ -68,7 +67,8 @@ class DownloadCdnDataSourceImpl(
             val finishedState = okHttpClient.newCall(request).executeCancellable { response ->
                 val destinationFile = File(path + request.url.getFileExtension())
                 val progress = response.requireBody().writeTo(destinationFile) { progress ->
-                    trySendBlocking(DownloadState.Downloading(progress))
+                    // A slow collector misses a part of the progress instead of blocking the thread of the download
+                    trySend(DownloadState.Downloading(progress))
                 }
 
                 DownloadState.Finished(progress = progress, file = destinationFile)

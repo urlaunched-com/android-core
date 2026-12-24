@@ -177,6 +177,37 @@ class DownloadCdnDataSourceImplTest {
     }
 
     @Test
+    fun `slow collector does not stop the download`() {
+        server.enqueue(MockResponse().setBody("a".repeat(LARGE_FILE_SIZE)))
+
+        val states = collectAfter { File(folder.root, "file.mp4").length() == LARGE_FILE_SIZE.toLong() }
+
+        assertEquals(DownloadState.Downloading(0), states.first())
+        assertEquals(
+            DownloadState.Finished(progress = LARGE_FILE_SIZE / 1024L, file = File(folder.root, "file.mp4")),
+            states.last()
+        )
+    }
+
+    @Test
+    fun `slow collector gets the error of the download`() {
+        server.enqueue(
+            MockResponse()
+                .setBody("a".repeat(2 * LARGE_FILE_SIZE))
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+        )
+        var isStarted = false
+
+        val states = collectAfter {
+            isStarted = isStarted || folder.files().isNotEmpty()
+            isStarted && folder.files().isEmpty()
+        }
+
+        assertEquals(DownloadState.Downloading(0), states.first())
+        assertTrue(states.toString(), states.last() is DownloadState.Failed)
+    }
+
+    @Test
     fun `collector can stop earlier`() = runBlocking {
         server.enqueue(MockResponse().setBody("content"))
 
@@ -205,6 +236,20 @@ class DownloadCdnDataSourceImplTest {
         dataSource.downloadFile(public(url(path)), path()).toList()
     }
 
+    /** The collector doesn't take the next state until the [condition] is met. */
+    private fun collectAfter(condition: () -> Boolean): List<DownloadState> = runBlocking {
+        val states = mutableListOf<DownloadState>()
+
+        dataSource.downloadFile(public(url("/1/video.mp4")), path()).collect { state ->
+            if (states.isEmpty()) {
+                withTimeout(5_000) { while (!condition()) delay(1) }
+            }
+            states += state
+        }
+
+        states
+    }
+
     private fun downloadPrivate() = runBlocking {
         dataSource.downloadFile(DownloadableCdnDomainModel.Private(id = 1, link = "", sizeKb = null), path()).toList()
     }
@@ -219,4 +264,8 @@ class DownloadCdnDataSourceImplTest {
     private fun DownloadState.requireError() = requireNotNull((this as DownloadState.Failed).error)
 
     private fun TemporaryFolder.files() = root.listFiles().orEmpty().toList()
+
+    private companion object {
+        const val LARGE_FILE_SIZE = 4 * 1024 * 1024
+    }
 }
