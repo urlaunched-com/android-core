@@ -51,8 +51,8 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 
 The Firebase artifacts come as dependencies with these versions, but the app itself has to be set up for Firebase:
 `google-services.json`, the Google services plugin and the Crashlytics plugin. Without it the paging source and the
-navigation wrappers of `common`, the request functions of `network`, the logger and `remoteconfig` fail when they call
-Firebase.
+navigation wrappers of `common`, the logger and `remoteconfig` fail when they call Firebase. The request functions of
+`network` work without Crashlytics, their errors are just not reported.
 
 `design` declares the `INTERNET` permission. The app declares every other permission and the `FileProvider` for the
 camera.
