@@ -1,6 +1,7 @@
 package com.urlaunched.android.common.navigation
 
 import android.app.Activity
+import android.os.Build
 import android.util.SparseIntArray
 import androidx.core.app.FrameMetricsAggregator
 
@@ -15,6 +16,10 @@ internal class ScreenFrames(private val activity: Activity) {
             aggregator.remove(activity)
         } catch (_: IllegalArgumentException) {
             // Android throws it when the window was not hardware accelerated
+            null
+        } catch (exception: NullPointerException) {
+            // The same case up to Android 9
+            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) throw exception
             null
         }
 
