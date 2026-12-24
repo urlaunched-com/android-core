@@ -41,6 +41,9 @@ android {
     }
 
     testOptions {
+        // The default is the minSdk, and for a target below 28 Android gives a cleared focus back at once
+        targetSdk gradleDependencies.compileSdk
+
         unitTests {
             includeAndroidResources = true
         }
