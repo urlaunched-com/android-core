@@ -6,8 +6,11 @@ data class CdnDomainModel(
     val sizeKb: Int?,
     val mediaType: String?
 ) {
+    // An R2 link has the bucket either in its path or in its host as S3
+    private val isBucketInPath = R2_ACCOUNT_HOST.containsMatchIn(cdnRawLink)
+
     val bucket = when {
-        cdnRawLink.contains(R2_HOST) ->
+        isBucketInPath ->
             cdnRawLink
                 .substringAfter("://")
                 .substringAfter('/')
@@ -21,7 +24,7 @@ data class CdnDomainModel(
     }
 
     val objectKey = when {
-        cdnRawLink.contains(R2_HOST) ->
+        isBucketInPath ->
             cdnRawLink
                 .substringAfter("://")
                 .substringAfter('/')
@@ -35,6 +38,9 @@ data class CdnDomainModel(
     }
 
     companion object {
-        private const val R2_HOST = "r2.cloudflarestorage.com"
+        private val R2_ACCOUNT_HOST = Regex(
+            pattern = """^(?:https?://)?[^./]+(?:\.(?:eu|fedramp))?\.r2\.cloudflarestorage\.com(?::\d+)?/""",
+            option = RegexOption.IGNORE_CASE
+        )
     }
 }

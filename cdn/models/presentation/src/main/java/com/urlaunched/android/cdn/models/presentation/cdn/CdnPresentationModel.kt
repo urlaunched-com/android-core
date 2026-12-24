@@ -3,7 +3,7 @@ package com.urlaunched.android.cdn.models.presentation.cdn
 import com.urlaunched.android.cdn.models.domain.cdn.CdnDomainModel
 import com.urlaunched.android.cdn.models.domain.download.DownloadableCdnDomainModel
 import com.urlaunched.android.cdn.models.presentation.CdnConfig
-import com.urlaunched.android.cdn.models.presentation.utils.isSameBucket
+import com.urlaunched.android.cdn.models.presentation.utils.isInBucket
 
 sealed class CdnPresentationModel {
     abstract val id: Int
@@ -44,7 +44,7 @@ sealed class CdnPresentationModel {
 }
 
 fun CdnDomainModel.toCdnPresentationModel(cdnConfig: CdnConfig): CdnPresentationModel =
-    if (cdnRawLink.startsWith(cdnConfig.privateBucket) || cdnRawLink.isSameBucket(cdnConfig.privateBucket)) {
+    if (cdnRawLink.isInBucket(cdnConfig.privateBucket)) {
         CdnPresentationModel.Private(
             id = id,
             link = "${cdnConfig.privateMediaEndpoint}/$id",
