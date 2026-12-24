@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ktlint)
-    alias(libs.plugins.metalava)
     alias(libs.plugins.mavenPublish)
     alias(libs.plugins.compose.compiler)
 }
@@ -47,11 +46,6 @@ android {
         // the second whether to publish a javadoc jar
         configure(new AndroidSingleVariantLibrary("release", true, false))
     }
-}
-
-metalava {
-    sourcePaths.setFrom("src/main")
-    filename.set("api/current.api")
 }
 
 dependencies {

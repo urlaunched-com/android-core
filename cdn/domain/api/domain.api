@@ -1,0 +1,15 @@
+public abstract interface class com/urlaunched/andorid/cdn/domain/repository/DownloadCdnRepository {
+	public abstract fun downloadFile (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getPrivateFileLink (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/andorid/cdn/domain/usecases/DownloadCdnFileUseCase {
+	public fun <init> (Lcom/urlaunched/andorid/cdn/domain/repository/DownloadCdnRepository;)V
+	public final fun invoke (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/andorid/cdn/domain/usecases/GetCdnFileLinkUseCase {
+	public fun <init> (Lcom/urlaunched/andorid/cdn/domain/repository/DownloadCdnRepository;)V
+	public final fun invoke (Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

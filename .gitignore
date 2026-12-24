@@ -47,6 +47,7 @@ Thumbs.db
 # Gradle
 *.iml
 .gradle/
+.kotlin/
 /local.properties
 /build/
 /captures/

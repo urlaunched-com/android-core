@@ -18,8 +18,8 @@ plugins {
     alias libs.plugins.kotlin.android apply false
     alias libs.plugins.kotlin.jvm apply false
     alias libs.plugins.kotlin.serialization apply false
-    alias libs.plugins.metalava apply false
     alias libs.plugins.mavenPublish apply false
     alias libs.plugins.ktlint
+    alias libs.plugins.binaryCompatibilityValidator
     alias libs.plugins.compose.compiler apply false
 }

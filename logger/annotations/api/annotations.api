@@ -1,0 +1,3 @@
+public abstract interface annotation class com/urlaunched/android/logger/annotations/NotLoggable : java/lang/annotation/Annotation {
+}
+
