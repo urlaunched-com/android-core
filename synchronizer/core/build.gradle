@@ -52,11 +52,6 @@ dependencies {
     // Models
     api project(":synchronizer:model")
 
-    // Android
-    implementation libs.androidCoreDependencies.core
-    implementation libs.androidCoreDependencies.appcompat
-    implementation libs.androidCoreDependencies.lifecycle
-
     // Kotlin
     implementation(platform(libs.kotlinDependencies.bom))
     implementation libs.kotlinDependencies.coroutines
@@ -67,5 +62,5 @@ dependencies {
     // Test
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
-    testImplementation libs.pagingDependencies.testing
+    testImplementation libs.testDependencies.mockk
 }
