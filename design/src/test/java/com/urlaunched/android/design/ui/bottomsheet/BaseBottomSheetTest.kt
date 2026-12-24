@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -210,6 +211,53 @@ class BaseBottomSheetTest {
             composeRule.onNodeWithTag(FLOATING).getUnclippedBoundsInRoot()
         )
         assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `tap beside the floating content dismisses the sheet`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = { dismissals++ },
+                topFloatingContent = { Box(modifier = Modifier.testTag(FLOATING).size(100.dp)) }
+            ) { Content() }
+        }
+
+        composeRule.onNodeWithTag(FLOATING).performTouchInput { click() }
+        waitForAnimation()
+        assertEquals(0, dismissals)
+
+        composeRule.onNodeWithTag(FLOATING).performTouchInput { click(Offset(-100f, 50f)) }
+        waitForAnimation()
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `content keeps its state when floating content appears and disappears`() {
+        val states = mutableSetOf<Any>()
+        var isFloatingShown by mutableStateOf(false)
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = {},
+                topFloatingContent = if (isFloatingShown) {
+                    { Box(modifier = Modifier.testTag(FLOATING).size(100.dp)) }
+                } else {
+                    null
+                }
+            ) {
+                states += remember { Any() }
+                Content()
+            }
+        }
+
+        isFloatingShown = true
+        waitForAnimation()
+        composeRule.onNodeWithTag(FLOATING).assertIsDisplayed()
+        isFloatingShown = false
+        waitForAnimation()
+
+        assertEquals(1, states.size)
     }
 
     private fun setSheet(sheet: @Composable () -> Unit) {

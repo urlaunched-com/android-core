@@ -1,6 +1,7 @@
 package com.urlaunched.android.design.ui.bottomsheet
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -111,26 +113,39 @@ fun BaseBottomSheet(
                 .then(if (topFloatingContent == null) surfaceModifier else Modifier),
             enabled = if (isDraggedByTopAreaOnly) isTopAreaDragged else allowSwipeToDismiss
         ) {
-            if (topFloatingContent == null) {
-                Box(modifier = heightModifier.then(contentModifier)) {
-                    content()
-                }
-            } else {
-                Column(
-                    modifier = heightModifier,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    topFloatingContent()
-
+            // One layout for both cases, the content keeps its state when the floating content comes or goes
+            Column(
+                modifier = heightModifier,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (topFloatingContent != null) {
+                    // The sheet covers the scrim here and takes the taps from it
                     Box(
                         modifier = Modifier
+                            .fillMaxWidth()
+                            .pointerInput(sheetState) {
+                                detectTapGestures { sheetState.targetDetent = SheetDetent.Hidden }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(modifier = Modifier.pointerInput(Unit) { detectTapGestures {} }) {
+                            topFloatingContent()
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = if (topFloatingContent == null) {
+                        contentModifier
+                    } else {
+                        Modifier
                             .weight(weight = 1f, fill = false)
                             .fillMaxWidth()
                             .then(surfaceModifier)
                             .then(contentModifier)
-                    ) {
-                        content()
                     }
+                ) {
+                    content()
                 }
             }
         }
