@@ -36,6 +36,15 @@ class ActionCableSocket internal constructor(
     private var subscribersCount = 0
     private var closingJob: Job? = null
 
+    /**
+     * Subscribes to the channel while the flow is collected. All subscribers share one connection, which is opened for
+     * the first and closed after the last of them.
+     *
+     * After [ActionCableSocketEventMessage.Error] the socket goes on to connect on its own, don't subscribe again.
+     *
+     * When the user changes, stop all collectors of the previous one before a new one starts, for example with
+     * `flatMapLatest` or `cancelAndJoin`. Otherwise the new one joins the connection of the previous user.
+     */
     fun subscribeToChannel(
         channelName: String,
         params: Map<String, JsonElement> = mapOf()

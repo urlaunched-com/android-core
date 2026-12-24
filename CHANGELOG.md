@@ -26,9 +26,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `ErrorData.message` of a wrong JSON is only its path. Before, both could have a part of the response (#156)
 - `network`: for `executeRequest` and `executeRequestAndGetAuthToken` a 2xx response without a body is a success if the
   API method returns `Unit`, otherwise it is an error with the code 1026. Before, it always had the code 1024 (#156)
-- `network`: Action Cable sockets do not stop after 10 failed connections: the pause between them grows to 30 seconds,
-  and `Error` comes once until the next connection. A connection closed by the server is opened again, and after a
-  refusal to reconnect a new subscription opens a new one (#156)
+- `network`: Action Cable sockets do not stop after 10 failed connections: while there is a
+  subscriber, the pause between them grows to 30 seconds and `Error` comes once until the next connection. If the only
+  subscriber subscribes again on `Error`, both start from the beginning, so do not do it anymore. A connection closed by
+  the server is opened again, and after a refusal to reconnect a new subscription opens a new one (#156)
+- `network`: a consumer rule for R8 keeps the names of exception classes, which are in the crash reports now (#156)
 - `cdn-models-presentation`: links of a private bucket that were treated as public are private now. The bucket is
   recognized if the config and the link have different forms of its address: another S3 endpoint, the address of the AWS
   console, R2, a different case (#156)
