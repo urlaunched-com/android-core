@@ -25,4 +25,12 @@ object Dimens {
     val cornerRadiusBigSpecial = 20.dp
     val cornerRadiusBig = 24.dp
     val cornerRadiusLarge = 32.dp
+
+    val iconSizeNormal = 16.dp
+    val iconSizeNormalSpecial = 20.dp
+    val iconSizeBigSpecial = 22.dp
+    val iconSizeBig = 24.dp
+    val iconSizeLarge = 32.dp
+    val iconSizeExtraLarge = 48.dp
+    val iconSizeExtraLargeSpecial = 58.dp
 }

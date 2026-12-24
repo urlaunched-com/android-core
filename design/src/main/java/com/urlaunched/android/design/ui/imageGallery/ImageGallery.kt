@@ -64,14 +64,15 @@ fun ImageGallery(
     doubleTapZoomFactor: Float = IMAGE_DOUBLE_TAP_ZOOM_FACTOR,
     contentScale: ContentScale = ContentScale.Fit,
     thumbnailItem: @Composable ((index: Int, image: Any, isSelected: Boolean, onClick: () -> Unit) -> Unit)? = null,
-    thumbnailRowHeight: Dp = DEFAULT_THUMBNAIL_ROW_HEIGHT
+    thumbnailRowHeight: Dp = DEFAULT_THUMBNAIL_ROW_HEIGHT,
+    initialPage: Int = 0
 ) {
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState(
-        initialPage = 0,
+        initialPage = initialPage,
         pageCount = { images.size }
     )
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
 
     LaunchedEffect(pagerState.currentPage) {
         listState.animateScrollToItem(pagerState.currentPage)
@@ -190,6 +191,7 @@ private fun GalleryPage(
     }
 }
 
+@Deprecated("It is a preview of the library, build your own on ImageGallery")
 @Preview(showBackground = true)
 @Composable
 fun ImageGalleryCustomThumbnailPreview() {
