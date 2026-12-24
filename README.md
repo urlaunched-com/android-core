@@ -13,8 +13,8 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 
 | Artifact | Module | What it gives |
 | --- | --- | --- |
-| `common` | `:common` | `Response` type with its operators, `RemotePagingSource`, `SocketManager`, navigation wrappers, files, image compression and cropping, formatters, network monitor |
-| `design` | `:design` | Compose components: text fields, paging lists and grids, images and gallery, bottom sheet, dropdowns, counters, OTP field, scrollbars, shimmer, tutorial |
+| `common` | `:common` | `Response` type with its operators, `RemotePagingSource`, `SocketManager`, navigation wrappers, files, image compression and cropping, formatters, network monitor, notifications, check of emails and passwords |
+| `design` | `:design` | Compose components: text fields, paging lists and grids, images and gallery, image picker, snackbar, text with links, bottom sheet, dropdowns, counters, OTP field, scrollbars, shimmer, tutorial |
 | `network` | `:network` | OkHttp and Retrofit setup, interceptors, request execution with typed errors, Action Cable sockets |
 | `cdn-data` | `:cdn:data` | Download of CDN files with progress, signed links for private files |
 | `cdn-domain` | `:cdn:domain` | Use cases and the repository interface for CDN files |
@@ -29,6 +29,7 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
+| `appupdate` | `:appupdate` | In-app updates of Google Play, optional or required by the app |
 | `ble` | `:ble` | Scanning, connection with automatic reconnect, reading, writing and observing characteristics |
 | `loger-aspect` | `:logger:aspect` | Aspect that logs calls of view models and use cases to Crashlytics |
 | `logger-annotations` | `:logger:annotations` | `@NotLoggable`, keeps a method out of that log |
@@ -46,6 +47,7 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | Compose | 1.7.3, Material 3 1.4.0 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
 | Firebase BoM | 34.7.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
 | Google Play Billing | 7.1.1 | `purchase-data` |
+| Google Play In-App Updates | 2.1.0 | `appupdate` |
 | ktlint | 1.3.1 | `ktlintrules` |
 | Paparazzi | 1.3.5 | `snapshottesting` |
 
