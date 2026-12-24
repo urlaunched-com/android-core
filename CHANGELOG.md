@@ -18,6 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   when the flow is changed further and cached after that
 - `DownloadImageHelper.downloadImage`: the parameter `extension`
 - `FileHelper.getVideoDownloadFolderPath`
+- `network`: `Call.executeCancellable` runs an OkHttp call on the IO dispatcher, cancels it with the coroutine and
+  closes the response (#156)
+- `network`: `ActionCableSocket.close()`, and `getHeaders` and `keepConnectionMillis` in
+  `ActionCableSocketInitializer.createGeneralActionCableSocket` (#156)
+- `cdn-models-domain`: `DownloadException` with the code of a failed download (#156)
+- `cdn-models-remote`: `CdnDomainModel.toRemoteModel()` (#156)
 
 ### Changed
 
@@ -58,12 +64,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 ### Deprecated
 
 - `FileHelper.getVideDownloadFolderPath`, use `getVideoDownloadFolderPath`
-- `network`: `Call.executeCancellable` runs an OkHttp call on the IO dispatcher, cancels it with the coroutine and
-  closes the response (#156)
-- `network`: `ActionCableSocket.close()`, and `getHeaders` and `keepConnectionMillis` in
-  `ActionCableSocketInitializer.createGeneralActionCableSocket` (#156)
-- `cdn-models-domain`: `DownloadException` with the code of a failed download (#156)
-- `cdn-models-remote`: `CdnDomainModel.toRemoteModel()` (#156)
 
 ### Removed
 
