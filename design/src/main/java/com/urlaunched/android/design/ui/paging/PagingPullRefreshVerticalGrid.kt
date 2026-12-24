@@ -233,7 +233,7 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
             refreshing = isUserInitiatedRefresh
         )
 
-        LaunchedEffect(isUserInitiatedRefresh) {
+        LaunchedEffect(isUserInitiatedRefresh, pagingState.pagingItems) {
             if (isUserInitiatedRefresh) {
                 pagingState.pagingItems.awaitRefresh()
                 isUserInitiatedRefresh = false
