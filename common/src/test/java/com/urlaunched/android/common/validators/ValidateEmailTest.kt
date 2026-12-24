@@ -5,7 +5,7 @@ import org.junit.Test
 
 class ValidateEmailTest {
     @Test
-    fun `addresses that the Android pattern accepts are valid`() {
+    fun `usual addresses are valid`() {
         listOf(
             "user@example.com",
             "USER@EXAMPLE.COM",
@@ -13,15 +13,17 @@ class ValidateEmailTest {
             "1@2.3",
             ".user.@example.com",
             "user@example-shop.com",
-            "user@${"a".repeat(65)}.com",
-            "user@example.${"a".repeat(26)}"
+            "o'brien@example.com",
+            "user@${"a".repeat(63)}.com",
+            "user@mail.friedrich-alexander-universitaet.de",
+            "user@example.${"a".repeat(63)}"
         ).forEach { email ->
             assertEquals(email, ValidationResult.Valid, validateEmail(email))
         }
     }
 
     @Test
-    fun `addresses that the Android pattern refuses have a wrong format`() {
+    fun `addresses that can not exist have a wrong format`() {
         listOf(
             "user",
             "user@",
@@ -34,10 +36,9 @@ class ValidateEmailTest {
             "user@@example.com",
             "user@name@example.com",
             "user@example.com,other@example.com",
-            "o'user@example.com",
             "user@exam_ple.com",
-            "user@${"a".repeat(66)}.com",
-            "user@example.${"a".repeat(27)}",
+            "user@${"a".repeat(64)}.com",
+            "user@example.${"a".repeat(64)}",
             "користувач@example.com",
             "user@приклад.укр"
         ).forEach { email ->
