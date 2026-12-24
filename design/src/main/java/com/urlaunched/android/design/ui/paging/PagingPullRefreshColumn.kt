@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,7 +14,6 @@ import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +29,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 private const val DEFAULT_PLACEHOLDER_ITEMS_NUM = 10
-private const val REFRESHING_ANIMATION_DELAY_MS = 1000L
 
 @Composable
 fun <T : Any> PagingPullRefreshColumn(
@@ -51,7 +47,7 @@ fun <T : Any> PagingPullRefreshColumn(
     placeholderItemsNum: Int = DEFAULT_PLACEHOLDER_ITEMS_NUM,
     refreshIndicatorBackgroundColor: Color = Color.White,
     refreshIndicatorContentColor: Color = Color.Black,
-    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
     defaultIndicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     showSnackbar: suspend (message: String) -> Unit,
     placeholderItem: @Composable LazyItemScope.(index: Int) -> Unit,
@@ -64,7 +60,7 @@ fun <T : Any> PagingPullRefreshColumn(
     endItems: (LazyListScope.(pagingState: PagingState<T>) -> Unit)? = null,
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
@@ -130,15 +126,10 @@ fun <T : Any> PagingPullRefreshColumn(
     onRefresh: (() -> Unit)? = null,
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
     prependIndicator: (@Composable LazyItemScope.() -> Unit)? = appendIndicator
 ) {
@@ -202,15 +193,10 @@ fun <T : Any> PagingPullRefreshColumn(
     onRefresh: (() -> Unit)? = null,
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
     prependIndicator: (@Composable LazyItemScope.() -> Unit)? = appendIndicator
 ) {
@@ -229,9 +215,9 @@ fun <T : Any> PagingPullRefreshColumn(
             refreshing = isUserInitiatedRefresh
         )
 
-        LaunchedEffect(isUserInitiatedRefresh, pagingState.isLoading) {
-            if (!pagingState.isLoading && isUserInitiatedRefresh) {
-                delay(REFRESHING_ANIMATION_DELAY_MS)
+        LaunchedEffect(isUserInitiatedRefresh) {
+            if (isUserInitiatedRefresh) {
+                pagingState.pagingItems.awaitRefresh()
                 isUserInitiatedRefresh = false
             }
         }
@@ -253,26 +239,26 @@ fun <T : Any> PagingPullRefreshColumn(
 
                 when {
                     pagingState.isNoItems -> {
-                        item {
+                        item(key = PagingItemKeys.NO_ITEMS) {
                             noItemsPlaceholder()
                         }
                     }
 
                     pagingState.isLoading -> {
-                        items(placeholderItemsNum) { index ->
+                        items(count = placeholderItemsNum, key = PagingItemKeys::placeholder) { index ->
                             placeholderItem(index)
                         }
                     }
 
                     pagingState.isLoadingError -> {
-                        item {
+                        item(key = PagingItemKeys.ERROR) {
                             onLoadingError(pagingState)
                         }
                     }
 
                     else -> {
                         if (pagingState.isPrependLoading && prependIndicator != null) {
-                            item {
+                            item(key = PagingItemKeys.PREPEND) {
                                 prependIndicator()
                             }
                         }
@@ -292,7 +278,7 @@ fun <T : Any> PagingPullRefreshColumn(
                         }
 
                         if (pagingState.isAppendLoading && appendIndicator != null) {
-                            item {
+                            item(key = PagingItemKeys.APPEND) {
                                 appendIndicator()
                             }
                         }
