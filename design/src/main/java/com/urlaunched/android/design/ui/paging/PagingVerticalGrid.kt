@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +39,7 @@ fun <T : Any> PagingVerticalGrid(
     flingBehavior: FlingBehavior = ScrollableDefaults.flingBehavior(),
     userScrollEnabled: Boolean = true,
     placeholderItemsNum: Int = DEFAULT_PLACEHOLDER_ITEMS_NUM,
-    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
     defaultIndicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     placeholderItem: @Composable LazyGridItemScope.(index: Int) -> Unit,
     item: @Composable LazyGridItemScope.(item: T) -> Unit,
@@ -52,11 +52,12 @@ fun <T : Any> PagingVerticalGrid(
     endItems: (LazyGridScope.(pagingState: PagingState<T>) -> Unit)? = null,
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     PagingVerticalGrid(
@@ -80,6 +81,7 @@ fun <T : Any> PagingVerticalGrid(
         placeholderItem = placeholderItem,
         startItems = startItems,
         noItemsPlaceholder = noItemsPlaceholder,
+        placeholderSpan = placeholderSpan,
         prependIndicator = prependIndicator,
         appendIndicator = appendIndicator,
         endItems = endItems,
@@ -116,11 +118,12 @@ fun <T : Any> PagingVerticalGrid(
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyGridItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     val pagingItems = pagingDataFlow.collectAsLazyPagingItems()
@@ -146,6 +149,7 @@ fun <T : Any> PagingVerticalGrid(
         placeholderItem = placeholderItem,
         startItems = startItems,
         noItemsPlaceholder = noItemsPlaceholder,
+        placeholderSpan = placeholderSpan,
         prependIndicator = prependIndicator,
         appendIndicator = appendIndicator,
         endItems = endItems,
@@ -180,11 +184,12 @@ fun <T : Any> PagingVerticalGrid(
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyGridItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     PagingContainer(
@@ -206,26 +211,30 @@ fun <T : Any> PagingVerticalGrid(
 
             when {
                 pagingState.isNoItems -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = PagingItemKeys.NO_ITEMS, span = { GridItemSpan(maxLineSpan) }) {
                         noItemsPlaceholder()
                     }
                 }
 
                 pagingState.isLoading -> {
-                    items(placeholderItemsNum) { index ->
+                    items(
+                        count = placeholderItemsNum,
+                        key = PagingItemKeys::placeholder,
+                        span = placeholderSpan
+                    ) { index ->
                         placeholderItem(index)
                     }
                 }
 
                 pagingState.isLoadingError -> {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = PagingItemKeys.ERROR, span = { GridItemSpan(maxLineSpan) }) {
                         onLoadingError(pagingState)
                     }
                 }
 
                 else -> {
                     if (pagingState.isPrependLoading && prependIndicator != null) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = PagingItemKeys.PREPEND, span = { GridItemSpan(maxLineSpan) }) {
                             prependIndicator()
                         }
                     }
@@ -250,7 +259,7 @@ fun <T : Any> PagingVerticalGrid(
                     }
 
                     if (pagingState.isAppendLoading && appendIndicator != null) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = PagingItemKeys.APPEND, span = { GridItemSpan(maxLineSpan) }) {
                             appendIndicator()
                         }
                     }

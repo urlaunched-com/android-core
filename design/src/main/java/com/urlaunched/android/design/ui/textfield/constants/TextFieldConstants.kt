@@ -1,6 +1,8 @@
 package com.urlaunched.android.design.ui.textfield.constants
 
 internal object TextFieldConstants {
+    const val BORDER_COLOR_ANIMATION_LABEL = "borderColor"
+    const val BORDER_WIDTH_ANIMATION_LABEL = "borderWidth"
     const val LABEL_TEXT_COLOR_ANIMATION_LABEL = "labelTextColor"
     const val ERROR_TEXT_COLOR_ANIMATION_LABEL = "errorTextColor"
     const val BOTTOM_LABEL_TEXT_COLOR_ANIMATION_LABEL = "bottomLabelTextColor"

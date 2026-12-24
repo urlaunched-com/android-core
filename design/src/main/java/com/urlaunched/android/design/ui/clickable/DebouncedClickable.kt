@@ -33,7 +33,7 @@ inline fun debouncedAction(
 @Composable
 fun Modifier.debouncedClickable(
     debounceTime: Long = DEFAULT_ACTION_DEBOUNCE_TIME,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource? = null,
     indication: Indication? = LocalIndication.current,
     enabled: Boolean = true,
     onClickLabel: String? = null,

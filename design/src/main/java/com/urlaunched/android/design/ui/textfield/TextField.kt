@@ -1,32 +1,25 @@
 package com.urlaunched.android.design.ui.textfield
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,12 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import com.urlaunched.android.design.resources.dimens.Dimens
 import com.urlaunched.android.design.ui.textfield.constants.TextFieldConstants
@@ -55,6 +47,9 @@ import com.urlaunched.android.design.ui.textfield.models.TextFieldInputTextConfi
 import com.urlaunched.android.design.ui.textfield.models.TextFieldTopLabelConfig
 import com.urlaunched.android.design.ui.textfield.models.TextFieldsSpacerConfig
 
+/**
+ * @param bottomEndIcon lies over the field in its bottom end corner, for example to resize a field with several lines
+ */
 @Composable
 fun TextField(
     modifier: Modifier = Modifier,
@@ -94,6 +89,7 @@ fun TextField(
     trailingIconAlwaysShown: Boolean = false,
     maxSymbols: Int? = null,
     counterFormat: String? = null,
+    bottomEndIcon: (@Composable () -> Unit)? = null,
     onValueChange: (value: String) -> Unit
 ) {
     // This is a copy from the androidx.compose.foundation.text.BasicTextField String overload
@@ -156,6 +152,7 @@ fun TextField(
         trailingIconAlwaysShown = trailingIconAlwaysShown,
         maxSymbols = maxSymbols,
         counterFormat = counterFormat,
+        bottomEndIcon = bottomEndIcon,
         onValueChange = { newTextFieldValueState ->
             textFieldValueState = newTextFieldValueState
 
@@ -169,6 +166,9 @@ fun TextField(
     )
 }
 
+/**
+ * @param bottomEndIcon lies over the field in its bottom end corner, for example to resize a field with several lines
+ */
 @Composable
 fun TextField(
     modifier: Modifier = Modifier,
@@ -208,61 +208,14 @@ fun TextField(
     trailingIconAlwaysShown: Boolean = false,
     maxSymbols: Int? = null,
     counterFormat: String? = null,
+    bottomEndIcon: (@Composable () -> Unit)? = null,
     onValueChange: (value: TextFieldValue) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            error != null && borderConfig.errorColor != null -> borderConfig.errorColor
-            isFocused -> borderConfig.focusedColor
-            else -> borderConfig.unfocusedColor
-        },
-        label = TextFieldConstants.LABEL_TEXT_COLOR_ANIMATION_LABEL
-    )
-    val animatedTextColor by animateColorAsState(
-        targetValue = when {
-            error != null && inputTextConfig.errorColor != null -> inputTextConfig.errorColor
-            isFocused -> inputTextConfig.focusedColor
-            else -> inputTextConfig.unfocusedColor
-        },
-        label = TextFieldConstants.BACKGROUND_COLOR_ANIMATION_LABEL
-    )
-    val animatedBackgroundColor by animateColorAsState(
-        targetValue = when {
-            error != null -> backgroundConfig.focusedColor
-            isFocused -> backgroundConfig.focusedColor
-            else -> backgroundConfig.unfocusedColor
-        },
-        label = TextFieldConstants.TEXT_COLOR_ANIMATION_LABEL
-    )
-    val animatedLabelColor by animateColorAsState(
-        targetValue = when {
-            error != null && topLabelConfig.errorColor != null -> topLabelConfig.errorColor
-            isFocused -> topLabelConfig.focusedColor
-            else -> topLabelConfig.unfocusedColor
-        },
-        label = TextFieldConstants.LABEL_TEXT_COLOR_ANIMATION_LABEL
-    )
-    val animatedErrorTextColor by animateColorAsState(
-        targetValue = when {
-            isFocused -> errorTextConfig.focusedColor
-            else -> errorTextConfig.unfocusedColor
-        },
-        label = TextFieldConstants.ERROR_TEXT_COLOR_ANIMATION_LABEL
-    )
-    val animatedBottomLabelTextColor by animateColorAsState(
-        targetValue = when {
-            isFocused -> bottomLabelConfig.focusedColor
-            else -> bottomLabelConfig.unfocusedColor
-        },
-        label = TextFieldConstants.BOTTOM_LABEL_TEXT_COLOR_ANIMATION_LABEL
-    )
-    val animatedCounterTextColor by animateColorAsState(
-        targetValue = when {
-            isFocused -> counterConfig.focusedColor
-            else -> counterConfig.unfocusedColor
-        },
-        label = TextFieldConstants.COUNTER_TEXT_COLOR_ANIMATION_LABEL
+    val textColor by animateInputTextColor(
+        inputTextConfig = inputTextConfig,
+        isFocused = isFocused,
+        isError = error != null
     )
 
     CompositionLocalProvider(
@@ -280,7 +233,7 @@ fun TextField(
             enabled = enabled,
             readOnly = readOnly,
             cursorBrush = cursorBrush,
-            textStyle = inputTextConfig.textStyle.copy(color = animatedTextColor),
+            textStyle = inputTextConfig.textStyle.copy(color = textColor),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = singleLine,
@@ -288,129 +241,175 @@ fun TextField(
             minLines = minLines,
             visualTransformation = visualTransformation,
             decorationBox = { innerTextField ->
-                Column {
-                    AnimatedVisibility(
-                        visible = (value.text.isNotEmpty() || !collapseLabel) && !label.isNullOrEmpty(),
-                        enter = expandVertically(),
-                        exit = shrinkVertically()
-                    ) {
-                        Column {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(textFieldsSpacerConfig.labelIconSpacer)
-                            ) {
-                                Text(
-                                    text = label.orEmpty(),
-                                    style = topLabelConfig.textStyle,
-                                    color = animatedLabelColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-
-                                labelIcon?.invoke()
-                            }
-
-                            Spacer(modifier = Modifier.height(textFieldsSpacerConfig.labelSpacer))
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier
-                            .run {
-                                if (textFieldHeight != null) {
-                                    height(textFieldHeight)
-                                } else {
-                                    this
-                                }
-                            }
-                            .then(innerFieldModifier)
-                            .background(
-                                color = animatedBackgroundColor,
-                                shape = backgroundConfig.shape
-                            )
-                            .border(
-                                width = borderConfig.width,
-                                brush = SolidColor(borderColor),
-                                shape = borderConfig.shape
-                            )
-                            .padding(
-                                start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                                end = innerPadding.calculateEndPadding(LocalLayoutDirection.current)
-                            )
-                            .fillMaxWidth(),
-                        verticalAlignment = inputTextAlignment
-                    ) {
-                        if (leadingIcon != null) {
-                            leadingIcon.invoke()
-
-                            Spacer(modifier = Modifier.width(textFieldsSpacerConfig.leadingIconSpacer))
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .padding(
-                                    top = innerPadding.calculateTopPadding(),
-                                    bottom = innerPadding.calculateBottomPadding()
-                                )
-                                .weight(1f),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            // Need to prevent text field height from bouncing,
-                            // it should occupy the required height before the first symbol is entered.
-                            // https://issuetracker.google.com/issues/236615813
-                            Text("", style = inputTextConfig.textStyle)
-
-                            innerTextField()
-
-                            if (value.text.isEmpty()) {
-                                Text(
-                                    text = placeHolder ?: label.orEmpty(),
-                                    style = inputPlaceholderTextConfig.textStyle,
-                                    color = inputPlaceholderTextConfig.color,
-                                    minLines = minLines,
-                                    maxLines = maxLines,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        if ((value.text.isNotEmpty() || trailingIconAlwaysShown) && trailingIcon != null) {
-                            Spacer(modifier = Modifier.width(textFieldsSpacerConfig.trailingIconSpacer))
-
-                            trailingIcon.invoke()
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(textFieldsSpacerConfig.errorSpacer))
-
-                    AnimatedVisibility(
-                        visible = !error.isNullOrEmpty() || bottomLabel != null || maxSymbols != null,
-                        enter = expandVertically(),
-                        exit = shrinkVertically()
-                    ) {
-                        Row {
-                            Text(
-                                text = error ?: bottomLabel.orEmpty(),
-                                style = if (error != null || bottomLabel.isNullOrEmpty()) errorTextConfig.textStyle else bottomLabelConfig.textStyle,
-                                color = if (error != null || bottomLabel.isNullOrEmpty()) animatedErrorTextColor else animatedBottomLabelTextColor
-                            )
-
-                            maxSymbols?.let {
-                                Spacer(modifier = Modifier.weight(1f))
-
-                                Text(
-                                    text = counterFormat ?: "${value.text.length}/$maxSymbols",
-                                    style = counterConfig.textStyle,
-                                    color = if (error != null) animatedErrorTextColor else animatedCounterTextColor
-                                )
-                            }
-                        }
-                    }
-                }
+                TextFieldDecoration(
+                    innerFieldModifier = innerFieldModifier,
+                    text = value.text,
+                    isFocused = isFocused,
+                    label = label,
+                    borderConfig = borderConfig,
+                    inputTextAlignment = inputTextAlignment,
+                    inputTextConfig = inputTextConfig,
+                    errorTextConfig = errorTextConfig,
+                    inputPlaceholderTextConfig = inputPlaceholderTextConfig,
+                    topLabelConfig = topLabelConfig,
+                    bottomLabelConfig = bottomLabelConfig,
+                    counterConfig = counterConfig,
+                    backgroundConfig = backgroundConfig,
+                    textFieldsSpacerConfig = textFieldsSpacerConfig,
+                    placeHolder = placeHolder,
+                    bottomLabel = bottomLabel,
+                    error = error,
+                    minLines = minLines,
+                    maxLines = maxLines,
+                    collapseLabel = collapseLabel,
+                    textFieldHeight = textFieldHeight,
+                    innerPadding = innerPadding,
+                    trailingIcon = trailingIcon,
+                    leadingIcon = leadingIcon,
+                    labelIcon = labelIcon,
+                    trailingIconAlwaysShown = trailingIconAlwaysShown,
+                    maxSymbols = maxSymbols,
+                    counterFormat = counterFormat,
+                    bottomEndIcon = bottomEndIcon,
+                    innerTextField = innerTextField
+                )
             }
         )
     }
 }
+
+/**
+ * The field with a [TextFieldState]: the state keeps the text and the cursor, so the text does not go through the caller
+ * on each change. Use [inputTransformation] to filter or to limit the input, [maxSymbols] only shows the counter.
+ *
+ * @param bottomEndIcon lies over the field in its bottom end corner, for example to resize a field with several lines
+ */
+@Composable
+fun TextField(
+    modifier: Modifier = Modifier,
+    innerFieldModifier: Modifier = Modifier,
+    state: TextFieldState,
+    label: String? = null,
+    borderConfig: TextFieldBorderConfig = LocalTextFieldBorderConfig.current,
+    inputTextAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    inputTextConfig: TextFieldInputTextConfig = LocalTextFieldInputTextConfig.current,
+    errorTextConfig: TextFieldErrorTextConfig = LocalTextFieldErrorTextConfig.current,
+    inputPlaceholderTextConfig: TextFieldInputPlaceholderTextConfig = LocalTextFieldInputPlaceholderTextConfig.current,
+    topLabelConfig: TextFieldTopLabelConfig = LocalTextFieldTopLabelConfig.current,
+    bottomLabelConfig: TextFieldBottomLabelConfig = LocalTextFieldBottomLabelConfig.current,
+    counterConfig: TextFieldCounterConfig = LocalTextFieldCounterConfig.current,
+    backgroundConfig: TextFieldBackgroundConfig = LocalTextFieldBackgroundConfig.current,
+    textFieldsSpacerConfig: TextFieldsSpacerConfig = LocalTextFieldsSpacerConfig.current,
+    selectionHandleColor: Color = LocalSelectionHandleColor.current,
+    selectionBackgroundColor: Color = LocalSelectionBackgroundColor.current,
+    cursorBrush: Brush = LocalCursorBrush.current,
+    placeHolder: String? = null,
+    bottomLabel: String? = null,
+    error: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    collapseLabel: Boolean = true,
+    textFieldHeight: Dp? = null,
+    innerPadding: PaddingValues = PaddingValues(Dimens.spacingNormal),
+    trailingIcon: (@Composable () -> Unit)? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    labelIcon: (@Composable () -> Unit)? = null,
+    trailingIconAlwaysShown: Boolean = false,
+    maxSymbols: Int? = null,
+    counterFormat: String? = null,
+    bottomEndIcon: (@Composable () -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
+    onTextLayout: (Density.(getResult: () -> TextLayoutResult?) -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null
+) {
+    var isFocused by remember { mutableStateOf(false) }
+    val textColor by animateInputTextColor(
+        inputTextConfig = inputTextConfig,
+        isFocused = isFocused,
+        isError = error != null
+    )
+
+    CompositionLocalProvider(
+        LocalTextSelectionColors provides TextSelectionColors(
+            handleColor = selectionHandleColor,
+            backgroundColor = selectionBackgroundColor
+        )
+    ) {
+        BasicTextField(
+            modifier = modifier.onFocusEvent { event ->
+                isFocused = event.isFocused
+            },
+            state = state,
+            enabled = enabled,
+            readOnly = readOnly,
+            inputTransformation = inputTransformation,
+            textStyle = inputTextConfig.textStyle.copy(color = textColor),
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            lineLimits = lineLimits,
+            onTextLayout = onTextLayout,
+            interactionSource = interactionSource,
+            cursorBrush = cursorBrush,
+            outputTransformation = outputTransformation,
+            scrollState = scrollState,
+            decorator = { innerTextField ->
+                val multiLine = lineLimits as? TextFieldLineLimits.MultiLine
+
+                TextFieldDecoration(
+                    innerFieldModifier = innerFieldModifier,
+                    text = state.text,
+                    isFocused = isFocused,
+                    label = label,
+                    borderConfig = borderConfig,
+                    inputTextAlignment = inputTextAlignment,
+                    inputTextConfig = inputTextConfig,
+                    errorTextConfig = errorTextConfig,
+                    inputPlaceholderTextConfig = inputPlaceholderTextConfig,
+                    topLabelConfig = topLabelConfig,
+                    bottomLabelConfig = bottomLabelConfig,
+                    counterConfig = counterConfig,
+                    backgroundConfig = backgroundConfig,
+                    textFieldsSpacerConfig = textFieldsSpacerConfig,
+                    placeHolder = placeHolder,
+                    bottomLabel = bottomLabel,
+                    error = error,
+                    minLines = multiLine?.minHeightInLines ?: 1,
+                    maxLines = multiLine?.maxHeightInLines ?: 1,
+                    collapseLabel = collapseLabel,
+                    textFieldHeight = textFieldHeight,
+                    innerPadding = innerPadding,
+                    trailingIcon = trailingIcon,
+                    leadingIcon = leadingIcon,
+                    labelIcon = labelIcon,
+                    trailingIconAlwaysShown = trailingIconAlwaysShown,
+                    maxSymbols = maxSymbols,
+                    counterFormat = counterFormat,
+                    bottomEndIcon = bottomEndIcon,
+                    innerTextField = innerTextField
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun animateInputTextColor(
+    inputTextConfig: TextFieldInputTextConfig,
+    isFocused: Boolean,
+    isError: Boolean
+): State<Color> = animateColorAsState(
+    targetValue = when {
+        isError && inputTextConfig.errorColor != null -> inputTextConfig.errorColor
+        isFocused -> inputTextConfig.focusedColor
+        else -> inputTextConfig.unfocusedColor
+    },
+    label = TextFieldConstants.TEXT_COLOR_ANIMATION_LABEL
+)
 
 @Preview(showBackground = true)
 @Composable

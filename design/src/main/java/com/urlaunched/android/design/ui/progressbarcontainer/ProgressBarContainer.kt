@@ -25,6 +25,7 @@ fun ProgressBarContainer(
     isLoading: Boolean,
     indicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     indicatorTrackColor: Color = ProgressIndicatorDefaults.circularDeterminateTrackColor,
+    containerColor: Color = Color.Black.copy(alpha = ProgressBarContainerConstants.CONTAINER_COLOR_ALPHA),
     content: @Composable () -> Unit
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -35,9 +36,7 @@ fun ProgressBarContainer(
                 modifier = Modifier
                     .clickable(enabled = false, onClick = {})
                     .fillMaxSize()
-                    .background(
-                        Color.Black.copy(alpha = ProgressBarContainerConstants.CONTAINER_COLOR_ALPHA)
-                    )
+                    .background(containerColor)
                     .align(Alignment.Center),
                 contentAlignment = Alignment.Center
             ) {
@@ -57,6 +56,8 @@ fun ProgressBarContainer(
     indicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     indicatorTrackColor: Color = ProgressIndicatorDefaults.circularDeterminateTrackColor,
     progress: Float = 0F,
+    containerColor: Color =
+        Color.Black.copy(alpha = ProgressBarContainerConstants.CONTAINER_WITH_PROGRESS_COLOR_ALPHA),
     progressContent: @Composable (Float) -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -67,7 +68,7 @@ fun ProgressBarContainer(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
+                    .background(containerColor)
                     .clickable(enabled = false, onClick = {}),
                 contentAlignment = Alignment.Center
             ) {

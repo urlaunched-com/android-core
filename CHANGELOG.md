@@ -24,6 +24,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `ActionCableSocketInitializer.createGeneralActionCableSocket` (#156)
 - `cdn-models-domain`: `DownloadException` with the code of a failed download (#156)
 - `cdn-models-remote`: `CdnDomainModel.toRemoteModel()` (#156)
+- `TextField`: an overload with `TextFieldState`, the slot `bottomEndIcon` and `TextFieldBorderConfig.focusedWidth`
+- `PasswordTextField`: `keyboardOptions`
+- `BaseBottomSheet`: `allowSwipeToDismiss`, `contentPadding`, `contentWindowInsets` and `topFloatingContent`;
+  `Modifier.restrictSheetDragToTopArea` lets only the top of the sheet drag it
+- `PagingVerticalGrid`, `PagingHorizontalGrid` and `PagingPullRefreshVerticalGrid`: `placeholderSpan`, the last one also
+  `onRefresh`
+- `UrlImage`: `maxCdnImageSize`
+- `ProgressBarContainer`: `containerColor`
+- `ImageGallery`: `initialPage`
+- `Dimens`: `iconSize` tokens
 
 ### Changed
 
@@ -60,10 +70,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   collector can miss a part of the progress (#156)
 - `tempattachments`: a bitmap is uploaded as PNG or WebP if this is its media type, otherwise as JPEG with the content
   type `image/jpeg`. Before, it was always JPEG with the declared type (#156)
+- `UrlImage` requests at most 4096 px a side from the CDN and keeps the ratio, set `maxCdnImageSize` for another limit
+- `PasswordTextField` takes its default styles from the `LocalTextField...` composition locals, as `TextField` does
+- `debouncedClickable` creates an interaction source only when it is needed, `interactionSource` can be null
+- Dropdown menus fade out when they close, before they disappeared at once
+- Paging containers: loading placeholders and the indicator, error and empty items have own stable keys
 
 ### Deprecated
 
 - `FileHelper.getVideDownloadFolderPath`, use `getVideoDownloadFolderPath`
+- `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake
 
 ### Removed
 
@@ -126,6 +142,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   response, not a crash or a broken upload (#156)
 - `remoteconfig`: JSON values were always `null`. Unknown keys are ignored now, and a value that can not be read is
   logged without its text (#156)
+- `TextField`: a long error or helper text wraps and does not push the counter out
+- Paging columns and grids: the default append and prepend indicators are centered, in grids they are not stretched
+  anymore
+- Paging containers: `showSnackbar` gets an empty string instead of "null" for an error without a message, and every
+  error in a row instead of only the first one
+- `PagingPullRefreshColumn` and `PagingPullRefreshVerticalGrid`: the refresh indicator stays until the refresh ends, at
+  least one second
+- `PagingDropdownMenuTextField` loads its data once and shows an error once, before both happened twice
+- `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet
+- `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
+  does not go over `minCount` and `maxCount`
+- `ExpandableText` shows a new `text` while it is collapsed
+- `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
 
 ## [0.0.104] - 2026-12-24
 

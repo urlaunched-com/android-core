@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -41,30 +42,21 @@ fun NumberCounterContainer(
     val reduceButtonInteractionSource = remember { MutableInteractionSource() }
     val increaseButtonInteractionSource = remember { MutableInteractionSource() }
 
+    val currentCount by rememberUpdatedState(count)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+
     onHoldStep?.let { holdStep ->
         LaunchedEffect(isIncreaseButtonHold, count < maxCount) {
-            if (isIncreaseButtonHold) {
-                if (count + holdStep < maxCount) {
-                    while (isIncreaseButtonHold) {
-                        onValueChange(holdStep)
-                        delay(counterProperties.incrementStepDelay)
-                    }
-                } else {
-                    onValueChange(maxCount - count)
-                }
+            while (isIncreaseButtonHold && currentCount < maxCount) {
+                currentOnValueChange(limitStep(step = holdStep, countToLimit = maxCount.toLong() - currentCount))
+                delay(counterProperties.incrementStepDelay)
             }
         }
 
         LaunchedEffect(isReduceButtonHold, count > minCount) {
-            if (isReduceButtonHold) {
-                if (count - holdStep > minCount) {
-                    while (isReduceButtonHold) {
-                        onValueChange(-holdStep)
-                        delay(counterProperties.incrementStepDelay)
-                    }
-                } else {
-                    onValueChange(-(count - minCount))
-                }
+            while (isReduceButtonHold && currentCount > minCount) {
+                currentOnValueChange(-limitStep(step = holdStep, countToLimit = currentCount.toLong() - minCount))
+                delay(counterProperties.incrementStepDelay)
             }
         }
     }
@@ -93,15 +85,17 @@ fun NumberCounterContainer(
             increaseButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
-                        if (count > minCount) {
-                            onValueChange(-step)
+                        if (currentCount > minCount) {
+                            currentOnValueChange(
+                                -limitStep(step = step, countToLimit = currentCount.toLong() - minCount)
+                            )
                         }
 
                         delay(counterProperties.longPressDelay)
                         isReduceButtonHold = true
                     }
 
-                    is PressInteraction.Release -> {
+                    is PressInteraction.Release, is PressInteraction.Cancel -> {
                         isReduceButtonHold = false
                     }
                 }
@@ -112,8 +106,10 @@ fun NumberCounterContainer(
             reduceButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
-                        if (count < maxCount) {
-                            onValueChange(step)
+                        if (currentCount < maxCount) {
+                            currentOnValueChange(
+                                limitStep(step = step, countToLimit = maxCount.toLong() - currentCount)
+                            )
                         }
 
                         delay(counterProperties.longPressDelay)
@@ -121,11 +117,19 @@ fun NumberCounterContainer(
                         isIncreaseButtonHold = true
                     }
 
-                    is PressInteraction.Release -> {
+                    is PressInteraction.Release, is PressInteraction.Cancel -> {
                         isIncreaseButtonHold = false
                     }
                 }
             }
         }
+    } else {
+        LaunchedEffect(Unit) {
+            isIncreaseButtonHold = false
+            isReduceButtonHold = false
+        }
     }
 }
+
+/** The last step before a limit is only as big as the rest; [countToLimit] is a Long as the limits may be far apart. */
+private fun limitStep(step: Int, countToLimit: Long): Int = minOf(step.toLong(), countToLimit).toInt()

@@ -14,14 +14,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import com.urlaunched.android.design.resources.dimens.Dimens
-import com.urlaunched.android.design.ui.textfield.constants.TextFieldConstants
 import com.urlaunched.android.design.ui.textfield.models.TextFieldBackgroundConfig
 import com.urlaunched.android.design.ui.textfield.models.TextFieldBorderConfig
 import com.urlaunched.android.design.ui.textfield.models.TextFieldBottomLabelConfig
@@ -30,21 +28,25 @@ import com.urlaunched.android.design.ui.textfield.models.TextFieldInputPlacehold
 import com.urlaunched.android.design.ui.textfield.models.TextFieldInputTextConfig
 import com.urlaunched.android.design.ui.textfield.models.TextFieldTopLabelConfig
 
+/**
+ * @param keyboardOptions the keyboard type is [KeyboardType.Password] if it is not set here; autocorrect is always off, so
+ * that the keyboard does not learn the password
+ */
 @Composable
 fun PasswordTextField(
     modifier: Modifier = Modifier,
     value: String,
     label: String? = null,
-    borderConfig: TextFieldBorderConfig = TextFieldBorderConfig(),
-    inputTextConfig: TextFieldInputTextConfig = TextFieldInputTextConfig(),
-    errorTextConfig: TextFieldErrorTextConfig = TextFieldErrorTextConfig(),
-    inputPlaceholderTextConfig: TextFieldInputPlaceholderTextConfig = TextFieldInputPlaceholderTextConfig(),
-    topLabelConfig: TextFieldTopLabelConfig = TextFieldTopLabelConfig(),
-    bottomLabelConfig: TextFieldBottomLabelConfig = TextFieldBottomLabelConfig(),
-    backgroundConfig: TextFieldBackgroundConfig = TextFieldBackgroundConfig(),
-    selectionHandleColor: Color = Color.Black,
-    selectionBackgroundColor: Color = Color.Black.copy(alpha = TextFieldConstants.TEXT_SELECTION_BACKGROUND_ALPHA),
-    cursorBrush: Brush = SolidColor(Color.Black),
+    borderConfig: TextFieldBorderConfig = LocalTextFieldBorderConfig.current,
+    inputTextConfig: TextFieldInputTextConfig = LocalTextFieldInputTextConfig.current,
+    errorTextConfig: TextFieldErrorTextConfig = LocalTextFieldErrorTextConfig.current,
+    inputPlaceholderTextConfig: TextFieldInputPlaceholderTextConfig = LocalTextFieldInputPlaceholderTextConfig.current,
+    topLabelConfig: TextFieldTopLabelConfig = LocalTextFieldTopLabelConfig.current,
+    bottomLabelConfig: TextFieldBottomLabelConfig = LocalTextFieldBottomLabelConfig.current,
+    backgroundConfig: TextFieldBackgroundConfig = LocalTextFieldBackgroundConfig.current,
+    selectionHandleColor: Color = LocalSelectionHandleColor.current,
+    selectionBackgroundColor: Color = LocalSelectionBackgroundColor.current,
+    cursorBrush: Brush = LocalCursorBrush.current,
     placeHolder: String? = null,
     bottomLabel: String? = null,
     error: String? = null,
@@ -55,6 +57,7 @@ fun PasswordTextField(
     innerPadding: PaddingValues = PaddingValues(Dimens.spacingNormal),
     leadingIcon: (@Composable () -> Unit)? = null,
     labelIcon: (@Composable () -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
     onValueChange: (value: String) -> Unit,
     passwordVisibleIcon: @Composable () -> Unit,
     passwordHiddenIcon: @Composable () -> Unit
@@ -71,7 +74,14 @@ fun PasswordTextField(
         singleLine = true,
         trailingIconAlwaysShown = true,
         error = error,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = keyboardOptions.copy(
+            autoCorrectEnabled = false,
+            keyboardType = if (keyboardOptions.keyboardType == KeyboardType.Unspecified) {
+                KeyboardType.Password
+            } else {
+                keyboardOptions.keyboardType
+            }
+        ),
         visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
         borderConfig = borderConfig,
         errorTextConfig = errorTextConfig,
