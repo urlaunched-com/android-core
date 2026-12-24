@@ -1,0 +1,4 @@
+public abstract interface class com/urlaunched/android/synchonizer/model/Synchronizable {
+	public abstract fun getId ()Ljava/lang/Object;
+}
+

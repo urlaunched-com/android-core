@@ -1,0 +1,260 @@
+# android-core
+
+Shared code of our Android apps: networking, a common response type, paging, Jetpack Compose components, CDN files,
+uploads, purchases, Bluetooth Low Energy, logging and lint rules. Each module is published as a separate artifact, an
+app takes only the ones it needs.
+
+[![JitPack](https://jitpack.io/v/urlaunched-com/android-core.svg)](https://jitpack.io/#urlaunched-com/android-core)
+
+## Artifacts
+
+The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling that is easy to get wrong: `loger-aspect`
+(one `g`) and `tempattachments` (plural). They stay as they are, because apps depend on them.
+
+| Artifact | Module | What it gives |
+| --- | --- | --- |
+| `common` | `:common` | `Response` type with its operators, `RemotePagingSource`, `SocketManager`, navigation wrappers, files, image compression and cropping, formatters, network monitor |
+| `design` | `:design` | Compose components: text fields, paging lists and grids, images and gallery, bottom sheet, dropdowns, counters, OTP field, scrollbars, shimmer, tutorial |
+| `network` | `:network` | OkHttp and Retrofit setup, interceptors, request execution with typed errors, Action Cable sockets |
+| `cdn-data` | `:cdn:data` | Download of CDN files with progress, signed links for private files |
+| `cdn-domain` | `:cdn:domain` | Use cases and the repository interface for CDN files |
+| `cdn-models-domain` | `:cdn:models:domainn` | Domain models of CDN files and downloads |
+| `cdn-models-local` | `:cdn:models:local` | CDN file model for local storage |
+| `cdn-models-presentation` | `:cdn:models:presentation` | CDN file and image models for the UI, links to resized images |
+| `cdn-models-remote` | `:cdn:models:remote` | CDN file models of the API |
+| `tempattachments` | `:tempattachment` | Upload of files, content links and bitmaps through presigned links |
+| `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository |
+| `purchase-domain` | `:purchase:domain` | Use cases and the repository interface for purchases and subscriptions |
+| `purchase-models-domain` | `:purchase:models:domainn` | Models of products, purchases and subscription replacement |
+| `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
+| `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
+| `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
+| `ble` | `:ble` | Scanning, connection with automatic reconnect, reading, writing and observing characteristics |
+| `loger-aspect` | `:logger:aspect` | Aspect that logs calls of view models and use cases to Crashlytics |
+| `logger-annotations` | `:logger:annotations` | `@NotLoggable`, keeps a method out of that log |
+| `ktlintrules` | `:ktlintrules` | Our ktlint rules |
+| `snapshottesting` | `:snapshottesting` | `BaseSnapshotTest`, the base class for Paparazzi snapshot tests |
+
+## Requirements
+
+| | Version | Where |
+| --- | --- | --- |
+| minSdk | 26 | all Android artifacts |
+| compileSdk | 35 | all Android artifacts |
+| Java target | 17 | all artifacts |
+| Kotlin | 2.1.20, the app needs 2.0 or newer | all artifacts |
+| Compose | 1.7.3, Material 3 1.4.0 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Firebase BoM | 34.7.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
+| Google Play Billing | 7.1.1 | `purchase-data` |
+| ktlint | 1.3.1 | `ktlintrules` |
+| Paparazzi | 1.3.5 | `snapshottesting` |
+
+The Firebase artifacts come as dependencies with these versions, but the app itself has to be set up for Firebase:
+`google-services.json`, the Google services plugin and the Crashlytics plugin. Without it the paging source and the
+navigation wrappers of `common`, the request functions of `network`, the logger and `remoteconfig` fail when they call
+Firebase.
+
+`design` declares the `INTERNET` permission. The app declares every other permission and the `FileProvider` for the
+camera.
+
+## Installation
+
+The artifacts are built by [JitPack](https://jitpack.io/#urlaunched-com/android-core). Add the repository in
+`settings.gradle`:
+
+```groovy
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://jitpack.io" }
+    }
+}
+```
+
+Use one version for all artifacts, they are built and checked together. In `gradle/libs.versions.toml`:
+
+```toml
+[versions]
+urlAndroidCoreVersion = "0.0.104"
+
+[libraries]
+urlAndroidCoreDependencies-common = { module = "com.github.urlaunched-com.android-core:common", version.ref = "urlAndroidCoreVersion" }
+urlAndroidCoreDependencies-network = { module = "com.github.urlaunched-com.android-core:network", version.ref = "urlAndroidCoreVersion" }
+```
+
+and in the module:
+
+```groovy
+dependencies {
+    implementation libs.urlAndroidCoreDependencies.common
+    implementation libs.urlAndroidCoreDependencies.network
+}
+```
+
+An artifact brings the other artifacts it needs, but their classes are not visible in the code of the app. When you use
+them, add those artifacts too: for example `cdn-models-domain` and `common` next to `cdn-domain`.
+
+The versions are the [releases](https://github.com/urlaunched-com/android-core/releases) of this repository.
+
+## Logger
+
+`loger-aspect` is an AspectJ aspect. It writes to the Crashlytics log, so a crash report shows what happened before it.
+It does nothing until its code is woven into the classes of the app by the AOP Gradle plugin, which has to be applied in
+every module with view models or use cases.
+
+In the root `build.gradle`:
+
+```groovy
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "com.ibotta:plugin:1.4.1"
+    }
+}
+```
+
+In the module, here only for release builds:
+
+```groovy
+project.afterEvaluate {
+    if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
+        plugins.apply("com.ibotta.gradle.aop")
+    }
+}
+
+dependencies {
+    implementation "com.github.urlaunched-com.android-core:logger-annotations:$urlAndroidCoreVersion"
+    releaseImplementation "com.github.urlaunched-com.android-core:loger-aspect:$urlAndroidCoreVersion"
+    releaseImplementation "org.aspectj:aspectjweaver:1.9.22.1"
+}
+```
+
+What it logs, always only names and never arguments or returned data:
+
+| Class name ends with | Method | Log |
+| --- | --- | --- |
+| `ViewModel` | every public method, when it is called | `ProfileViewModel.onSaveClick()` |
+| `UseCase` | `suspend` function that returns `Response`, when it finishes after it was suspended | `SaveProfileUseCase.invoke() Success` or `SaveProfileUseCase.invoke() Error: 422` |
+| `UseCase` | function that returns `Flow<PagingData<T>>`, with the first page | `GetOrdersUseCase.invoke()` |
+| `UseCase` | function that returns `PagingFlowWithMeta`, when it is called | `GetOrdersUseCase.invoke()` |
+
+Not logged: `getUiState`, `getSideEffect` and view model methods with `showSnackbar`, `showSnackBar` or `onPassword` in
+the name, other results of use cases, exceptions, and everything with `@NotLoggable`:
+
+```kotlin
+import com.urlaunched.android.logger.annotations.NotLoggable
+
+class SignInUseCase(private val repository: AuthRepository) {
+    @NotLoggable
+    suspend operator fun invoke(email: String, password: String) = repository.signIn(email, password)
+}
+```
+
+The paging source and the navigation wrappers of `common` write to the same log without the aspect: the page number with
+the number of items, and the route of a screen when it starts and stops.
+
+## ktlint rules
+
+With the [ktlint Gradle plugin](https://github.com/JLLeitschuh/ktlint-gradle):
+
+```groovy
+plugins {
+    id 'org.jlleitschuh.gradle.ktlint'
+}
+
+ktlint {
+    version.set("1.3.1")
+}
+
+dependencies {
+    ktlintRuleset "com.github.urlaunched-com.android-core:ktlintrules:$urlAndroidCoreVersion"
+}
+```
+
+| Rule id | What it checks |
+| --- | --- |
+| `ktlintrules:usecase-naming-rule` | classes in a package that ends with `.domain.usecases` end with `UseCase` |
+| `ktlintrules:usecase-constructor-rule` | a constructor parameter of a use case type has the name of the type |
+| `ktlintrules:usecase-call-rule` | a use case is called as `useCase()`, not `useCase.invoke()` |
+| `ktlintrules:notloggablerule` | `invoke` with an email, password, phone, birth date, post index or device id has `@NotLoggable` |
+| `ktlintrules:composable-access-modifier-rule` | previews are private, composables in a `features` package are not public, except screens |
+| `ktlintrules:composable-modifier-missing-rule` | a composable has a `Modifier` parameter |
+| `ktlintrules:data-access-modifier-rule` | classes and interfaces in a `data` package are not public |
+| `ktlintrules:forbidenhardcodevalues` | no hardcoded strings, `dp` and `px` in composables |
+| `ktlintrules:forbidennavigationimports` | `composable` and `bottomSheet` of navigation graphs come from `common`, in the module `:app` from AndroidX and Accompanist |
+| `ktlintrules:localizableresources` | `core.localization.R` is imported as `LocalizableResources` |
+
+Suppress a rule with its id: `@Suppress("ktlint:ktlintrules:notloggablerule")`.
+
+## Development
+
+JDK 17 and the Android SDK are needed.
+
+| Command | What it does |
+| --- | --- |
+| `./gradlew assembleRelease` | builds the Android modules |
+| `./gradlew test -x testDebugUnitTest` | unit tests of all modules |
+| `./gradlew ktlintCheck` | code style, `ktlintFormat` fixes most of it |
+| `./verifyApiCompatibility.sh` | compares the public API with the files in `api/` |
+| `./exportApi.sh` | updates these files |
+| `./publishLocal.sh` | publishes all artifacts to the local Maven repository with the version `LOCAL` |
+
+[CI](.github/workflows/ci.yml) runs the same checks for every pull request.
+
+To try a change in an app, run `./publishLocal.sh`, add `mavenLocal()` to the repositories of the app and set the
+version to `LOCAL`.
+
+### Public API
+
+Each module keeps its public API in `<module>/api/*.api`, written by
+[binary-compatibility-validator](https://github.com/Kotlin/binary-compatibility-validator). When a change touches the
+public API, run `./exportApi.sh` and commit the changed files with the code: the diff shows the reviewer what apps will
+notice.
+
+How to read the diff:
+
+- A new parameter with a default value looks like a removed function. Apps compile from source, so it is safe for them
+  when the parameter is added after the existing ones.
+- Parameter names are not in the files, but renaming one breaks calls with named arguments.
+- `inline` functions with `reified` types are not in the files either: `toNavArgString`, `fromNavArgString` and
+  `createDataStoreSerializer` in `common`, `executeSocketCallback` in `network`, `read` in `remoteconfig`,
+  `synchronize`, `synchronizeRelated` and `getUpdatesFlow` in `synchronizer-core`. Check them by hand.
+- `ComposableSingletons$...` classes are generated by the Compose compiler and are not API.
+
+## Versioning
+
+From 1.0.0 the library follows [Semantic Versioning](https://semver.org). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+A change is breaking and waits for the next major version when an app has to change its code or its setup to take the
+update:
+
+- a public declaration, an artifact or a ktlint rule id is removed or renamed;
+- a parameter is added without a default value, removed, renamed or moved;
+- a type or a default value changes so that the old call does not compile or does something else;
+- minSdk goes up.
+
+Not breaking: a new declaration, a new last parameter with a default value, a fix of behavior that was wrong, a newer
+version of a dependency, of Kotlin or of compileSdk. The changelog names a new Kotlin version and compileSdk, because an
+app can have to update its own tools for them. Apps are always recompiled against the new version, so only source
+compatibility is promised, not binary compatibility.
+
+What is replaced is marked `@Deprecated` with the replacement and lives until the next major version.
+
+## Release
+
+1. Move the entries of `Unreleased` in `CHANGELOG.md` to the new version with its date, set the version in the
+   installation example above and merge it to `dev`.
+2. Check that CI is green on that commit of `dev`.
+3. Create a GitHub release with a new tag on that commit. The tag is the version, without `v`: `1.0.0`.
+4. Open `https://jitpack.io/#urlaunched-com/android-core/<version>`: JitPack builds the version on the first request.
+   Check that the build log lists all artifacts.
+
+## License
+
+[Apache License 2.0](LICENSE)

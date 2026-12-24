@@ -1,10 +1,10 @@
 import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import kotlinx.validation.KotlinApiBuildTask
 
 plugins {
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ktlint)
-    alias(libs.plugins.metalava)
     alias(libs.plugins.mavenPublish)
     id 'com.ibotta.gradle.aop'
 }
@@ -51,9 +51,18 @@ android {
     }
 }
 
-metalava {
-    sourcePaths.setFrom("src/main")
-    filename.set("api/current.api")
+// The AOP plugin moves the compiled classes to its own folder, without this the API dump is empty
+tasks.withType(KotlinApiBuildTask).configureEach {
+    dependsOn("aopWeaveRelease")
+    inputClassesDirs.from(layout.buildDirectory.dir("postWeave/release"))
+}
+
+// The weaver writes its errors only to build/aop.log and the build goes on.
+// Without the classes of the previous build the API check fails then
+tasks.matching { it.name == "aopWeaveRelease" }.configureEach {
+    doFirst {
+        project.delete(outputDir)
+    }
 }
 
 configurations {
