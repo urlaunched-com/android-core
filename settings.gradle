@@ -23,9 +23,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "android-core"
 include ':design'
-include ':sample'
 include ':common'
-include ':player'
 include ':ble'
 include ':network'
 include ':cdn'
@@ -44,7 +42,6 @@ include ':purchase:domain'
 include ':purchase:models'
 include ':purchase:models:domainn'
 include ':ktlintrules'
-include ':pdf'
 include ':logger'
 include ':logger:aspect'
 include ':logger:annotations'

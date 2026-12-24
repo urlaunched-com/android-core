@@ -50,12 +50,6 @@ uCropVersion = '2.2.11'
 # roomDependencies
 roomVersion = "2.6.1"
 
-# exoPlayerDependencies
-media3Version = "1.4.1"
-
-# androidXMediaDependencies
-androidXMediaVersion = "1.7.0"
-
 # kableDependencies
 kableVersion = "0.29.1"
 
@@ -75,10 +69,6 @@ accompanistVersion = "0.36.0"
 # ktlint dependencies
 ktlintCoreVersion = "0.48.1"
 ktlintVersion = "1.3.1"
-
-# pdfDependencies
-pdfMultipagingVersion = "7.1.15"
-kotlinxHtmlVersion = "0.9.1"
 
 # aspectj
 aspectjweaverVersion = "1.9.22.1"
@@ -138,9 +128,6 @@ ktlint-core = { module = "com.pinterest.ktlint:ktlint-core", version.ref = "ktli
 ktlint-ruleset = { module = "com.pinterest.ktlint:ktlint-ruleset-standard", version.ref = "ktlintVersion" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlintVersion" }
 
-prf-multipaging = { module = "com.itextpdf:itext7-core", version.ref = "pdfMultipagingVersion" }
-kotlinDependencies-html = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinxHtmlVersion" }
-
 billingDependencies-billing = { module = "com.android.billingclient:billing", version.ref = "billingVersion" }
 billingDependencies-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingVersion" }
 
@@ -167,12 +154,6 @@ roomDependencies-ktx = { module = "androidx.room:room-ktx", version.ref = "roomV
 roomDependencies-kapt = { module = "androidx.room:room-compiler", version.ref = "roomVersion" }
 roomDependencies-testing = { module = "androidx.room:room-testing", version.ref = "roomVersion" }
 roomDependencies-paging = { module = "androidx.room:room-paging", version.ref = "roomVersion" }
-
-media3Dependencies-core = { module = "androidx.media3:media3-exoplayer", version.ref = "media3Version" }
-media3Dependencies-ui = { module = "androidx.media3:media3-ui", version.ref = "media3Version" }
-media3Dependencies-session = { module = "androidx.media3:media3-session", version.ref = "media3Version" }
-
-androidXMediaDependencies-core = { module = "androidx.media:media", version.ref = "androidXMediaVersion" }
 
 kableDependencies-core = { module = "com.juul.kable:core", version.ref = "kableVersion" }
 
