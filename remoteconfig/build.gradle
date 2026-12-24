@@ -57,4 +57,8 @@ dependencies {
     // Firebase
     implementation platform(libs.firebaseDependencies.bom)
     implementation libs.firebaseDependencies.remoteconfig
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.mockk
 }

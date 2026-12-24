@@ -14,4 +14,7 @@ dependencies {
     // Kotlin
     implementation(platform(libs.kotlinDependencies.bom))
     implementation libs.kotlinDependencies.serialization
+
+    // Test
+    testImplementation libs.testDependencies.junit
 }

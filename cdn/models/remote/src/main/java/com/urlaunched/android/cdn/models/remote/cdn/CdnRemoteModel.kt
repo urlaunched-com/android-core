@@ -22,3 +22,10 @@ fun CdnRemoteModel.toDomainModel() = CdnDomainModel(
     sizeKb = sizeKb,
     mediaType = mediaType
 )
+
+fun CdnDomainModel.toRemoteModel() = CdnRemoteModel(
+    id = id,
+    mediaType = mediaType,
+    mediaUrl = cdnRawLink,
+    sizeKb = sizeKb
+)

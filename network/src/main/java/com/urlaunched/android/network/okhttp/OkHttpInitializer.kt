@@ -7,6 +7,7 @@ import java.util.concurrent.TimeUnit
 
 object OkHttpInitializer {
     private const val DEFAULT_TIMEOUT_SECONDS = 60L
+    private val SENSITIVE_HEADERS = listOf("Authorization", "Cookie", "Set-Cookie")
 
     fun createGeneralOkHttpClient(
         enableLogging: Boolean,
@@ -30,6 +31,7 @@ object OkHttpInitializer {
             builder.addInterceptor(
                 httpLoggingInterceptor.apply {
                     httpLoggingInterceptor.level = HttpLoggingInterceptor.Level.BODY
+                    SENSITIVE_HEADERS.forEach(::redactHeader)
                 }
             )
         }

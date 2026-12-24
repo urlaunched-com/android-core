@@ -1,6 +1,5 @@
 package com.urlaunched.android.network.utils
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.urlaunched.android.common.response.ErrorCodes
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.socket.ActionCableSocketEventMessage
@@ -9,6 +8,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,10 +16,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.decodeFromJsonElement
 import okhttp3.Call
+import retrofit2.Invocation
 import retrofit2.Response
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.lang.reflect.ParameterizedType
+import java.lang.reflect.WildcardType
 import com.urlaunched.android.common.response.Response as CommonResponse
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -55,7 +57,7 @@ suspend fun <T : Any> executeRequestAndGetAuthToken(
 suspend fun <T : Any> executeRequest(request: suspend () -> Response<T>): CommonResponse<T> = try {
     val response = request.invoke()
     when (response.isSuccessful) {
-        true -> CommonResponse.Success(response.body() as T)
+        true -> CommonResponse.Success(response.requireBody())
         else -> createErrorResponse(response)
     }
 } catch (e: Exception) {
@@ -82,14 +84,12 @@ suspend fun executeRequestNullable(request: suspend () -> Response<Unit>): Commo
 }
 
 suspend fun executeOkhttpRequest(request: suspend () -> Call): CommonResponse<Unit> = try {
-    val call = request.invoke()
-    val response = call.execute()
-
-    if (response.isSuccessful) {
-        CommonResponse.Success(Unit)
-    } else {
-        val errorData = ErrorData(null, response.message, emptyList())
-        CommonResponse.Error(errorData)
+    request.invoke().executeCancellable { response ->
+        if (response.isSuccessful) {
+            CommonResponse.Success(Unit)
+        } else {
+            CommonResponse.Error(createHttpErrorData(code = response.code, message = response.message))
+        }
     }
 } catch (e: Exception) {
     if (e is CancellationException) {
@@ -98,6 +98,30 @@ suspend fun executeOkhttpRequest(request: suspend () -> Call): CommonResponse<Un
 
     createErrorFromException(e)
 }
+
+@Suppress("UNCHECKED_CAST")
+private fun <T : Any> Response<T>.requireBody(): T {
+    val body = body()
+
+    return when {
+        body != null -> body
+        isUnitExpected() -> Unit as T
+        else -> throw EmptyBodyException(code())
+    }
+}
+
+// Retrofit has no body for the codes 204 and 205 even if the API method returns Unit, so its type is checked here:
+// the last parameter of a suspend method is Continuation<? super Response<T>>
+private fun Response<*>.isUnitExpected(): Boolean {
+    val method = raw().request.tag(Invocation::class.java)?.method()
+    val continuationType = method?.genericParameterTypes?.lastOrNull() as? ParameterizedType
+    val responseType = (continuationType?.actualTypeArguments?.firstOrNull() as? WildcardType)?.lowerBounds?.firstOrNull()
+
+    return (responseType as? ParameterizedType)?.actualTypeArguments?.firstOrNull() == Unit::class.java
+}
+
+private class EmptyBodyException(code: Int) :
+    IllegalArgumentException("The response with the code $code has no body")
 
 private fun mapJsonToErrorString(json: JsonObject): String {
     val meta = "meta"
@@ -109,14 +133,16 @@ private fun mapJsonToErrorString(json: JsonObject): String {
             when (entry.value) {
                 is JsonPrimitive -> {
                     if ((entry.value as JsonPrimitive).isString) {
-                        entry.key + separator + entry.value.toString()
+                        entry.key + separator + entry.value.toErrorText()
                     } else {
                         null
                     }
                 }
 
                 is JsonArray -> {
-                    (entry.value as JsonArray).joinToString("\n") { value -> entry.key + separator + value }
+                    (entry.value as JsonArray)
+                        .takeIf { it.isNotEmpty() }
+                        ?.joinToString("\n") { value -> entry.key + separator + value.toErrorText() }
                 }
 
                 is JsonObject -> {
@@ -125,17 +151,21 @@ private fun mapJsonToErrorString(json: JsonObject): String {
             }
         }
         .joinToString("\n")
-        .replace("\"", "")
 }
 
+private fun JsonElement.toErrorText(): String = if (this is JsonPrimitive) content else toString().replace("\"", "")
+
 private fun <T : Any> createErrorResponse(response: Response<T>): CommonResponse.Error<T> {
-    val errorBody = response.errorBody()
-    val errorData = if (response.code() == ErrorCodes.INVALID_PARAMS && errorBody != null) {
-        val json: JsonObject = Json.decodeFromString(errorBody.string())
-        val errors = mapJsonToErrorString(json)
+    val validationErrors = if (response.code() == ErrorCodes.INVALID_PARAMS) {
+        response.errorBody()?.string()?.let(::parseJsonObject)
+    } else {
+        null
+    }
+    val errorData = if (validationErrors != null) {
+        val errors = mapJsonToErrorString(validationErrors)
 
         val errorEntry = "errors"
-        val errorKeys = (json[errorEntry] as? JsonObject)?.keys
+        val errorKeys = (validationErrors[errorEntry] as? JsonObject)?.keys
 
         ErrorData(
             code = response.code(),
@@ -143,10 +173,7 @@ private fun <T : Any> createErrorResponse(response: Response<T>): CommonResponse
             errorKeys = errorKeys?.toList() ?: emptyList()
         )
     } else {
-        ErrorData(
-            code = response.code(),
-            message = response.message().takeIf { it.isNotBlank() } ?: response.code().toString()
-        )
+        createHttpErrorData(code = response.code(), message = response.message())
     }
 
     return CommonResponse.Error(
@@ -154,34 +181,39 @@ private fun <T : Any> createErrorResponse(response: Response<T>): CommonResponse
     )
 }
 
-private fun <T : Any> createErrorFromException(e: Exception): CommonResponse.Error<T> = when (e) {
-    is SocketTimeoutException, is UnknownHostException, is ConnectException ->
-        CommonResponse.Error(
-            ErrorData(
-                code = ErrorCodes.INTERNET_CONNECTION_ERROR,
-                message = e.message
-            )
-        )
-
-    is IllegalArgumentException -> {
-        FirebaseCrashlytics.getInstance().recordException(e)
-
-        CommonResponse.Error(
-            ErrorData(
-                code = ErrorCodes.JSON_VALIDATION_ERROR,
-                message = e.message
-            )
-        )
-    }
-
-    else -> {
-        FirebaseCrashlytics.getInstance().recordException(e)
-
-        CommonResponse.Error(
-            ErrorData(
-                code = ErrorCodes.UNKNOWN_ERROR,
-                message = e.message
-            )
-        )
-    }
+private fun parseJsonObject(text: String): JsonObject? = try {
+    networkJson.parseToJsonElement(text) as? JsonObject
+} catch (e: SerializationException) {
+    null
 }
+
+private fun createHttpErrorData(code: Int, message: String) = ErrorData(
+    code = code,
+    message = message.takeIf { it.isNotBlank() } ?: code.toString()
+)
+
+private fun <T : Any> createErrorFromException(e: Exception): CommonResponse.Error<T> {
+    val isConnectionError = e.isConnectionError()
+    if (!isConnectionError) {
+        reportToCrashlytics(e)
+    }
+
+    return CommonResponse.Error(
+        ErrorData(
+            code = when {
+                isConnectionError -> ErrorCodes.INTERNET_CONNECTION_ERROR
+                e is IllegalArgumentException -> ErrorCodes.JSON_VALIDATION_ERROR
+                else -> ErrorCodes.UNKNOWN_ERROR
+            },
+            // The original message has a part of the response
+            message = if (e is SerializationException) {
+                listOfNotNull("Unexpected response", e.jsonPath).joinToString(" at ")
+            } else {
+                e.message
+            }
+        )
+    )
+}
+
+// A file that can't be read for an upload is the only IOException here that has nothing to do with the connection
+private fun Exception.isConnectionError() = this is IOException && this !is FileNotFoundException
