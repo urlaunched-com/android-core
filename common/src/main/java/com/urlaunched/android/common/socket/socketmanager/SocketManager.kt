@@ -9,6 +9,7 @@ import androidx.paging.map
 import com.urlaunched.android.common.socket.ActionCableSocketEventMessage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicReference
 
 class SocketManager<I : Any, T : Any>(
     private val pagingDataFlow: Flow<PagingData<I>>,
@@ -36,7 +38,7 @@ class SocketManager<I : Any, T : Any>(
     private val coroutineDispatcher: CoroutineDispatcher
 ) {
     private val refreshChannel = Channel<Unit>()
-    private var updatesSocketJob: Job? = null
+    private val updatesSocketJob = AtomicReference<Job?>()
     private val accumulatedUpdates = MutableStateFlow(mapOf<Long, T>())
     private val accumulatedInserts = MutableStateFlow(mapOf<Long, T>())
     private val accumulatedDeletes = MutableStateFlow(mapOf<Long, T>())
@@ -51,6 +53,7 @@ class SocketManager<I : Any, T : Any>(
                 // Reset local state on list reload
                 accumulatedUpdates.update { emptyMap() }
                 accumulatedInserts.update { emptyMap() }
+                accumulatedDeletes.update { emptyMap() }
             }
             .cachedIn(scope),
         accumulatedUpdates,
@@ -60,9 +63,10 @@ class SocketManager<I : Any, T : Any>(
         if (chatsUpdates.isEmpty() && chatInserts.isEmpty()) {
             pagingData.map { mapper(it) }
         } else {
-            val flow = pagingData.map { data ->
-                mapper(data)
-            }
+            val flow = pagingData
+                .map { data -> mapper(data) }
+                // An inserted item may also come with a page, it is shown once
+                .filter { chatInserts.contains(itemId(it)).not() }
 
             chatInserts.values
                 .sortedBy { chat -> itemCreatedAt(chat) }
@@ -99,15 +103,15 @@ class SocketManager<I : Any, T : Any>(
         insertSeparators { before: DataType.Data<T>?, after: DataType.Data<T>? ->
             val dateBefore = before?.let(createdAt)
             val dateAfter = after?.let(createdAt)
-            val localDateBefore = dateBefore?.atZone(ZoneId.systemDefault())
-            val localDateAfter = dateAfter?.atZone(ZoneId.systemDefault())
+            val localDateBefore = dateBefore?.atZone(ZoneId.systemDefault())?.toLocalDate()
+            val localDateAfter = dateAfter?.atZone(ZoneId.systemDefault())?.toLocalDate()
 
             when {
                 dateAfter == null && dateBefore != null -> {
                     DataType.DateSeparator(dateBefore)
                 }
 
-                dateBefore != null && localDateBefore?.dayOfYear != localDateAfter?.dayOfYear -> {
+                dateBefore != null && localDateBefore != localDateAfter -> {
                     DataType.DateSeparator(dateBefore)
                 }
 
@@ -152,33 +156,30 @@ class SocketManager<I : Any, T : Any>(
 
     fun handleSocketAction(id: Long, data: SocketEvent<T>) {
         when (data) {
-            is SocketEvent.New -> accumulatedInserts.update { updates ->
-                updates.plus(id to data.data)
-            }
-
-            is SocketEvent.Updated -> accumulatedUpdates.update { updates ->
-                updates.plus(id to data.data)
-            }
-
-            is SocketEvent.Delete -> accumulatedDeletes.update { updates ->
-                updates.plus(id to data.data)
-            }
+            is SocketEvent.New -> insert(id, data.data)
+            is SocketEvent.Updated -> update(id, data.data)
+            is SocketEvent.Delete -> delete(id, data.data)
         }
     }
 
     fun mapHandleSocketAction(id: Long, data: SocketEvent<I>) {
         when (data) {
-            is SocketEvent.New -> accumulatedInserts.update { updates ->
-                updates.plus(id to mapper(data.data))
-            }
+            is SocketEvent.New -> insert(id, mapper(data.data))
+            is SocketEvent.Updated -> update(id, mapper(data.data))
+            is SocketEvent.Delete -> delete(id, mapper(data.data))
+        }
+    }
 
-            is SocketEvent.Updated -> accumulatedUpdates.update { updates ->
-                updates.plus(id to mapper(data.data))
-            }
-
-            is SocketEvent.Delete -> accumulatedDeletes.update { updates ->
-                updates.plus(id to mapper(data.data))
-            }
+    private fun insert(id: Long, data: T) {
+        accumulatedInserts.update { updates ->
+            updates.plus(id to data)
+        }
+        // What was known about the item before is out of date
+        accumulatedUpdates.update { updates ->
+            updates.minus(id)
+        }
+        accumulatedDeletes.update { updates ->
+            updates.minus(id)
         }
     }
 
@@ -210,8 +211,8 @@ class SocketManager<I : Any, T : Any>(
         flow: Flow<ActionCableSocketEventMessage<S>>,
         onEvent: (ActionCableSocketEventMessage<S>) -> Unit
     ) {
-        updatesSocketJob?.cancel()
-        updatesSocketJob = scope.launch(coroutineDispatcher) {
+        // Starts only when cancel() and the next subscription can already see it
+        val job = scope.launch(coroutineDispatcher, start = CoroutineStart.LAZY) {
             var resubscribeDelay = INITIAL_RESUBSCRIBE_DELAY
 
             do {
@@ -253,6 +254,9 @@ class SocketManager<I : Any, T : Any>(
                 }
             } while (isFailed)
         }
+
+        updatesSocketJob.getAndSet(job)?.cancel()
+        job.start()
     }
 
     private fun CoroutineScope.launchDelay(timeMillis: Long) = launch { delay(timeMillis) }
@@ -264,7 +268,7 @@ class SocketManager<I : Any, T : Any>(
     }
 
     fun cancel() {
-        updatesSocketJob?.cancel()
+        updatesSocketJob.get()?.cancel()
     }
 }
 
