@@ -1,0 +1,176 @@
+package com.urlaunched.android.design.ui.bottomsheet
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** The screen of the tests is 400 x 800 dp, the content of the sheet is 400 dp high. */
+@RunWith(RobolectricTestRunner::class)
+class BaseBottomSheetTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var isShow by mutableStateOf(true)
+    private var dismissals = 0
+
+    @Test
+    fun `sheet follows isShow`() {
+        setSheet { BaseBottomSheet(isShow = isShow, onDismiss = {}) { Content() } }
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+
+        isShow = false
+        waitForAnimation()
+
+        composeRule.onNodeWithTag(CONTENT).assertDoesNotExist()
+    }
+
+    @Test
+    fun `swipe down dismisses the sheet`() {
+        setSheet { BaseBottomSheet(isShow = isShow, onDismiss = { dismissals++ }) { Content() } }
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown() }
+        waitForAnimation()
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `swipe does nothing when it is not allowed`() {
+        setSheet {
+            BaseBottomSheet(isShow = isShow, onDismiss = { dismissals++ }, allowSwipeToDismiss = false) { Content() }
+        }
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown() }
+        waitForAnimation()
+
+        assertEquals(0, dismissals)
+        composeRule.onNodeWithTag(CONTENT).assertIsDisplayed()
+    }
+
+    @Test
+    fun `restricted sheet is dragged only by its top area`() {
+        setSheet {
+            BaseBottomSheet(
+                modifier = Modifier.restrictSheetDragToTopArea(topAreaHeight = 50.dp),
+                isShow = isShow,
+                onDismiss = { dismissals++ }
+            ) { Content() }
+        }
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown(startY = 60f, endY = 390f) }
+        waitForAnimation()
+        assertEquals(0, dismissals)
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown(startY = 40f, endY = 390f) }
+        waitForAnimation()
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `list in a restricted sheet scrolls and does not drag the sheet`() {
+        val listState = LazyListState(firstVisibleItemIndex = 5)
+        setSheet {
+            BaseBottomSheet(
+                modifier = Modifier.restrictSheetDragToTopArea(topAreaHeight = 50.dp),
+                isShow = isShow,
+                onDismiss = { dismissals++ }
+            ) {
+                LazyColumn(modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp), state = listState) {
+                    items(20) { Box(modifier = Modifier.height(50.dp)) }
+                }
+            }
+        }
+
+        // The second swipe starts with the list at its top
+        repeat(2) {
+            composeRule.onNodeWithTag(CONTENT).performTouchInput { swipeDown(startY = 60f, endY = 390f) }
+            waitForAnimation()
+        }
+
+        assertEquals(0, listState.firstVisibleItemIndex)
+        assertEquals(0, dismissals)
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `padding and insets are between the sheet and its content`() {
+        setSheet {
+            BaseBottomSheet(
+                modifier = Modifier.testTag(SHEET),
+                isShow = isShow,
+                onDismiss = {},
+                contentPadding = PaddingValues(10.dp),
+                contentWindowInsets = { WindowInsets(bottom = 30.dp) }
+            ) { Content() }
+        }
+
+        val sheet = composeRule.onNodeWithTag(SHEET).getUnclippedBoundsInRoot()
+        val content = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot()
+        assertEquals(DpRect(left = 0.dp, top = 350.dp, right = 400.dp, bottom = 800.dp), sheet)
+        assertEquals(DpRect(left = 10.dp, top = 360.dp, right = 390.dp, bottom = 760.dp), content)
+    }
+
+    @Test
+    fun `floating content is centered above the sheet`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = {},
+                topFloatingContent = { Box(modifier = Modifier.testTag(FLOATING).size(100.dp)) }
+            ) { Content() }
+        }
+
+        assertEquals(
+            DpRect(left = 150.dp, top = 300.dp, right = 250.dp, bottom = 400.dp),
+            composeRule.onNodeWithTag(FLOATING).getUnclippedBoundsInRoot()
+        )
+        assertEquals(400.dp, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top)
+    }
+
+    private fun setSheet(sheet: @Composable () -> Unit) {
+        composeRule.setContent(sheet)
+        waitForAnimation()
+        composeRule.onNodeWithTag(CONTENT).assertIsDisplayed()
+    }
+
+    private fun waitForAnimation() {
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.waitForIdle()
+    }
+
+    @Composable
+    private fun Content() {
+        Box(modifier = Modifier.testTag(CONTENT).fillMaxWidth().height(400.dp))
+    }
+
+    private companion object {
+        const val CONTENT = "content"
+        const val SHEET = "sheet"
+        const val FLOATING = "floating"
+    }
+}

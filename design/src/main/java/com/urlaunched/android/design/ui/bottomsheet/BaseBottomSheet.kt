@@ -2,7 +2,12 @@ package com.urlaunched.android.design.ui.bottomsheet
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -24,6 +30,14 @@ import com.composables.core.SheetDetent
 import com.composables.core.rememberModalBottomSheetState
 import com.urlaunched.android.design.resources.dimens.Dimens
 
+/**
+ * @param allowSwipeToDismiss false turns every drag of the sheet off, a tap outside and the back button still dismiss it.
+ * To keep the drag by the top of the sheet only use [restrictSheetDragToTopArea]
+ * @param contentPadding padding between the background of the sheet and [content]
+ * @param contentWindowInsets system insets that [content] is kept out of, the background goes under them. It is read
+ * inside the window of the sheet, so `{ WindowInsets.ime }` works too
+ * @param topFloatingContent is shown above the sheet, without its background, and moves together with it
+ */
 @Composable
 fun BaseBottomSheet(
     modifier: Modifier = Modifier,
@@ -35,6 +49,10 @@ fun BaseBottomSheet(
     shape: RoundedCornerShape =
         RoundedCornerShape(topStart = Dimens.cornerRadiusNormal, topEnd = Dimens.cornerRadiusNormal),
     partiallyExpandedFraction: Float = 0.6f,
+    allowSwipeToDismiss: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(),
+    contentWindowInsets: @Composable () -> WindowInsets = { WindowInsets(0, 0, 0, 0) },
+    topFloatingContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     var contentHeight by remember { mutableStateOf(Dimens.zeroDp) }
@@ -61,24 +79,49 @@ fun BaseBottomSheet(
     ) {
         Scrim()
 
+        val surfaceModifier = Modifier
+            .clip(shape)
+            .background(background)
+        val heightModifier = Modifier.onSizeChanged {
+            contentHeight = (it.height / density.density).dp
+        }
+        val contentModifier = Modifier
+            .windowInsetsPadding(contentWindowInsets())
+            .padding(contentPadding)
+
         Sheet(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .background(background)
+                .then(if (topFloatingContent == null) surfaceModifier else Modifier),
+            enabled = allowSwipeToDismiss
         ) {
-            Box(
-                modifier = Modifier.onSizeChanged {
-                    contentHeight = (it.height / density.density).dp
+            if (topFloatingContent == null) {
+                Box(modifier = heightModifier.then(contentModifier)) {
+                    content()
                 }
-            ) {
-                content()
+            } else {
+                Column(
+                    modifier = heightModifier,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    topFloatingContent()
+
+                    Box(
+                        modifier = Modifier
+                            .weight(weight = 1f, fill = false)
+                            .fillMaxWidth()
+                            .then(surfaceModifier)
+                            .then(contentModifier)
+                    ) {
+                        content()
+                    }
+                }
             }
         }
     }
 
     LaunchedEffect(isShow) {
-        sheetState.currentDetent = if (isShow) {
+        sheetState.targetDetent = if (isShow) {
             SheetDetent.FullyExpanded
         } else {
             SheetDetent.Hidden
