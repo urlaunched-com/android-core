@@ -16,7 +16,5 @@ kotlin {
         freeCompilerArgs.add("-Xjdk-release=17")
     }
 
-    abiValidation {
-        enabled = true
-    }
+    abiValidation()
 }

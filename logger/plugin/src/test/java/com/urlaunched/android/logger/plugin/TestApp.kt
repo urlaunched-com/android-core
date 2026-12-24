@@ -17,7 +17,8 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
             androidPlugin = "8.13.2",
             plugins = "apply plugin: 'org.jetbrains.kotlin.android'\napply plugin: 'org.jetbrains.kotlin.kapt'",
             android = "compileSdk 36\n" +
-                "compileOptions { sourceCompatibility 17; targetCompatibility 17 }\nkotlin { jvmToolchain(21) }"
+                "compileOptions { sourceCompatibility 17; targetCompatibility 17 }\n" +
+                "kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }"
         )
     }
 
@@ -42,6 +43,10 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
                     maven { url = uri("$repository") }
                     google()
                     mavenCentral()
+                    maven {
+                        url = uri("https://jitpack.io")
+                        content { includeGroup("com.github.yalantis") }
+                    }
                 }
             }
             rootProject.name = "test-app"
@@ -125,7 +130,8 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
 
     fun writeBuildFile(
         applyLogger: String = "apply plugin: 'com.urlaunched.android.logger'",
-        aspect: String = "releaseImplementation '$GROUP:loger-aspect:LOCAL'"
+        aspect: String = "releaseImplementation '$GROUP:loger-aspect:LOCAL'",
+        annotations: String = "implementation '$GROUP:logger-annotations:LOCAL'"
     ) = write(
         "build.gradle",
         """
@@ -158,6 +164,7 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
         dependencies {
             implementation '$GROUP:common:LOCAL'
             $aspect
+            $annotations
             testImplementation 'junit:junit:4.13.2'
             testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
             if ("$setup" == "OldWithKapt") {

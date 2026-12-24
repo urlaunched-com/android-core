@@ -9,4 +9,5 @@ dependencies {
 
     // Test
     testImplementation libs.testDependencies.junit
+    testImplementation libs.ktlint.ruleEngine
 }

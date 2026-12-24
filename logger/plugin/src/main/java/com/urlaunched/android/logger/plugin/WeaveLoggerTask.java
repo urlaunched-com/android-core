@@ -25,6 +25,7 @@ import java.util.zip.ZipFile;
 @CacheableTask
 public abstract class WeaveLoggerTask extends DefaultTask {
     private static final String ASPECT = "com/urlaunched/android/logger/aspect/KotlinAspect.class";
+    private static final String ANNOTATION = "com/urlaunched/android/logger/annotations/NotLoggable.class";
 
     @Classpath
     public abstract ListProperty<RegularFile> getJars();
@@ -55,12 +56,13 @@ public abstract class WeaveLoggerTask extends DefaultTask {
         classes.removeIf(file -> !file.exists());
 
         List<File> libraries = new ArrayList<>(getCompileClasspath().getFiles());
-        List<File> aspects = libraries.stream().filter(WeaveLoggerTask::hasAspect).collect(Collectors.toList());
-        if (aspects.isEmpty() && classes.stream().noneMatch(WeaveLoggerTask::hasAspect)) {
-            throw new GradleException(
-                "The logger aspect is not in the compile classpath. Add the artifact loger-aspect to the dependencies: "
-                    + "releaseImplementation \"com.github.urlaunched-com.android-core:loger-aspect:<version>\""
-            );
+        List<File> aspects = libraries.stream().filter(file -> contains(file, ASPECT)).collect(Collectors.toList());
+        if (aspects.isEmpty() && classes.stream().noneMatch(file -> contains(file, ASPECT))) {
+            throw missing("The logger aspect is", "releaseImplementation", "loger-aspect");
+        }
+        // Without it AspectJ can't read the aspect
+        if (libraries.stream().noneMatch(file -> contains(file, ANNOTATION))) {
+            throw missing("The annotations of the logger are", "implementation", "logger-annotations");
         }
 
         // The aspect uses the runtime classes of AspectJ, they are in its tools too
@@ -82,12 +84,19 @@ public abstract class WeaveLoggerTask extends DefaultTask {
         return files.stream().map(File::getPath).collect(Collectors.joining(File.pathSeparator));
     }
 
-    private static boolean hasAspect(File file) {
-        if (file.isDirectory()) return new File(file, ASPECT).exists();
+    private static GradleException missing(String subject, String configuration, String artifact) {
+        return new GradleException(
+            subject + " not in the compile classpath. Add the artifact " + artifact + " to the dependencies: "
+                + configuration + " \"com.github.urlaunched-com.android-core:" + artifact + ":<version>\""
+        );
+    }
+
+    private static boolean contains(File file, String entry) {
+        if (file.isDirectory()) return new File(file, entry).exists();
         if (!file.getName().endsWith(".jar")) return false;
 
         try (ZipFile zip = new ZipFile(file)) {
-            return zip.getEntry(ASPECT) != null;
+            return zip.getEntry(entry) != null;
         } catch (IOException exception) {
             throw new GradleException("Can't read " + file, exception);
         }

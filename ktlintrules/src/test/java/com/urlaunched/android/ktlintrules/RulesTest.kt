@@ -59,7 +59,7 @@ class RulesTest {
 
     @Test
     fun `localization resources have an alias`() {
-        assertEquals(listOf("ktlintrules:localizableresources"), lint("import app.core.localization.R"))
+        assertEquals(listOf("ktlintrules:localizableresourses"), lint("import app.core.localization.R"))
         assertEquals(emptyList<String>(), lint("import app.core.localization.R as LocalizableResources"))
     }
 

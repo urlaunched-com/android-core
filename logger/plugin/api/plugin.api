@@ -1,0 +1,27 @@
+public class com/urlaunched/android/logger/plugin/LoggerPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class com/urlaunched/android/logger/plugin/WeaveLoggerAction : org/gradle/workers/WorkAction {
+	public fun <init> ()V
+	public fun execute ()V
+}
+
+public abstract interface class com/urlaunched/android/logger/plugin/WeaveLoggerAction$Parameters : org/gradle/workers/WorkParameters {
+	public abstract fun getArguments ()Lorg/gradle/api/provider/ListProperty;
+}
+
+public abstract class com/urlaunched/android/logger/plugin/WeaveLoggerTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getAspectjClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getBootClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getCompileClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getDirectories ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getJars ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	protected abstract fun getWorkerExecutor ()Lorg/gradle/workers/WorkerExecutor;
+	public fun weave ()V
+}
+

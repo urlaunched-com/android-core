@@ -206,7 +206,7 @@ dependencies {
 | `ktlintrules:data-access-modifier-rule` | classes and interfaces in a `data` package are not public |
 | `ktlintrules:forbidenhardcodevalues` | no hardcoded strings, `dp` and `px` in composables |
 | `ktlintrules:forbidennavigationimports` | `composable` and `bottomSheet` of navigation graphs come from `common`, in the module `:app` from AndroidX |
-| `ktlintrules:localizableresources` | `core.localization.R` is imported as `LocalizableResources` |
+| `ktlintrules:localizableresourses` | `core.localization.R` is imported as `LocalizableResources` |
 
 Suppress a rule with its id: `@Suppress("ktlint:ktlintrules:notloggablerule")`.
 

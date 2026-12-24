@@ -93,6 +93,16 @@ class LoggerPluginTest {
     }
 
     @Test
+    fun `missing annotations fail with an explanation`() {
+        val app = TestApp(folder.root)
+        app.writeBuildFile(annotations = "")
+
+        val output = app.gradle("weaveReleaseLogger").buildAndFail().output
+
+        assertTrue(output, output.contains("The annotations of the logger are not in the compile classpath"))
+    }
+
+    @Test
     fun `module without Android fails with an explanation`() {
         val app = TestApp(folder.root)
         app.write(

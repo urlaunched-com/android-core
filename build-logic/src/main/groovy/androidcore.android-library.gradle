@@ -1,3 +1,6 @@
+import com.android.build.api.artifact.ScopedArtifact
+import com.android.build.api.variant.ScopedArtifacts
+import org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiDumpTaskImpl
 import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
@@ -25,10 +28,33 @@ android {
     }
 }
 
+// Kotlin 2.5.0 leaves its ABI validation without a folder and without classes when the Android
+// plugin compiles Kotlin itself, the check would then pass whatever changes. Both are set here
 kotlin {
     abiValidation {
-        enabled = true
+        referenceDumpDir = layout.projectDirectory.dir("api")
     }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        def jars = objects.listProperty(RegularFile)
+        def directories = objects.listProperty(Directory)
+        def dumpTask = tasks.named("internalDumpKotlinAbi", KotlinAbiDumpTaskImpl)
+
+        // The published classes, for the logger aspect with the changes of AspectJ
+        variant.artifacts.forScope(ScopedArtifacts.Scope.PROJECT)
+            .use(dumpTask)
+            .toGet(ScopedArtifact.CLASSES.INSTANCE, { jars }, { directories })
+
+        dumpTask.configure {
+            jvm.add(new KotlinAbiDumpTaskImpl.JvmTargetInfo("", files(jars, directories)))
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn("checkKotlinAbi")
 }
 
 mavenPublishing {

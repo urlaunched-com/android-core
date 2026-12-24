@@ -224,6 +224,7 @@ public final class com/urlaunched/android/common/navigation/LogScreenEventsKt {
 
 public abstract interface class com/urlaunched/android/common/navigation/Router {
 	public abstract fun navigate (Ljava/lang/String;Landroidx/navigation/NavController;Lcom/urlaunched/android/common/navigation/Router$NavArgs;Landroidx/navigation/NavOptions;)V
+	public static synthetic fun navigate$default (Lcom/urlaunched/android/common/navigation/Router;Ljava/lang/String;Landroidx/navigation/NavController;Lcom/urlaunched/android/common/navigation/Router$NavArgs;Landroidx/navigation/NavOptions;ILjava/lang/Object;)V
 	public abstract fun route (Ljava/lang/String;)Ljava/lang/String;
 }
 

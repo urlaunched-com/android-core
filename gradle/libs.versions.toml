@@ -117,6 +117,7 @@ telephoto-core = { module = "me.saket.telephoto:zoomable-image-coil3", version.r
 
 ktlint-ruleset = { module = "com.pinterest.ktlint:ktlint-ruleset-standard", version.ref = "ktlintVersion" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlintVersion" }
+ktlint-ruleEngine = { module = "com.pinterest.ktlint:ktlint-rule-engine", version.ref = "ktlintVersion" }
 
 billingDependencies-billing = { module = "com.android.billingclient:billing", version.ref = "billingVersion" }
 billingDependencies-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingVersion" }

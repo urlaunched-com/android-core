@@ -3,19 +3,21 @@ plugins {
     id 'com.urlaunched.android.logger'
 }
 
+configurations {
+    aspectjAgent
+}
+
+FileCollection agent = configurations.aspectjAgent
+
 android {
     namespace = 'com.urlaunched.android.logger.aspect'
 
     testOptions {
         unitTests.all {
             // Weaves the aspect into the test classes
-            jvmArgumentProviders.add({ ["-javaagent:${configurations.aspectjAgent.singleFile}"] } as CommandLineArgumentProvider)
+            jvmArgumentProviders.add({ ["-javaagent:${agent.singleFile}"] } as CommandLineArgumentProvider)
         }
     }
-}
-
-configurations {
-    aspectjAgent
 }
 
 dependencies {

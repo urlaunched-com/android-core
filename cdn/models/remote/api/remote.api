@@ -16,7 +16,7 @@ public final class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel {
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel;
@@ -24,6 +24,7 @@ public synthetic class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteMod
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/cdn/models/remote/cdn/CdnRemoteModel$Companion {
@@ -47,7 +48,7 @@ public final class com/urlaunched/android/cdn/models/remote/download/GenerateDow
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel;
@@ -55,6 +56,7 @@ public synthetic class com/urlaunched/android/cdn/models/remote/download/Generat
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/cdn/models/remote/download/GenerateDownloadLinkRemoteModel$Companion {
