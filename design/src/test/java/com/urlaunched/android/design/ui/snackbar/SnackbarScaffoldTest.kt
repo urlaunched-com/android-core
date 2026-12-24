@@ -1,5 +1,7 @@
 package com.urlaunched.android.design.ui.snackbar
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarDuration
@@ -86,6 +88,21 @@ class SnackbarScaffoldTest {
         swipeDown("First", distance = 40f)
 
         assertNotNull(snackbarHostState.currentSnackbarData)
+    }
+
+    @Test
+    fun `content gets the insets as its padding`() {
+        var padding = PaddingValues()
+        composeRule.setContent {
+            SnackbarScaffold(contentWindowInsets = WindowInsets(top = 20.dp, bottom = 10.dp)) { paddingValues, _ ->
+                padding = paddingValues
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(20.dp, padding.calculateTopPadding())
+        assertEquals(10.dp, padding.calculateBottomPadding())
     }
 
     private fun setScaffoldWithOwnSnackbar(dismissOnSwipeDown: Boolean = false) {

@@ -1,9 +1,27 @@
 package com.urlaunched.android.common.intent
 
+import android.app.Activity
+import android.content.Intent
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
+@RunWith(RobolectricTestRunner::class)
 class IntentHelperTest {
+    @Test
+    fun `dialer opens with the whole number and does not call`() {
+        val activity = Robolectric.buildActivity(Activity::class.java).get()
+
+        IntentHelper.openDialer(activity, "*100#")
+
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_DIAL, intent.action)
+        assertEquals("*100#", intent.data?.schemeSpecificPart)
+    }
+
     @Test
     fun `subject and text with special characters do not break the mail link`() {
         assertEquals(

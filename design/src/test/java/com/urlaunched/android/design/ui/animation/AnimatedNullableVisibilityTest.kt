@@ -46,6 +46,7 @@ class AnimatedNullableVisibilityTest {
         composeRule.mainClock.autoAdvance = false
 
         value = null
+        composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(100)
         composeRule.onNodeWithText("First").assertExists()
 
