@@ -11,8 +11,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.OkHttpClient
@@ -43,7 +46,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActionCableSocketTest {
     private val webSockets = CopyOnWriteArrayList<FakeWebSocket>()
-    private val connectionTimes = mutableListOf<Long>()
+    private val connectionTimes = CopyOnWriteArrayList<Long>()
     private var getSocketUrl: suspend () -> String = { "https://example.com/cable" }
     private var getHeaders: suspend () -> Map<String, String> = { emptyMap() }
 
@@ -213,8 +216,8 @@ class ActionCableSocketTest {
     }
 
     @Test
-    fun `short pause between subscribers keeps the connection`() = runTest {
-        val socket = createSocket()
+    fun `connection can be kept for a short pause between subscribers`() = runTest {
+        val socket = createSocket(keepConnectionMillis = ONE_SECOND)
         launchSubscription(socket).cancel()
         advanceTimeBy(ONE_SECOND / 2)
         val subscription = launchSubscription(socket)
@@ -228,6 +231,90 @@ class ActionCableSocketTest {
 
         launchSubscription(socket)
         assertEquals(2, webSockets.size)
+    }
+
+    @Test
+    fun `connection ends with the last subscriber`() = runTest {
+        val socket = createSocket()
+        launchSubscription(socket).cancel()
+        runCurrent()
+        assertTrue(webSockets.single().isClosed)
+
+        launchSubscription(socket)
+        assertEquals(2, webSockets.size)
+    }
+
+    @Test
+    fun `new user gets a new connection`() = runTest {
+        val user = MutableStateFlow(1)
+        getSocketUrl = { "https://example.com/cable?user=${user.value}" }
+        getHeaders = { mapOf("X-User" to user.value.toString()) }
+        val socket = createSocket()
+        val events = mutableListOf<String>()
+        backgroundScope.launch {
+            user.flatMapLatest { socket.subscribeToChannel("User$it") }.collect { events += it.toText() }
+        }
+        runCurrent()
+        webSockets.last().receiveWelcome()
+        runCurrent()
+
+        user.value = 2
+        runCurrent()
+        assertEquals(2, webSockets.size)
+        webSockets.last().receiveWelcome()
+        runCurrent()
+
+        assertTrue(webSockets.first().isClosed)
+        assertEquals("2", webSockets.last().request.url.queryParameter("user"))
+        assertEquals("2", webSockets.last().request.header("X-User"))
+        assertEquals(listOf("""subscribe {"channel":"User2"}"""), webSockets.last().commands)
+        assertEquals(listOf("Connected", "Connected"), events)
+    }
+
+    @Test
+    fun `new user never gets the connection of the previous one`() = runBlocking {
+        val user = MutableStateFlow(0)
+        getSocketUrl = { "https://example.com/cable?user=${user.value}" }
+        val socket = createSocket(Dispatchers.Default)
+        val subscription = launch(Dispatchers.Default) {
+            user.flatMapLatest { socket.subscribeToChannel("User$it") }.collect {}
+        }
+
+        val wrongConnections = (0 until 300).count { id ->
+            user.value = id
+            val webSocket = withTimeoutOrNull(500) {
+                while (webSockets.lastOrNull()?.request?.url?.queryParameter("user") != id.toString()) delay(1)
+                webSockets.last()
+            }
+            webSocket?.receiveWelcome()
+
+            webSocket == null
+        }
+        subscription.cancel()
+
+        assertEquals(0, wrongConnections)
+        webSockets.forEach { webSocket ->
+            val channel = "User${webSocket.request.url.queryParameter("user")}\""
+            assertTrue(webSocket.commands.toString(), webSocket.commands.all { it.contains(channel) })
+        }
+    }
+
+    @Test
+    fun `late message of a replaced connection does not change the new one`() = runTest {
+        val socket = createSocket()
+        collectEvents(CHAT, socket)
+        webSockets.first().receiveWelcome()
+        webSockets.first().closeByServer()
+        advanceTimeBy(ONE_SECOND)
+        webSockets.last().receiveWelcome()
+        webSockets.first().receive("""{"type":"disconnect","reason":"unauthorized","reconnect":false}""")
+        runCurrent()
+
+        val events = collectEvents("Notifications", socket)
+
+        assertEquals(2, webSockets.size)
+        assertEquals("""subscribe {"channel":"Notifications"}""", webSockets.last().commands.last())
+        assertEquals(listOf("Connected"), events)
     }
 
     @Test
@@ -358,9 +445,17 @@ class ActionCableSocketTest {
         assertTrue(webSockets.single().isClosed)
     }
 
-    private fun TestScope.createSocket() = createSocket(StandardTestDispatcher(testScheduler)) { currentTime }
+    private fun TestScope.createSocket(keepConnectionMillis: Long = 0) = createSocket(
+        dispatcher = StandardTestDispatcher(testScheduler),
+        keepConnectionMillis = keepConnectionMillis,
+        currentTime = { currentTime }
+    )
 
-    private fun createSocket(dispatcher: CoroutineDispatcher, currentTime: () -> Long = { 0 }): ActionCableSocket {
+    private fun createSocket(
+        dispatcher: CoroutineDispatcher,
+        keepConnectionMillis: Long = 0,
+        currentTime: () -> Long = { 0 }
+    ): ActionCableSocket {
         val client = mockk<OkHttpClient> {
             every { newWebSocket(any(), any()) } answers {
                 connectionTimes += currentTime()
@@ -372,7 +467,8 @@ class ActionCableSocketTest {
             getSocketUrl = { getSocketUrl() },
             okHttpClient = client,
             coroutineDispatcher = dispatcher,
-            getHeaders = { getHeaders() }
+            getHeaders = { getHeaders() },
+            keepConnectionMillis = keepConnectionMillis
         )
     }
 
