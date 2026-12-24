@@ -152,3 +152,11 @@ class SampleFlow(private val flow: Flow<String>) : Flow<String> by flow
 class OwnFlowTypeUseCase {
     operator fun invoke(): SampleFlow = SampleFlow(flow { emit("data") })
 }
+
+interface BaseFlowUseCase {
+    operator fun invoke(): Flow<String>
+}
+
+class OverriddenFlowTypeUseCase : BaseFlowUseCase {
+    override fun invoke(): SampleFlow = SampleFlow(flow { emit("data") })
+}

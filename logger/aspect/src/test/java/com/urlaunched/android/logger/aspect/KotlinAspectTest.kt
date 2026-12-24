@@ -14,6 +14,7 @@ import com.urlaunched.android.logger.aspect.samples.NestedUseCase
 import com.urlaunched.android.logger.aspect.samples.NotLoggableUseCase
 import com.urlaunched.android.logger.aspect.samples.NotSuspendUseCase
 import com.urlaunched.android.logger.aspect.samples.OtherThreadUseCase
+import com.urlaunched.android.logger.aspect.samples.OverriddenFlowTypeUseCase
 import com.urlaunched.android.logger.aspect.samples.OwnFlowTypeUseCase
 import com.urlaunched.android.logger.aspect.samples.PagingUseCase
 import com.urlaunched.android.logger.aspect.samples.RecursiveUseCase
@@ -240,6 +241,7 @@ class KotlinAspectTest {
     @Test
     fun `flow of its own type keeps the type`() = runTest {
         assertEquals(listOf("data"), OwnFlowTypeUseCase()().toList())
+        assertEquals(listOf("data"), OverriddenFlowTypeUseCase()().toList())
     }
 
     private fun runTest(block: suspend () -> Unit) = runBlocking { withTimeout(TIMEOUT) { block() } }

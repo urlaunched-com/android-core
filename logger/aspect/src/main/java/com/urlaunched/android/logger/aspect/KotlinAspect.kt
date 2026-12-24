@@ -31,9 +31,10 @@ class KotlinAspect {
     @Around("execution(public java.lang.Object *..*UseCase.*(.., kotlin.coroutines.Continuation)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
     fun invokeSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? = proceedSuspendUseCase(joinPoint)
 
-    // Only the exact return types, because the result is replaced with another Flow.
+    // Only the exact return types, because the result is replaced with another Flow. An override with its own type
+    // matches the type of the overridden method too, so it is excluded separately.
     // $default is generated for default arguments, it calls the use case itself and doesn't have its annotations
-    @Around("(execution(public kotlinx.coroutines.flow.Flow *..*UseCase.*(..)) || execution(public com.urlaunched.android.common.pagination.PagingFlowWithMeta *..*UseCase.*(..))) && !execution(* *..*UseCase.*\$default(..)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
+    @Around("(execution(public kotlinx.coroutines.flow.Flow *..*UseCase.*(..)) || execution(public com.urlaunched.android.common.pagination.PagingFlowWithMeta *..*UseCase.*(..))) && !execution((kotlinx.coroutines.flow.Flow+ && !kotlinx.coroutines.flow.Flow) *..*UseCase.*(..)) && !execution(* *..*UseCase.*\$default(..)) && !execution(* *..*UseCase.access$*(..)) && !@annotation(com.urlaunched.android.logger.annotations.NotLoggable)")
     fun invokeUseCase(joinPoint: ProceedingJoinPoint?): Any? = proceedFlowUseCase(joinPoint)
 
     private fun proceedSuspendUseCase(joinPoint: ProceedingJoinPoint): Any? {
