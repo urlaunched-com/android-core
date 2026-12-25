@@ -9,12 +9,13 @@ import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.resolve.ImportPath
+import utils.ruleAbout
 import java.io.File
 
 class ForbiddenImportsRule :
     Rule(
         RuleId(CUSTOM_RULE_ID),
-        about = About()
+        about = ruleAbout
     ),
     RuleAutocorrectApproveHandler {
     override fun beforeVisitChildNodes(

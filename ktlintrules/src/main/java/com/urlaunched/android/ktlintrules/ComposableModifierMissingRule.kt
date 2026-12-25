@@ -13,11 +13,12 @@ import utils.CustomRulesUtils.isPreview
 import utils.CustomRulesUtils.modifierParameter
 import utils.CustomRulesUtils.returnsValue
 import utils.createMessage
+import utils.ruleAbout
 
 class ComposableModifierMissingRule :
     Rule(
         RuleId(CUSTOM_RULE_ID),
-        about = About()
+        about = ruleAbout
     ),
     RuleAutocorrectApproveHandler {
     override fun beforeVisitChildNodes(

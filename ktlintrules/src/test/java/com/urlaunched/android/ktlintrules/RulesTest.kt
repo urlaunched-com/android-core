@@ -15,6 +15,14 @@ class RulesTest {
     private val engine = KtLintRuleEngine(ruleProviders = RuleSetProvider().getRuleProviders())
 
     @Test
+    fun `every rule names its maintainer and its repository`() {
+        RuleSetProvider().getRuleProviders().map { it.createNewRuleInstance() }.forEach { rule ->
+            assertEquals("Urlaunched", rule.about.maintainer)
+            assertEquals("https://github.com/urlaunched-com/android-core", rule.about.repositoryUrl)
+        }
+    }
+
+    @Test
     fun `preview has to be private`() {
         val rule = "ktlintrules:composable-access-modifier-rule"
 
