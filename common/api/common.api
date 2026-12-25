@@ -37,10 +37,6 @@ public final class com/urlaunched/android/common/compression/CompressImageUtil {
 	public static synthetic fun compressImage$default (Lcom/urlaunched/android/common/compression/CompressImageUtil;Ljava/io/File;Landroid/content/Context;Ljava/io/File;JIIILjava/lang/Object;)Ljava/io/File;
 }
 
-public final class com/urlaunched/android/common/currency/CurrencyJsonKt {
-	public static final fun getCurrencyJson ()Ljava/lang/String;
-}
-
 public final class com/urlaunched/android/common/currency/CurrencyUtil {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/urlaunched/android/common/currency/CurrencyUtil;
