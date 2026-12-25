@@ -99,6 +99,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   like `fun open() = IntentHelper.openLink(context, url)` returns `Boolean` now
 - **Breaking:** `ProgressBarContainer` with `progressContent` covers the content with 65 % black as the other one, before with
   75 %. For the old look: `containerColor = Color.Black.copy(alpha = 0.75f)`. Its snapshots change
+- **Breaking:** the text fields have the space `errorSpacer` only together with the error, the helper text or the counter. A
+  field without them is lower, by 2 dp with the default config: for the old height add
+  `Modifier.padding(bottom = 2.dp)`. Its snapshots change
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2

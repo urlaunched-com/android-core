@@ -236,15 +236,15 @@ internal fun TextFieldDecoration(
             }
         }
 
-        Spacer(modifier = Modifier.height(textFieldsSpacerConfig.errorSpacer))
-
         AnimatedVisibility(
             visible = !error.isNullOrEmpty() || bottomLabel != null || maxSymbols != null,
             enter = expandVertically(),
             exit = shrinkVertically()
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = textFieldsSpacerConfig.errorSpacer),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(

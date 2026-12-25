@@ -9,6 +9,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import com.urlaunched.android.design.ui.textfield.models.TextFieldsSpacerConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,6 +60,34 @@ class TextFieldTest {
         }
 
         assertEquals(boundsOfTag(FIELD).right, boundsOfText("3/100").right)
+    }
+
+    @Test
+    fun `space for the error is there only with a text below the field`() {
+        var error by mutableStateOf<String?>(null)
+        var spacer by mutableStateOf(0.dp)
+        composeRule.setContent {
+            TextField(
+                modifier = fieldModifier,
+                value = "abc",
+                error = error,
+                textFieldsSpacerConfig = TextFieldsSpacerConfig(errorSpacer = spacer),
+                onValueChange = {}
+            )
+        }
+        val fieldHeight = boundsOfTag(FIELD).height
+
+        spacer = 40.dp
+        composeRule.waitForIdle()
+        assertEquals(fieldHeight, boundsOfTag(FIELD).height)
+
+        error = "Error"
+        composeRule.waitForIdle()
+        assertEquals(fieldHeight + 40.dp, boundsOfText("Error").top - boundsOfTag(FIELD).top)
+
+        error = null
+        composeRule.waitForIdle()
+        assertEquals(fieldHeight, boundsOfTag(FIELD).height)
     }
 
     @Test
