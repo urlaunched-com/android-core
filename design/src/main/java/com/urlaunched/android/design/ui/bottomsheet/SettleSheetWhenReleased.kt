@@ -51,8 +51,14 @@ private suspend fun ModalBottomSheetState.awaitStandstill() {
 }
 
 private suspend fun ModalBottomSheetState.settle() {
-    val isAtTarget = progress(from = currentDetent, to = targetDetent) == 1f
-    animateTo(if (isAtTarget) targetDetent else currentDetent)
+    when (progress(from = currentDetent, to = targetDetent)) {
+        1f -> animateTo(targetDetent)
+
+        // Stands at its height. An animation that has just been started by the app must not be stopped
+        0f -> Unit
+
+        else -> animateTo(currentDetent)
+    }
 }
 
 private const val STANDSTILL_FRAMES = 5
