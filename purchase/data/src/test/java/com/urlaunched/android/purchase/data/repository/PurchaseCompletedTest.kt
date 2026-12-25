@@ -308,6 +308,55 @@ class PurchaseCompletedTest {
     }
 
     @Test
+    fun `a success without purchases finds a purchase that is not paid yet`() = runTest {
+        val repository = openPaymentSheet()
+        val events = collect(repository)
+        googlePlay.subscriptions = listOf(purchase("token", PurchaseState.PENDING))
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("PENDING"), events)
+    }
+
+    @Test
+    fun `a purchase outside the app does not hide a payment sheet without a purchase`() = runTest {
+        val repository = openPaymentSheet()
+        val events = collect(repository)
+        googlePlay.update(purchase("outside", productId = "other"))
+        googlePlay.oneTimePurchases = listOf(purchase("outside pending", PurchaseState.PENDING, productId = "other"))
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("outside", "UNKNOWN"), events)
+    }
+
+    @Test
+    fun `the old subscription does not hide a replacement without a purchase`() = runTest {
+        val repository = openPaymentSheet(isReplacement = true)
+        val events = collect(repository)
+        googlePlay.subscriptions = listOf(purchase("old token", productId = OLD_PRODUCT_ID))
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("old token", "UNKNOWN"), events)
+    }
+
+    @Test
+    fun `a deferred replacement comes with the old product`() = runTest {
+        val repository = openPaymentSheet(isReplacement = true)
+        val events = collect(repository)
+        googlePlay.subscriptions = listOf(purchase("new token", productId = OLD_PRODUCT_ID))
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("new token"), events)
+    }
+
+    @Test
     fun `refresh brings the paid purchases that are not acknowledged`() = runTest {
         val repository = googlePlay.repository(this)
         googlePlay.oneTimePurchases = listOf(

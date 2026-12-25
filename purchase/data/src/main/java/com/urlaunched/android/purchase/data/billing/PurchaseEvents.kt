@@ -21,11 +21,11 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
     private val lock = Any()
     private val collectors = mutableListOf<Collector>()
     private val waitingPurchases = mutableListOf<Event>()
-    private val announcedTokens = mutableSetOf<String>()
+    private val announcedPurchases = linkedMapOf<String, PurchaseDomainModel>()
     private val deliveredTokens = mutableSetOf<String>()
 
-    /** How many purchases were announced since the process started. */
-    val announcedCount: Int get() = synchronized(lock) { announcedTokens.size }
+    /** All purchases that were announced since the process started, the last one at the end. */
+    val announced: List<PurchaseDomainModel> get() = synchronized(lock) { announcedPurchases.values.toList() }
 
     val events: Flow<Response<PurchaseDomainModel>> = flow {
         val collector = Collector()
@@ -58,7 +58,7 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
     /** Does nothing when the purchase was announced before. */
     fun announce(purchase: PurchaseDomainModel) {
         synchronized(lock) {
-            if (announcedTokens.add(purchase.purchaseToken)) {
+            if (announcedPurchases.putIfAbsent(purchase.purchaseToken, purchase) == null) {
                 enqueue(Event(Response.Success(purchase), purchase))
             }
         }

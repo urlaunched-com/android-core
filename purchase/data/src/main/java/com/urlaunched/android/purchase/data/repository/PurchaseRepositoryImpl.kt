@@ -20,6 +20,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.common.response.flatMap
+import com.urlaunched.android.common.response.getOrNull
 import com.urlaunched.android.common.response.mapError
 import com.urlaunched.android.purchase.data.billing.BillingConnection
 import com.urlaunched.android.purchase.data.billing.PurchaseEvents
@@ -223,11 +224,12 @@ class PurchaseRepositoryImpl internal constructor(
 
         return connection.call { client ->
             withContext(mainDispatcher) {
-                val announcedBefore = purchaseEvents.announcedCount
+                val announcedBefore = purchaseEvents.announced.size
                 val result = client.launchBillingFlow(activity, flowParams.build())
                 if (result.responseCode == BillingResponseCode.OK) {
                     paymentSheet = PaymentSheet(
                         productIds = setOfNotNull(offer.product.productId, replacement?.oldProductId),
+                        oldPurchaseToken = replacement?.oldPurchaseToken,
                         announcedBefore = announcedBefore
                     )
                 } else {
@@ -273,11 +275,15 @@ class PurchaseRepositoryImpl internal constructor(
     /** The payment sheet closed without an error, but Google Play did not say what was bought. */
     private suspend fun findPurchaseOf(sheet: PaymentSheet) {
         val response = refreshPurchases()
-        if (purchaseEvents.announcedCount == sheet.announcedBefore) {
-            val error = (response as? Response.Error)?.error
-            purchaseEvents.announce(error ?: ErrorData(PurchaseError.UNKNOWN.code, "No purchase after the payment"))
-        }
+        if (purchaseEvents.announced.drop(sheet.announcedBefore).any(sheet::isPurchaseOf)) return
+
+        val error = findPendingPurchaseOf(sheet)?.unpaidError() ?: (response as? Response.Error)?.error
+        purchaseEvents.announce(error ?: ErrorData(PurchaseError.UNKNOWN.code, "No purchase after the payment"))
     }
+
+    private suspend fun findPendingPurchaseOf(sheet: PaymentSheet): Purchase? = ALL_PURCHASE_TYPES
+        .flatMap { queryPurchases(it).getOrNull().orEmpty() }
+        .find { it.purchaseState == PurchaseState.PENDING && sheet.isPurchaseOf(it.toDomainModel()) }
 
     private fun onPurchaseDelivered(purchase: PurchaseDomainModel) {
         if (isAutoConsumeEnabled) {
@@ -338,9 +344,17 @@ class PurchaseRepositoryImpl internal constructor(
 
     private class Offer(val product: ProductDetails, val token: String?)
 
-    private class PaymentSheet(val productIds: Set<String>, val announcedBefore: Int) {
+    private class PaymentSheet(
+        val productIds: Set<String>,
+        val oldPurchaseToken: String?,
+        val announcedBefore: Int
+    ) {
         /** Of the launches while this sheet was open. The billing library reports each to the listener a moment later. */
         val failedLaunchCodes = mutableListOf<Int>()
+
+        /** The new purchase has the old product until the next renewal when the replacement is deferred. */
+        fun isPurchaseOf(purchase: PurchaseDomainModel): Boolean =
+            purchase.purchaseToken != oldPurchaseToken && purchase.productIds.any { it in productIds }
     }
 
     private companion object {
