@@ -134,10 +134,10 @@ public final class com/urlaunched/android/common/formatters/DateTimeFormatter {
 	public static synthetic fun formatLocalDate$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/time/LocalDate;Ljava/time/format/FormatStyle;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun formatLocalDateTime (Ljava/time/LocalDateTime;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/util/Locale;)Ljava/lang/String;
 	public final fun formatLocalDateTime (Ljava/time/LocalDateTime;Ljava/lang/String;Ljava/util/Locale;)Ljava/lang/String;
-	public final fun formatLocalDateTime (Ljava/time/LocalDateTime;Ljava/time/format/FormatStyle;Ljava/util/Locale;)Ljava/lang/String;
 	public static synthetic fun formatLocalDateTime$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/time/LocalDateTime;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun formatLocalDateTime$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/time/LocalDateTime;Ljava/lang/String;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
-	public static synthetic fun formatLocalDateTime$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/time/LocalDateTime;Ljava/time/format/FormatStyle;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun formatLocalDateTimeAsDate (Ljava/time/LocalDateTime;Ljava/time/format/FormatStyle;Ljava/util/Locale;)Ljava/lang/String;
+	public static synthetic fun formatLocalDateTimeAsDate$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/time/LocalDateTime;Ljava/time/format/FormatStyle;Ljava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun formatStringToLocalDate (Ljava/lang/String;Ljava/time/ZoneId;)Ljava/time/LocalDate;
 	public static synthetic fun formatStringToLocalDate$default (Lcom/urlaunched/android/common/formatters/DateTimeFormatter;Ljava/lang/String;Ljava/time/ZoneId;ILjava/lang/Object;)Ljava/time/LocalDate;
 	public final fun formatStringToLocalDateTime (Ljava/lang/String;Ljava/time/ZoneId;)Ljava/time/LocalDateTime;
