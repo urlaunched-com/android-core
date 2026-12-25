@@ -182,14 +182,14 @@ public final class com/urlaunched/android/common/imagecropper/ImageCropper {
 public final class com/urlaunched/android/common/intent/IntentHelper {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/urlaunched/android/common/intent/IntentHelper;
-	public final fun openCustomTab (Landroid/content/Context;Ljava/lang/String;)V
-	public final fun openDialer (Landroid/content/Context;Ljava/lang/String;)V
-	public final fun openEmail (Landroid/content/Context;Ljava/lang/String;)V
-	public final fun openEmail (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public final fun openLink (Landroid/content/Context;Ljava/lang/String;)V
-	public final fun openNotificationSettings (Landroid/content/Context;)V
-	public final fun openSettings (Landroid/content/Context;)V
-	public final fun sharePlainText (Landroid/content/Context;Ljava/lang/String;)V
+	public final fun openCustomTab (Landroid/content/Context;Ljava/lang/String;)Z
+	public final fun openDialer (Landroid/content/Context;Ljava/lang/String;)Z
+	public final fun openEmail (Landroid/content/Context;Ljava/lang/String;)Z
+	public final fun openEmail (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun openLink (Landroid/content/Context;Ljava/lang/String;)Z
+	public final fun openNotificationSettings (Landroid/content/Context;)Z
+	public final fun openSettings (Landroid/content/Context;)Z
+	public final fun sharePlainText (Landroid/content/Context;Ljava/lang/String;)Z
 }
 
 public final class com/urlaunched/android/common/lifecycle/HandleLifecycleEventsKt {
