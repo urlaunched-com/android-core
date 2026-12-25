@@ -140,6 +140,27 @@ class MakePurchaseTest {
     }
 
     @Test
+    fun `a failed launch beside an open payment sheet does not end it`() = runTest {
+        googlePlay.products = listOf(subscription())
+        val repository = googlePlay.repository(this)
+        val events = mutableListOf<String>()
+        backgroundScope.launch { repository.purchaseCompleted.collect { events += it.short } }
+        repository.makePurchase(googlePlay.activity, SUBSCRIPTION, PRODUCT_ID)
+
+        googlePlay.launchCodes += BillingResponseCode.DEVELOPER_ERROR
+        val response = repository.makePurchase(googlePlay.activity, SUBSCRIPTION, PRODUCT_ID)
+        googlePlay.updateError(BillingResponseCode.DEVELOPER_ERROR)
+        runCurrent()
+        assertEquals(PurchaseError.DEVELOPER_ERROR, response.typedError)
+        assertEquals(emptyList<String>(), events)
+
+        // The same code again is the end of the open sheet
+        googlePlay.updateError(BillingResponseCode.DEVELOPER_ERROR)
+        runCurrent()
+        assertEquals(listOf("DEVELOPER_ERROR"), events)
+    }
+
+    @Test
     fun `every launch error is typed`() = runTest {
         googlePlay.products = listOf(subscription())
         val repository = googlePlay.repository(this)

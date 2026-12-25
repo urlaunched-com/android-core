@@ -230,6 +230,8 @@ class PurchaseRepositoryImpl internal constructor(
                         productIds = setOfNotNull(offer.product.productId, replacement?.oldProductId),
                         announcedBefore = announcedBefore
                     )
+                } else {
+                    paymentSheet?.let { it.failedLaunchCodes += result.responseCode }
                 }
                 result to Unit
             }
@@ -240,8 +242,9 @@ class PurchaseRepositoryImpl internal constructor(
         val sheet = paymentSheet
 
         if (result.responseCode != BillingResponseCode.OK) {
-            // Google Play also reports a payment sheet that it could not open, makePurchase has returned that error
-            if (sheet != null) {
+            // Google Play also reports a payment sheet that it could not open, makePurchase has returned that error.
+            // Another sheet can be open at that moment
+            if (sheet != null && !sheet.failedLaunchCodes.remove(result.responseCode)) {
                 paymentSheet = null
                 purchaseEvents.announce(result.toErrorData())
             }
@@ -335,7 +338,10 @@ class PurchaseRepositoryImpl internal constructor(
 
     private class Offer(val product: ProductDetails, val token: String?)
 
-    private class PaymentSheet(val productIds: Set<String>, val announcedBefore: Int)
+    private class PaymentSheet(val productIds: Set<String>, val announcedBefore: Int) {
+        /** Of the launches while this sheet was open. The billing library reports each to the listener a moment later. */
+        val failedLaunchCodes = mutableListOf<Int>()
+    }
 
     private companion object {
         private const val DEFAULT_CONNECTION_TIMEOUT_MILLIS = 10_000L
