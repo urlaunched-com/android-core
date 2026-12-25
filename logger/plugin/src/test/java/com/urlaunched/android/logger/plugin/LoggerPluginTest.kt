@@ -85,6 +85,34 @@ class LoggerPluginTest {
     }
 
     @Test
+    fun `weaving does not close AspectJ for the modules woven at the same time`() {
+        val app = TestApp(folder.root)
+        // Reads a file of AspectJ from the cache of the process, as the weaver of another module does
+        folder.root.resolve("build.gradle").appendText(
+            """
+
+            afterEvaluate {
+                tasks.named("weaveReleaseLogger") {
+                    def messages = null
+                    doFirst {
+                        def aspectj = aspectjClasspath.files.find { it.name.startsWith("aspectjtools") }
+                        def file = "org/aspectj/org/eclipse/jdt/internal/compiler/problem/messages.properties"
+                        def connection = new URL("jar:" + aspectj.toURI() + "!/" + file).openConnection()
+                        connection.useCaches = true
+                        messages = connection.inputStream
+                    }
+                    doLast { assert messages.text.contains("=") }
+                }
+            }
+            """.trimIndent()
+        )
+
+        val build = app.gradle("weaveReleaseLogger").build()
+
+        assertEquals(TaskOutcome.SUCCESS, build.task(":weaveReleaseLogger")?.outcome)
+    }
+
+    @Test
     fun `module without classes is built`() {
         val app = TestApp(folder.root)
         app.addModule("resources", applyLogger = "apply plugin: 'com.urlaunched.android.logger'")
