@@ -222,6 +222,28 @@ class OwnedPurchasesTest {
     }
 
     @Test
+    fun `the automatic mode consumes once for several collectors`() = runTest {
+        val repository = googlePlay.repository(this, isAutoConsumeEnabled = true)
+        googlePlay.oneTimePurchases = listOf(purchase("token"))
+        repeat(2) { backgroundScope.launch { repository.purchaseCompleted.collect {} } }
+        runCurrent()
+
+        repository.refreshPurchases()
+        runCurrent()
+
+        assertEquals(listOf("token"), googlePlay.consumedTokens)
+    }
+
+    @Test
+    fun `the automatic mode consumes what was acknowledged before a restart`() = runTest {
+        googlePlay.oneTimePurchases = listOf(purchase("token", acknowledged = true))
+
+        googlePlay.repository(this, isAutoConsumeEnabled = true).refreshPurchases()
+
+        assertEquals(listOf("token"), googlePlay.consumedTokens)
+    }
+
+    @Test
     fun `the automatic mode never consumes a subscription`() = runTest {
         val repository = googlePlay.repository(this, isAutoConsumeEnabled = true)
         backgroundScope.launch { repository.purchaseCompleted.collect {} }

@@ -24,6 +24,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -167,6 +169,86 @@ class PurchaseCompletedTest {
 
         assertEquals(listOf("a"), started)
         assertEquals(listOf("a", "b"), events)
+    }
+
+    @Test
+    fun `a purchase that a closed screen did not finish goes to a collector that is there already`() = runTest {
+        val repository = openPaymentSheet()
+        val screen = backgroundScope.launch { repository.purchaseCompleted.collect { awaitCancellation() } }
+        runCurrent()
+        googlePlay.update(purchase("token"))
+        runCurrent()
+        val events = collect(repository)
+        assertEquals(emptyList<String>(), events)
+
+        screen.cancel()
+        runCurrent()
+
+        assertEquals(listOf("token"), events)
+    }
+
+    @Test
+    fun `a collector that still works on a purchase does not get it again from a closed screen`() = runTest {
+        val repository = openPaymentSheet()
+        val events = mutableListOf<String>()
+        val screen = backgroundScope.launch { repository.purchaseCompleted.collect { awaitCancellation() } }
+        backgroundScope.launch {
+            repository.purchaseCompleted.collect {
+                events += it.short
+                delay(1_000)
+            }
+        }
+        runCurrent()
+        googlePlay.update(purchase("token"))
+        runCurrent()
+
+        screen.cancel()
+        advanceTimeBy(5_000)
+
+        assertEquals(listOf("token"), events)
+    }
+
+    @Test
+    fun `a purchase that is taken in the moment of a cancellation comes back`() = runTest {
+        val repository = openPaymentSheet()
+        googlePlay.update(purchase("token"))
+        backgroundScope.launch {
+            repository.purchaseCompleted.first {
+                cancel()
+                true
+            }
+        }
+        runCurrent()
+
+        assertEquals(listOf("token"), collect(repository))
+    }
+
+    @Test
+    fun `a payment sheet ends once`() = runTest {
+        val repository = openPaymentSheet()
+        val events = collect(repository)
+
+        googlePlay.updateError(BillingResponseCode.USER_CANCELED)
+        googlePlay.updateError(BillingResponseCode.ITEM_ALREADY_OWNED)
+        repository.makePurchase(googlePlay.activity, SUBSCRIPTION, PRODUCT_ID)
+        googlePlay.update(purchase("token"))
+        googlePlay.updateError(BillingResponseCode.ITEM_ALREADY_OWNED)
+        runCurrent()
+
+        assertEquals(listOf("USER_CANCELLED", "token"), events)
+    }
+
+    @Test
+    fun `an earlier purchase of the product does not hide a payment sheet without a purchase`() = runTest {
+        val repository = openPaymentSheet()
+        val events = collect(repository)
+        googlePlay.update(purchase("token"))
+        repository.makePurchase(googlePlay.activity, SUBSCRIPTION, PRODUCT_ID)
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("token", "UNKNOWN"), events)
     }
 
     @Test

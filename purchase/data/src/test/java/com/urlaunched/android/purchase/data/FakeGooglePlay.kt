@@ -77,13 +77,14 @@ internal class FakeGooglePlay {
     fun repository(
         testScope: TestScope,
         isAutoConsumeEnabled: Boolean = false,
-        dispatcher: CoroutineDispatcher = StandardTestDispatcher(testScope.testScheduler)
+        dispatcher: CoroutineDispatcher = StandardTestDispatcher(testScope.testScheduler),
+        mainDispatcher: CoroutineDispatcher = dispatcher
     ) = PurchaseRepositoryImpl(
         context = activity,
         isAutoConsumeEnabled = isAutoConsumeEnabled,
         connectionTimeoutMillis = TIMEOUT_MILLIS,
         ioDispatcher = dispatcher,
-        mainDispatcher = dispatcher
+        mainDispatcher = mainDispatcher
     )
 
     fun finishSetup(code: Int = BillingResponseCode.OK) {

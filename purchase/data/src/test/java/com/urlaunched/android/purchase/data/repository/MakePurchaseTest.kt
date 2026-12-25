@@ -19,9 +19,12 @@ import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDoma
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementModeTypeDomainModel
 import io.mockk.unmockkAll
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -29,6 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import kotlin.coroutines.CoroutineContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MakePurchaseTest {
@@ -250,6 +254,27 @@ class MakePurchaseTest {
 
         assertEquals(PurchaseError.DEVELOPER_ERROR, response.typedError)
         assertEquals(emptyList<Launch>(), googlePlay.launches)
+    }
+
+    @Test
+    fun `the payment sheet opens on the main thread`() = runTest {
+        googlePlay.products = listOf(subscription())
+        val testDispatcher = StandardTestDispatcher(testScheduler)
+        var isMainRunning = false
+        val mainDispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) = testDispatcher.dispatch(context) {
+                isMainRunning = true
+                block.run()
+                isMainRunning = false
+            }
+        }
+        var isOpenedOnMain = false
+        googlePlay.onLaunch = { isOpenedOnMain = isMainRunning }
+
+        googlePlay.repository(this, mainDispatcher = mainDispatcher)
+            .makePurchase(googlePlay.activity, SUBSCRIPTION, PRODUCT_ID)
+
+        assertTrue(isOpenedOnMain)
     }
 
     @Test
