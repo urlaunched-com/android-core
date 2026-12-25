@@ -33,6 +33,7 @@ import com.urlaunched.android.purchase.data.mappers.toDomainModel
 import com.urlaunched.android.purchase.data.mappers.toErrorData
 import com.urlaunched.android.purchase.data.mappers.toResponse
 import com.urlaunched.android.purchase.domain.errors.PurchaseError
+import com.urlaunched.android.purchase.domain.errors.purchaseError
 import com.urlaunched.android.purchase.domain.repository.PurchaseRepository
 import com.urlaunched.android.purchase.models.domain.ProductDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseDomainModel
@@ -165,7 +166,14 @@ class PurchaseRepositoryImpl internal constructor(
         // Google Play does not say of which type a purchase is, so a subscription is recognised by not being here
         withPaidPurchase(purchaseToken, listOf(PurchaseTypeDomainModel.IN_APP_PURCHASE)) {
             val params = ConsumeParams.newBuilder().setPurchaseToken(purchaseToken).build()
-            connection.call { client -> client.awaitConsumption(params) }
+            var requestsCount = 0
+            val response = connection.call { client ->
+                requestsCount++
+                client.awaitConsumption(params)
+            }
+            // The first request has worked and only its answer was lost
+            val isConsumedBefore = requestsCount > 1 && response.isNotOwned()
+            if (isConsumedBefore) Response.Success(Unit) else response
         }
     }
 
@@ -319,6 +327,9 @@ class PurchaseRepositoryImpl internal constructor(
         }
         return PurchaseError.NOT_OWNED.toResponse("No such purchase among $purchaseTypes")
     }
+
+    private fun Response<Unit>.isNotOwned(): Boolean =
+        this is Response.Error && error.purchaseError == PurchaseError.NOT_OWNED
 
     private fun Purchase.unpaidError(): ErrorData {
         val isUnknown = purchaseState == PurchaseState.UNSPECIFIED_STATE

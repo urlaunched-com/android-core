@@ -93,6 +93,25 @@ class OwnedPurchasesTest {
     }
 
     @Test
+    fun `a consumption whose answer is lost in a drop is a success`() = runTest {
+        val repository = googlePlay.repository(this)
+        googlePlay.oneTimePurchases = listOf(purchase("token"))
+        googlePlay.consumeCodes += BillingResponseCode.SERVICE_DISCONNECTED
+        googlePlay.consumeCodes += BillingResponseCode.ITEM_NOT_OWNED
+
+        assertEquals(Response.Success(Unit), repository.consumePurchase("token"))
+    }
+
+    @Test
+    fun `a consumption that Google Play refuses at once is an error`() = runTest {
+        val repository = googlePlay.repository(this)
+        googlePlay.oneTimePurchases = listOf(purchase("token"))
+        googlePlay.consumeCodes += BillingResponseCode.ITEM_NOT_OWNED
+
+        assertEquals(PurchaseError.NOT_OWNED, repository.consumePurchase("token").typedError)
+    }
+
+    @Test
     fun `a subscription is never consumed`() = runTest {
         googlePlay.subscriptions = listOf(purchase("subscription"))
 
