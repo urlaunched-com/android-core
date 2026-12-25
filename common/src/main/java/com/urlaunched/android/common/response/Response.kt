@@ -3,7 +3,7 @@ package com.urlaunched.android.common.response
 import kotlinx.coroutines.CancellationException
 
 sealed class Response<T : Any> {
-    data class Success<T : Any>(var data: T) : Response<T>()
+    data class Success<T : Any>(val data: T) : Response<T>()
     data class Error<T : Any>(val error: ErrorData) : Response<T>()
 }
 

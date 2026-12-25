@@ -373,7 +373,6 @@ public final class com/urlaunched/android/common/response/Response$Success : com
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/Object;
 	public fun hashCode ()I
-	public final fun setData (Ljava/lang/Object;)V
 	public fun toString ()Ljava/lang/String;
 }
 
