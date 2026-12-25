@@ -56,8 +56,7 @@ fun ProgressBarContainer(
     indicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     indicatorTrackColor: Color = ProgressIndicatorDefaults.circularDeterminateTrackColor,
     progress: Float = 0F,
-    containerColor: Color =
-        Color.Black.copy(alpha = ProgressBarContainerConstants.CONTAINER_WITH_PROGRESS_COLOR_ALPHA),
+    containerColor: Color = Color.Black.copy(alpha = ProgressBarContainerConstants.CONTAINER_COLOR_ALPHA),
     progressContent: @Composable (Float) -> Unit,
     content: @Composable () -> Unit
 ) {
