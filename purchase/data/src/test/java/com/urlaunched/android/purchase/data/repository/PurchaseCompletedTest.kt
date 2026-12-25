@@ -513,7 +513,7 @@ class PurchaseCompletedTest {
     @Test
     fun `an event has all about the purchase`() = runTest {
         val repository = openPaymentSheet()
-        googlePlay.update(purchase("token"))
+        googlePlay.update(purchase("token", quantity = 3))
 
         val purchase = repository.purchaseCompleted.first().requireData()
 
@@ -523,6 +523,7 @@ class PurchaseCompletedTest {
         assertEquals("account", purchase.obfuscatedAccountId)
         assertEquals(false, purchase.isAcknowledged)
         assertEquals(true, purchase.isAutoRenewing)
+        assertEquals(3, purchase.quantity)
     }
 
     private suspend fun TestScope.openPaymentSheet(isReplacement: Boolean = false): PurchaseRepositoryImpl {

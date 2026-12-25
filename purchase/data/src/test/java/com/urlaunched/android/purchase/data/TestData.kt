@@ -23,9 +23,10 @@ internal fun purchase(
     state: Int = PurchaseState.PURCHASED,
     productId: String = PRODUCT_ID,
     acknowledged: Boolean = false,
-    hasPendingUpdate: Boolean = false
+    hasPendingUpdate: Boolean = false,
+    quantity: Int = 1
 ): Purchase = mockk {
-    every { productsList } returns listOf(Purchase.Product(productId, 1, true))
+    every { productsList } returns listOf(Purchase.Product(productId, quantity, true))
     every { purchaseToken } returns token
     every { orderId } returns "order of $token"
     every { purchaseState } returns state

@@ -99,6 +99,13 @@ class ProductsTest {
     }
 
     @Test
+    fun `a trial of several cycles lasts for all of them`() = runTest {
+        val offer = loadOffer(phase(0, "P1W", cycles = 2), phase(9_990_000))
+
+        assertEquals(Period.ofWeeks(2), offer.freeTrialPeriod)
+    }
+
+    @Test
     fun `a base plan has neither a trial nor an introductory price`() = runTest {
         val offer = loadOffer(phase(9_990_000))
 
