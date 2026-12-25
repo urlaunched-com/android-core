@@ -66,6 +66,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - **Breaking:** `updateModel`, `deletedModel` and `cancelDeleteModel` of `ModelSynchronizer` are a `SharedFlow`:
   `ModelSynchronizer.emitUpdate(model)` instead of `ModelSynchronizer.updateModel.emit(model)`, the same with
   `emitDelete` and `emitCancelDelete`
+- **Breaking:** the elements of `DataType` have an `id`, a key for a lazy list: `DataType.Data(data, createdAt, id)`
+  instead of `DataType.Data(data, createdAt)`, the separators too
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2

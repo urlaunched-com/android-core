@@ -478,31 +478,36 @@ public final class com/urlaunched/android/common/socket/ActionCableSocketEventMe
 
 public abstract class com/urlaunched/android/common/socket/socketmanager/DataType {
 	public static final field $stable I
+	public abstract fun getId ()Ljava/lang/String;
 	public final fun safeType (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public final fun safeType (Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/urlaunched/android/common/socket/socketmanager/DataType$Data : com/urlaunched/android/common/socket/socketmanager/DataType {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/Object;Ljava/time/Instant;)V
+	public fun <init> (Ljava/lang/Object;Ljava/time/Instant;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/Object;
 	public final fun component2 ()Ljava/time/Instant;
-	public final fun copy (Ljava/lang/Object;Ljava/time/Instant;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;Ljava/lang/Object;Ljava/time/Instant;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Object;Ljava/time/Instant;Ljava/lang/String;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;Ljava/lang/Object;Ljava/time/Instant;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$Data;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCreatedAt ()Ljava/time/Instant;
 	public final fun getData ()Ljava/lang/Object;
+	public fun getId ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator : com/urlaunched/android/common/socket/socketmanager/DataType {
 	public static final field $stable I
-	public fun <init> (Ljava/time/Instant;)V
+	public fun <init> (Ljava/time/Instant;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/time/Instant;
-	public final fun copy (Ljava/time/Instant;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;Ljava/time/Instant;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/time/Instant;Ljava/lang/String;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;Ljava/time/Instant;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$DateSeparator;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun getId ()Ljava/lang/String;
 	public final fun getTime ()Ljava/time/Instant;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -510,12 +515,14 @@ public final class com/urlaunched/android/common/socket/socketmanager/DataType$D
 
 public final class com/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator : com/urlaunched/android/common/socket/socketmanager/DataType {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/Object;)V
+	public fun <init> (Ljava/lang/Object;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/Object;
-	public final fun copy (Ljava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;Ljava/lang/Object;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/String;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/common/socket/socketmanager/DataType$TimeSeparator;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/Object;
+	public fun getId ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

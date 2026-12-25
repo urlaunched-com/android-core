@@ -172,17 +172,40 @@ class SocketManagerPagingTest {
             )
         )
 
-        val (thirdItem, secondItem, firstItem) = remoteItems.map { DataType.Data(it, it.createdAt) }
+        val (thirdItem, secondItem, firstItem) = remoteItems.map { DataType.Data(it, it.createdAt, id = "${it.id}") }
         assertEquals(
             listOf(
                 thirdItem,
                 secondItem,
-                DataType.DateSeparator(secondItem.createdAt),
+                DataType.DateSeparator(secondItem.createdAt, id = "date-2"),
                 firstItem,
-                DataType.DateSeparator(firstItem.createdAt)
+                DataType.DateSeparator(firstItem.createdAt, id = "date-1")
             ),
             shownItems()
         )
+    }
+
+    @Test
+    fun `every element has its own id that an update does not change`() = runTest {
+        val socketManager = createSocketManager()
+        val time = ZonedDateTime.of(2026, 5, 10, 12, 0, 0, 0, ZoneId.systemDefault())
+        remoteItems = List(4) { Item(4L - it, createdAt = time.minusDays(it / 2L).toInstant()) }
+        val shownItems = present(
+            socketManager.getFlow(
+                separators = { pagingData ->
+                    pagingData.insertDateSeparators { it.createdAt }
+                        .insertTimeSeparators<Item>(isAuthor = { it.data.id % 2 == 0L })
+                },
+                createdAt = { it.createdAt }
+            )
+        )
+
+        val ids = shownItems().map { it.id }
+        assertEquals(10, ids.distinct().size)
+        assertEquals(10, ids.size)
+
+        socketManager.update(id = 3, data = remoteItems[1].copy(text = "updated"))
+        assertEquals(ids, shownItems().map { it.id })
     }
 
     private fun TestScope.createSocketManager(loadTime: Long = 0, scope: CoroutineScope = backgroundScope) =
