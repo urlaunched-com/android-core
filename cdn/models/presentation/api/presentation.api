@@ -216,8 +216,8 @@ public final class com/urlaunched/android/cdn/models/presentation/image/CdnImage
 }
 
 public final class com/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModelKt {
+	public static final fun toCdnImagePresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel;
 	public static final fun toCdnPrivateImagePresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;
-	public static final fun toCdnPublicImagePresentationModel (Lcom/urlaunched/android/cdn/models/domain/cdn/CdnDomainModel;Lcom/urlaunched/android/cdn/models/presentation/CdnConfig;)Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;
 	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Private;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Private;
 	public static final fun toDownloadableCdnModel (Lcom/urlaunched/android/cdn/models/presentation/image/CdnImagePresentationModel$Public;Lcom/urlaunched/android/cdn/models/presentation/image/transform/Edits;)Lcom/urlaunched/android/cdn/models/domain/download/DownloadableCdnDomainModel$Public;
 }

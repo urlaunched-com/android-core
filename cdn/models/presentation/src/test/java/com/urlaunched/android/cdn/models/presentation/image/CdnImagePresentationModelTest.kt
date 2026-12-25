@@ -34,7 +34,7 @@ class CdnImagePresentationModelTest {
     // The image handler reads plain Base64, so the text is not changed to the version for links
     @Test
     fun `resized link has plain Base64`() {
-        val image = createModel("https://app-general.s3.amazonaws.com/???~~~.jpg").toCdnPublicImagePresentationModel(config)
+        val image = createPublicImage("https://app-general.s3.amazonaws.com/???~~~.jpg")
 
         val encoded = image.resizedLink(edits).removePrefix("https://images.example.com/")
 
@@ -51,16 +51,30 @@ class CdnImagePresentationModelTest {
     }
 
     @Test
+    fun `image of the private bucket does not get a public link`() {
+        val model = createModel("https://app-private.s3.eu-central-1.amazonaws.com/1/photo.jpg")
+
+        assertEquals(model.toCdnPrivateImagePresentationModel(config), model.toCdnImagePresentationModel(config))
+    }
+
+    @Test
+    fun `image is public when the app has no private bucket`() {
+        val image = createModel("https://app-general.s3.eu-central-1.amazonaws.com/1/photo.jpg")
+            .toCdnImagePresentationModel(config.copy(privateBucket = ""))
+
+        assertTrue(image is CdnImagePresentationModel.Public)
+    }
+
+    @Test
     fun `public image survives serialization`() {
         val image: CdnImagePresentationModel =
-            createModel("https://account.r2.cloudflarestorage.com/app-general/1/photo.jpg")
-                .toCdnPublicImagePresentationModel(config)
+            createPublicImage("https://account.r2.cloudflarestorage.com/app-general/1/photo.jpg")
 
         assertEquals(image, Json.decodeFromString<CdnImagePresentationModel>(Json.encodeToString(image)))
     }
 
     private fun checkLinks(rawLink: String) {
-        val image = createModel(rawLink).toCdnPublicImagePresentationModel(config)
+        val image = createPublicImage(rawLink)
         val json = String(Base64.getDecoder().decode(image.resizedLink(edits).substringAfterLast("/")))
 
         assertEquals("https://media.example.com/1/photo.jpg", image.originalLink())
@@ -73,6 +87,9 @@ class CdnImagePresentationModelTest {
             createModel(rawLink).toCdnImage2PresentationModel(config).originalLink()
         )
     }
+
+    private fun createPublicImage(rawLink: String) =
+        createModel(rawLink).toCdnImagePresentationModel(config) as CdnImagePresentationModel.Public
 
     private fun createModel(rawLink: String) =
         CdnDomainModel(id = 5, cdnRawLink = rawLink, sizeKb = 7, mediaType = "image/jpeg")

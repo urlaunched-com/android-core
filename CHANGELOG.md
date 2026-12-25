@@ -70,6 +70,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `GetCdnFileLinkUseCase` is `com.urlaunched.android.cdn.domain`
 - **Breaking:** `DownloadState.Downloading(progress, total)` instead of `DownloadState.Downloading(progress)`: `total` is the
   size of the whole file in KB as `progress`, null when it is not known
+- **Breaking:** `toCdnImagePresentationModel(cdnConfig)` instead of `toCdnPublicImagePresentationModel(cdnConfig)`: it returns
+  `CdnImagePresentationModel`, which is `Private` for an image of `privateBucket`. Before, it always got a public link
 - **Breaking:** the elements of `DataType` have an `id`, a key for a lazy list: `DataType.Data(data, createdAt, id)`
   instead of `DataType.Data(data, createdAt)`, the separators too
 - **Breaking:** `hasDestinationInStack` looks at the whole back stack, before only at the current destination and its
