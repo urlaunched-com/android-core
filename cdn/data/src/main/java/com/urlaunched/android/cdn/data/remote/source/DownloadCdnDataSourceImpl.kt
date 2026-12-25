@@ -68,9 +68,11 @@ class DownloadCdnDataSourceImpl(
 
             val finishedState = okHttpClient.newCall(request).executeCancellable { response ->
                 val destinationFile = File(path + request.url.getFileExtension())
-                val progress = response.requireBody().writeTo(destinationFile) { progress ->
+                val body = response.requireBody()
+                val total = body.contentLength().takeIf { it > 0 }?.let { (it + BYTES_IN_KB - 1) / BYTES_IN_KB }
+                val progress = body.writeTo(destinationFile) { progress ->
                     // A slow collector misses a part of the progress instead of blocking the thread of the download
-                    trySend(DownloadState.Downloading(progress))
+                    trySend(DownloadState.Downloading(progress, total))
                 }
 
                 DownloadState.Finished(progress = progress, file = destinationFile)

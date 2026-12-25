@@ -73,6 +73,30 @@ class DownloadCdnDataSourceImplTest {
     }
 
     @Test
+    fun `progress has the size of the whole file`() {
+        // Bytes to KB
+        mapOf(20 * 1024 to 20L, 1500 to 2L, 7 to 1L).forEach { (size, total) ->
+            server.enqueue(MockResponse().setBody("a".repeat(size)))
+
+            val states = download("/1/video.mp4").filterIsInstance<DownloadState.Downloading>()
+
+            assertEquals(null, states.first().total)
+            assertEquals(setOf(total), states.drop(1).map { it.total }.toSet())
+            assertTrue(states.drop(1).all { it.progress <= total })
+        }
+    }
+
+    @Test
+    fun `size that the server does not tell is null`() {
+        server.enqueue(MockResponse().setChunkedBody("a".repeat(20 * 1024), 1024))
+
+        val states = download("/1/video.mp4").filterIsInstance<DownloadState.Downloading>()
+
+        assertTrue(states.size > 1)
+        assertTrue(states.all { it.total == null })
+    }
+
+    @Test
     fun `private file is downloaded with the signed link`() {
         generateDownloadLink = { Response.success(GenerateDownloadLinkRemoteModel(url("/key.pdf?X-Signature=a.b"))) }
         server.enqueue(MockResponse().setBody("content"))
