@@ -75,9 +75,9 @@ object DecimalFormatter {
 
     fun Long.centsToDollar() = (this / 100.0)
 
-    /** Fraction to percent: `0.25f` becomes `25`. The opposite of [Int.toPercent]. */
-    fun Float.toPercent() = (this * 100).toInt()
+    /** Fraction to percent: `0.25f` becomes `25`. The opposite of [percentToFraction]. */
+    fun Float.fractionToPercent() = (this * 100).toInt()
 
-    /** Percent to fraction: `25` becomes `0.25f`. The opposite of [Float.toPercent]. */
-    fun Int.toPercent(): Float = this / 100f
+    /** Percent to fraction: `25` becomes `0.25f`. The opposite of [fractionToPercent]. */
+    fun Int.percentToFraction(): Float = this / 100f
 }

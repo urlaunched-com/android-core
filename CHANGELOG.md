@@ -85,6 +85,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   one, before they were swapped
 - **Breaking:** `Response.Success.data` can not be changed: `response = Response.Success(newData)` or
   `response.map { newData }` instead of `response.data = newData`
+- **Breaking:** `0.25f.fractionToPercent()` instead of `0.25f.toPercent()` and `25.percentToFraction()` instead of
+  `25.toPercent()`
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2

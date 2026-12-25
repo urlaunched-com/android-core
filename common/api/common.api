@@ -163,12 +163,12 @@ public final class com/urlaunched/android/common/formatters/DecimalFormatter {
 	public final fun formatNumber (Ljava/lang/Double;IILjava/lang/String;Z)Ljava/lang/String;
 	public final fun formatNumber (Ljava/lang/Integer;)Ljava/lang/String;
 	public static synthetic fun formatNumber$default (Lcom/urlaunched/android/common/formatters/DecimalFormatter;Ljava/lang/Double;IILjava/lang/String;ZILjava/lang/Object;)Ljava/lang/String;
+	public final fun fractionToPercent (F)I
+	public final fun percentToFraction (I)F
 	public final fun toDollarCent (Ljava/lang/Integer;IIZ)Ljava/lang/String;
 	public final fun toDollarCent (Ljava/lang/Long;IIZ)Ljava/lang/String;
 	public static synthetic fun toDollarCent$default (Lcom/urlaunched/android/common/formatters/DecimalFormatter;Ljava/lang/Integer;IIZILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun toDollarCent$default (Lcom/urlaunched/android/common/formatters/DecimalFormatter;Ljava/lang/Long;IIZILjava/lang/Object;)Ljava/lang/String;
-	public final fun toPercent (F)I
-	public final fun toPercent (I)F
 	public final fun toThousandsOrMillions (Ljava/lang/Integer;)Ljava/lang/String;
 }
 
