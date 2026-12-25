@@ -129,6 +129,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 - Logger: a `suspend` use case that finishes without a suspension is logged, before its result was missing
 - `network`: the values of `token` and `access_token` in an address are not written to the request log
+- `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
+  again, before the state was `Connecting` forever
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception

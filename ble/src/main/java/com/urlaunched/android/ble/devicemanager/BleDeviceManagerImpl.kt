@@ -52,7 +52,7 @@ class BleDeviceManagerImpl(
     private var childCoroutineScope = coroutineScope.childScope()
 
     private val currentPeripheral = MutableStateFlow<Peripheral?>(null)
-    private val reconnectFailed = MutableStateFlow(false)
+    private val connectionFailure = MutableStateFlow<DeviceState.Disconnected?>(null)
     private val currentAddress = MutableStateFlow<String?>(null)
 
     private var connectionAttempt = 0
@@ -86,7 +86,7 @@ class BleDeviceManagerImpl(
         // Cancel current connection scopes, if any and create new one to avoid duplicate connections
         childCoroutineScope.cancel()
         childCoroutineScope = coroutineScope.childScope()
-        reconnectFailed.value = false
+        connectionFailure.value = null
         connectionAttempt = 0
 
         val connectionScope = childCoroutineScope
@@ -103,23 +103,21 @@ class BleDeviceManagerImpl(
             combine(
                 peripheral.state,
                 bluetoothAvailability,
-                permissionsGranted
-            ) { state, isBluetoothAvailable, permissionsGranted ->
-                if (!isBluetoothAvailable || !permissionsGranted) {
-                    DeviceState.BluetoothUnavailable
-                } else {
-                    state.toDeviceState(connectionAttempt)
+                permissionsGranted,
+                connectionFailure
+            ) { state, isBluetoothAvailable, permissionsGranted, connectionFailure ->
+                val deviceState = state.toDeviceState(connectionAttempt)
+
+                when {
+                    !isBluetoothAvailable || !permissionsGranted -> DeviceState.BluetoothUnavailable
+
+                    deviceState is DeviceState.Connected -> deviceState
+
+                    // Every attempt goes from Disconnected to Connecting and back, only one of the two is shown
+                    else -> connectionFailure ?: DeviceState.Connecting(connectionAttempt)
                 }
             }
-                .combine(reconnectFailed) { state, reconnectFailed ->
-                    // If current state is Disconnected but we still trying to reconnect,
-                    // overwrite status to Connecting to avoid rapid status changes from Disconnected to Connected and vice versa
-                    if (state is DeviceState.Disconnected && !reconnectFailed) {
-                        DeviceState.Connecting(connectionAttempt)
-                    } else {
-                        state
-                    }
-                }
+                .distinctUntilChanged()
                 .onCompletion {
                     currentPeripheral.value = null
                     childCoroutineScope.cancel()
@@ -175,7 +173,7 @@ class BleDeviceManagerImpl(
         }.toResponse()
 
     // Connects or reconnects to BLE device if no connection is established and bluetooth is on
-    // Will retry connection for several times with a delay until giving up
+    // Repeats a failed attempt after a delay, several failed ones in a row are a disconnection for the app
     private fun enableAutoReconnect(scope: CoroutineScope, peripheral: Peripheral) {
         scope.launch {
             combine(bluetoothAvailability, peripheral.state, permissionsGranted, BleDeviceManagerImpl::AutoConnectInfo)
@@ -193,9 +191,13 @@ class BleDeviceManagerImpl(
                     try {
                         peripheral.connect()
                         connectionAttempt = 0
+                        connectionFailure.value = null
                     } catch (error: Exception) {
                         if (error is CancellationException) {
                             throw error // Rethrow cancellation exception to honour coroutines cancellation guaranties
+                        }
+                        if (connectionAttempt >= ATTEMPTS_BEFORE_DISCONNECTED) {
+                            connectionFailure.value = DeviceState.Disconnected(error.message)
                         }
                     }
                 }
@@ -216,6 +218,7 @@ class BleDeviceManagerImpl(
     )
 
     companion object {
+        private const val ATTEMPTS_BEFORE_DISCONNECTED = 3
         private val reconnectDelay = 1.seconds
         private val connectionKeepAliveTime = 5.seconds
     }

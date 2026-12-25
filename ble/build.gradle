@@ -34,4 +34,5 @@ dependencies {
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.robolectric
+    testImplementation libs.testDependencies.mockk
 }
