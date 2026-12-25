@@ -19,6 +19,7 @@ import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDoma
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementModeTypeDomainModel
 import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
@@ -123,6 +124,25 @@ class PurchaseCompletedTest {
 
         assertEquals(listOf("token"), events)
         assertEquals(listOf("token"), otherEvents)
+    }
+
+    @Test
+    fun `a collector that stops at once does not take the purchase from the others`() = runTest {
+        listOf(1, 2).forEach { othersCount ->
+            val repository = openPaymentSheet()
+            val events = mutableListOf<String>()
+            // On the main dispatcher the listener of Google Play itself runs the collectors, as here
+            backgroundScope.launch(Dispatchers.Unconfined) { events += repository.purchaseCompleted.first().short }
+            repeat(othersCount) {
+                backgroundScope.launch(Dispatchers.Unconfined) {
+                    repository.purchaseCompleted.collect { events += it.short }
+                }
+            }
+
+            googlePlay.update(purchase("token"))
+
+            assertEquals(List(othersCount + 1) { "token" }, events)
+        }
     }
 
     @Test

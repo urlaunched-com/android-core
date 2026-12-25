@@ -56,26 +56,35 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
     }
 
     /** Does nothing when the purchase was announced before. */
-    fun announce(purchase: PurchaseDomainModel) = synchronized(lock) {
-        if (announcedTokens.add(purchase.purchaseToken)) {
-            send(Event(Response.Success(purchase), purchase))
+    fun announce(purchase: PurchaseDomainModel) {
+        synchronized(lock) {
+            if (announcedTokens.add(purchase.purchaseToken)) {
+                enqueue(Event(Response.Success(purchase), purchase))
+            }
         }
+        wakeCollectors()
     }
 
-    fun announce(error: ErrorData) = synchronized(lock) {
-        send(Event(Response.Error(error), purchase = null))
+    fun announce(error: ErrorData) {
+        synchronized(lock) { enqueue(Event(Response.Error(error), purchase = null)) }
+        wakeCollectors()
     }
 
     fun isDelivered(purchaseToken: String): Boolean = synchronized(lock) { purchaseToken in deliveredTokens }
 
-    private fun send(event: Event) {
-        collectors.forEach {
-            it.queue += event
-            it.newEvent.trySend(Unit)
-        }
+    private fun enqueue(event: Event) {
+        collectors.forEach { it.queue += event }
         if (collectors.isEmpty() && event.purchase != null) {
             waitingPurchases += event
         }
+    }
+
+    /**
+     * Outside of the lock: a collector on the main dispatcher can run its block in here and leave, start another
+     * collection or wait for another thread.
+     */
+    private fun wakeCollectors() {
+        synchronized(lock) { collectors.toList() }.forEach { it.newEvent.trySend(Unit) }
     }
 
     private fun markDelivered(collector: Collector, event: Event) {
@@ -88,15 +97,18 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
         }
     }
 
-    private fun leave(collector: Collector) = synchronized(lock) {
-        collectors -= collector
-        collector.queue
-            .filter { event ->
-                event.purchase != null &&
-                    event.purchase.purchaseToken !in deliveredTokens &&
-                    collectors.none { event in it.queue }
-            }
-            .forEach(::send)
+    private fun leave(collector: Collector) {
+        synchronized(lock) {
+            collectors -= collector
+            collector.queue
+                .filter { event ->
+                    event.purchase != null &&
+                        event.purchase.purchaseToken !in deliveredTokens &&
+                        collectors.none { event in it.queue }
+                }
+                .forEach(::enqueue)
+        }
+        wakeCollectors()
     }
 
     /**
