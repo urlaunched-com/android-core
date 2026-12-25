@@ -37,6 +37,7 @@ import com.urlaunched.android.purchase.domain.errors.purchaseError
 import com.urlaunched.android.purchase.domain.repository.PurchaseRepository
 import com.urlaunched.android.purchase.models.domain.ProductDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseDomainModel
+import com.urlaunched.android.purchase.models.domain.PurchaseStateDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseTypeDomainModel
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDomainModel
 import kotlinx.coroutines.CancellationException
@@ -285,13 +286,17 @@ class PurchaseRepositoryImpl internal constructor(
         val response = refreshPurchases()
         if (purchaseEvents.announced.drop(sheet.announcedBefore).any(sheet::isPurchaseOf)) return
 
-        val error = findPendingPurchaseOf(sheet)?.unpaidError() ?: (response as? Response.Error)?.error
-        purchaseEvents.announce(error ?: ErrorData(PurchaseError.UNKNOWN.code, "No purchase after the payment"))
+        val isPending = ALL_PURCHASE_TYPES
+            .flatMap { getUserPurchases(it).getOrNull().orEmpty() }
+            .any { it.state == PurchaseStateDomainModel.PENDING && sheet.isPurchaseOf(it) }
+        purchaseEvents.announce(
+            when {
+                isPending -> ErrorData(PurchaseError.PENDING.code, UNPAID_MESSAGE)
+                response is Response.Error -> response.error
+                else -> ErrorData(PurchaseError.UNKNOWN.code, "No purchase after the payment")
+            }
+        )
     }
-
-    private suspend fun findPendingPurchaseOf(sheet: PaymentSheet): Purchase? = ALL_PURCHASE_TYPES
-        .flatMap { queryPurchases(it).getOrNull().orEmpty() }
-        .find { it.purchaseState == PurchaseState.PENDING && sheet.isPurchaseOf(it.toDomainModel()) }
 
     private fun onPurchaseDelivered(purchase: PurchaseDomainModel) {
         if (isAutoConsumeEnabled) {
@@ -334,7 +339,7 @@ class PurchaseRepositoryImpl internal constructor(
     private fun Purchase.unpaidError(): ErrorData {
         val isUnknown = purchaseState == PurchaseState.UNSPECIFIED_STATE
         val error = if (isUnknown) PurchaseError.UNKNOWN else PurchaseError.PENDING
-        return ErrorData(code = error.code, message = "The purchase is not paid yet")
+        return ErrorData(code = error.code, message = UNPAID_MESSAGE)
     }
 
     private fun ProductDetails.firstOffer(): Offer? =
@@ -370,6 +375,7 @@ class PurchaseRepositoryImpl internal constructor(
 
     private companion object {
         private const val DEFAULT_CONNECTION_TIMEOUT_MILLIS = 10_000L
+        private const val UNPAID_MESSAGE = "The purchase is not paid yet"
 
         // One-time products first: an old Google Play without subscriptions returns an error for them
         val ALL_PURCHASE_TYPES =

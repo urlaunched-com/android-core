@@ -3,6 +3,7 @@ package com.urlaunched.android.purchase.data.repository
 import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.BillingClient.OnPurchasesUpdatedSubResponseCode
 import com.android.billingclient.api.Purchase.PurchaseState
+import com.android.billingclient.api.QueryPurchasesParams
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.purchase.data.FakeGooglePlay
 import com.urlaunched.android.purchase.data.OLD_PRODUCT_ID
@@ -17,6 +18,7 @@ import com.urlaunched.android.purchase.models.domain.PurchaseStateDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseTypeDomainModel.SUBSCRIPTION
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDomainModel
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementModeTypeDomainModel
+import io.mockk.every
 import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -317,6 +319,19 @@ class PurchaseCompletedTest {
         runCurrent()
 
         assertEquals(listOf("PENDING"), events)
+    }
+
+    @Test
+    fun `an exception while the purchase is looked up is an error and not a crash`() = runTest {
+        val repository = openPaymentSheet()
+        val events = collect(repository)
+        val client = googlePlay.clients.last()
+        every { client.queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } throws SecurityException()
+
+        googlePlay.updateWithoutPurchases()
+        runCurrent()
+
+        assertEquals(listOf("UNKNOWN"), events)
     }
 
     @Test
