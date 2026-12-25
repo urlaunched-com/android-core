@@ -110,7 +110,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - **Breaking:** the text fields have the space `errorSpacer` only together with the error, the helper text or the counter. A
   field without them is lower, by 2 dp with the default config: for the old height add
   `Modifier.padding(bottom = 2.dp)`. Its snapshots change
-- Google Play Billing is 9.2.1. `billing-ktx` does not come with `purchase-data` anymore
+- Google Play Billing is 9.2.1. `billing-ktx`, the Compose runtime and `network` do not come with `purchase-data`
+  anymore
 - **Breaking:** purchases are not consumed by the library anymore, see the
   [migration guide](docs/migration-1.0.0.md)
 - **Breaking:** `purchaseCompleted` is a `Flow<Response<PurchaseDomainModel>>` with events instead of a `StateFlow` with

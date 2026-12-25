@@ -1,6 +1,5 @@
 plugins {
     id 'androidcore.android-library'
-    alias(libs.plugins.compose.compiler)
 }
 
 android {
@@ -13,10 +12,8 @@ dependencies {
 
     // Billing
     implementation libs.billingDependencies.billing
-    implementation libs.composeDependencies.runtime
 
     implementation project(":common")
-    implementation project(":network")
 
     implementation project(":purchase:models:domain")
     implementation project(":purchase:domain")

@@ -1,5 +1,4 @@
 public final class com/urlaunched/android/purchase/data/repository/PurchaseRepositoryImpl : com/urlaunched/android/purchase/domain/repository/PurchaseRepository {
-	public static final field $stable I
 	public fun <init> (Landroid/content/Context;ZJ)V
 	public synthetic fun <init> (Landroid/content/Context;ZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun acknowledgePurchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -57,7 +57,7 @@ What the library is built with:
 | Kotlin | 2.5.0 | all artifacts |
 | Android Gradle plugin, Gradle, JDK | 9.5.3, 9.9.4, 21 | |
 | Java target | 17 | all artifacts |
-| Compose | 1.13.1 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Compose | 1.13.1 | `common`, `design`, `cdn-models-presentation`, `snapshottesting` |
 | Material 3 | 1.5.0 | `design`, `snapshottesting` |
 | Firebase BoM | 35.3.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
 | OkHttp, Retrofit | 5.5.1, 3.0.0 | `network` and what depends on it |
