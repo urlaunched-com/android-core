@@ -393,6 +393,33 @@ class ImagePickerTest {
     }
 
     @Test
+    fun `picker works again after a missing app`() {
+        setImagePicker()
+        registry.hasApps = false
+
+        repeat(2) { composeRule.runOnIdle { imagePicker.pickFromGallery() } }
+        repeat(2) { composeRule.runOnIdle { imagePicker.takePhoto() } }
+
+        composeRule.runOnIdle { assertEquals(4, errors.size) }
+    }
+
+    @Test
+    fun `photo that waits in the background survives a recreated screen`() {
+        val restorationTester = StateRestorationTester(composeRule)
+        restorationTester.setContent { ImagePickerContent(compression = null) }
+
+        composeRule.runOnIdle { imagePicker.takePhoto() }
+        composeRule.runOnIdle { screen.registry.currentState = Lifecycle.State.CREATED }
+        answerWithPhoto()
+        val end = System.currentTimeMillis() + 500
+        waitUntil { System.currentTimeMillis() > end }
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { screen.registry.currentState = Lifecycle.State.RESUMED }
+
+        assertEquals("photo", awaitImages().single().readText())
+    }
+
+    @Test
     fun `picker stays the same object`() {
         var maxFileSizeBytes by mutableLongStateOf(1)
         composeRule.setContent { ImagePickerContent(maxFileSizeBytes = maxFileSizeBytes) }
