@@ -10,7 +10,9 @@ import com.urlaunched.android.ble.utils.bleContext
 import com.urlaunched.android.ble.utils.bluetoothAvailability
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
@@ -28,7 +30,8 @@ class ScanBleDevicesUseCase(private val bleScanner: BleScanner) {
     }
 
     private fun getScannerFlow(uuidFilter: String) =
-        bleScanner.scanDevices(scanFilters = listOf(Filter.Service(Uuid.parse(uuidFilter))))
+        // A wrong UUID has to fail inside of the flow
+        flow { emitAll(bleScanner.scanDevices(scanFilters = listOf(Filter.Service(Uuid.parse(uuidFilter))))) }
             .scan(mapOf<String, PlatformAdvertisement>()) { accumulator, value ->
                 accumulator + (value.address to value) // Accumulate and filter out duplicated devices over several scans by their address
             }
