@@ -202,6 +202,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   does not go over `minCount` and `maxCount`
 - The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack, and a button that can not change
   the value is announced as disabled
+- `TimeCounterContainer` calls the `onTimeChange` of the last composition
 - `ExpandableText` shows a new `text` while it is collapsed
 - `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
 

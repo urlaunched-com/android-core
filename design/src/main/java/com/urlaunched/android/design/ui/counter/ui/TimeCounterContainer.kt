@@ -4,7 +4,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.urlaunched.android.design.resources.dimens.Dimens
@@ -32,6 +34,9 @@ fun TimeCounterContainer(
     val reduceButtonInteractionSource = remember { MutableInteractionSource() }
     val increaseButtonInteractionSource = remember { MutableInteractionSource() }
 
+    val currentOnTimeChange by rememberUpdatedState(onTimeChange)
+    val currentTimeChangeMinutes by rememberUpdatedState(timeChangeMinutes)
+
     BaseCounter(
         modifier = modifier,
         counterModifier = counterModifier,
@@ -56,7 +61,7 @@ fun TimeCounterContainer(
             increaseButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
-                        onTimeChange(timeChangeMinutes)
+                        currentOnTimeChange(currentTimeChangeMinutes)
                     }
                 }
             }
@@ -68,7 +73,7 @@ fun TimeCounterContainer(
             reduceButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
-                        onTimeChange(-timeChangeMinutes)
+                        currentOnTimeChange(-currentTimeChangeMinutes)
                     }
                 }
             }
