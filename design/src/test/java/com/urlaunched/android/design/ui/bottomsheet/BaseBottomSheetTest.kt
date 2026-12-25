@@ -321,6 +321,28 @@ class BaseBottomSheetTest {
     }
 
     @Test
+    fun `sheet stays under a finger that comes right after a tap`() {
+        setSheet { RestrictedSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        composeRule.mainClock.autoAdvance = false
+        content.performTouchInput { click(Offset(200f, 40f)) }
+        composeRule.mainClock.advanceTimeByFrame()
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        repeat(8) {
+            content.performTouchInput { moveBy(Offset(0f, 10f)) }
+            composeRule.mainClock.advanceTimeByFrame()
+        }
+        val top = contentTop()
+        assertTrue("top $top", top > 400.dp)
+        composeRule.mainClock.advanceTimeBy(1_000)
+
+        assertEquals(top, contentTop())
+        composeRule.mainClock.autoAdvance = true
+        content.performTouchInput { up() }
+    }
+
+    @Test
     fun `list does not drag a sheet that can not be swiped`() {
         setSheet {
             BaseBottomSheet(isShow = isShow, onDismiss = { dismissals++ }, allowSwipeToDismiss = false) {

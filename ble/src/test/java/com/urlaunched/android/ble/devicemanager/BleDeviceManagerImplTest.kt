@@ -85,6 +85,25 @@ class BleDeviceManagerImplTest {
         assertEquals(emptyList<DeviceState>(), states.filterIsInstance<DeviceState.Disconnected>())
     }
 
+    @Test
+    fun `attempts are counted anew after a connection`() = runTest {
+        connect()
+        advanceTimeBy(20_000)
+        isReachable = true
+        advanceTimeBy(5_000)
+        assertEquals(DeviceState.Connected, states.last())
+        states.clear()
+
+        isReachable = false
+        peripheralState.value = State.Disconnected()
+        advanceTimeBy(1_500)
+        isReachable = true
+        advanceTimeBy(5_000)
+
+        assertEquals(DeviceState.Connected, states.last())
+        assertEquals(emptyList<DeviceState>(), states.filterIsInstance<DeviceState.Disconnected>())
+    }
+
     private fun TestScope.connect() {
         mockkStatic("com.juul.kable.PeripheralKt")
         every { Peripheral(any<String>(), any()) } returns peripheral

@@ -20,6 +20,7 @@ class TimeCounterContainerTest {
     val composeRule = createComposeRule()
 
     private var minutes by mutableIntStateOf(60)
+    private var step by mutableIntStateOf(15)
 
     @Test
     fun `each click changes the present time`() {
@@ -29,7 +30,7 @@ class TimeCounterContainerTest {
             TimeCounterContainer(
                 timeValue = "$currentMinutes",
                 onTimeChange = { minutes = currentMinutes + it },
-                timeChangeMinutes = 15,
+                timeChangeMinutes = step,
                 reduceIcon = {},
                 increaseIcon = {},
                 counterValueContainer = {}
@@ -41,6 +42,10 @@ class TimeCounterContainerTest {
 
         repeat(3) { click(REDUCE) }
         assertEquals(45, minutes)
+
+        step = 30
+        click(INCREASE)
+        assertEquals(75, minutes)
     }
 
     private fun click(button: Int) {
