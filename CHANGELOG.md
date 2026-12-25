@@ -61,6 +61,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - **Breaking:** `snapshottesting` uses Paparazzi 2.0.0-alpha06, which needs JDK 21 and new snapshots. Snapshots use the
   target SDK of the module, before it was always 34
 - **Breaking:** `ktlintrules` is built for ktlint 1.8.0
+- **Breaking:** the package `com.urlaunched.android.synchonizer.model` of `Synchronizable` is
+  `com.urlaunched.android.synchronizer.model`
+- **Breaking:** `updateModel`, `deletedModel` and `cancelDeleteModel` of `ModelSynchronizer` are a `SharedFlow`:
+  `ModelSynchronizer.emitUpdate(model)` instead of `ModelSynchronizer.updateModel.emit(model)`, the same with
+  `emitDelete` and `emitCancelDelete`
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2

@@ -1,11 +1,12 @@
 package com.urlaunched.synchronizer.core
 
-import com.urlaunched.android.synchonizer.model.Synchronizable
+import com.urlaunched.android.synchronizer.model.Synchronizable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -15,6 +16,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -37,6 +39,13 @@ class ModelSynchronizerListTest {
         ModelSynchronizer.emitCancelDelete(Model(2, "updated"))
         runCurrent()
         assertEquals(listOf(Model(1), Model(2, "updated"), Model(3)), list)
+    }
+
+    @Test
+    fun `events are published only by the functions`() {
+        assertFalse(ModelSynchronizer.updateModel is MutableSharedFlow<*>)
+        assertFalse(ModelSynchronizer.deletedModel is MutableSharedFlow<*>)
+        assertFalse(ModelSynchronizer.cancelDeleteModel is MutableSharedFlow<*>)
     }
 
     @Test
@@ -105,8 +114,8 @@ class ModelSynchronizerListTest {
             list = List(400) { Model(it) }
             val scope = CoroutineScope(Dispatchers.Default)
             scope.launch { ModelSynchronizer.synchronize<Model, Int>(getList = { list }, onUpdate = { list = it }) }
-            ModelSynchronizer.updateModel.subscriptionCount.first { it == 1 }
-            ModelSynchronizer.deletedModel.subscriptionCount.first { it == 1 }
+            ModelSynchronizer.updates.subscriptionCount.first { it == 1 }
+            ModelSynchronizer.deletions.subscriptionCount.first { it == 1 }
 
             joinAll(
                 scope.launch { for (id in 0 until 400 step 2) ModelSynchronizer.emitUpdate(Model(id, "updated")) },
@@ -117,8 +126,8 @@ class ModelSynchronizerListTest {
 
             assertEquals(expectedList, list)
             scope.cancel()
-            ModelSynchronizer.updateModel.subscriptionCount.first { it == 0 }
-            ModelSynchronizer.deletedModel.subscriptionCount.first { it == 0 }
+            ModelSynchronizer.updates.subscriptionCount.first { it == 0 }
+            ModelSynchronizer.deletions.subscriptionCount.first { it == 0 }
         }
     }
 

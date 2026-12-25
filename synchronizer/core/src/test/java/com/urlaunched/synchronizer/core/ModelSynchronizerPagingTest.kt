@@ -10,7 +10,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.cachedIn
 import androidx.paging.map
-import com.urlaunched.android.synchonizer.model.Synchronizable
+import com.urlaunched.android.synchronizer.model.Synchronizable
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
@@ -257,7 +257,7 @@ class ModelSynchronizerPagingTest {
     )
 
     private fun subscriptionCounts() = with(ModelSynchronizer) {
-        listOf(updateModel, deletedModel, cancelDeleteModel).map { it.subscriptionCount.value }
+        listOf(updates, deletions, deletionCancellations).map { it.subscriptionCount.value }
     }
 
     private class Screen(private val testScope: TestScope, pagingDataFlow: Flow<PagingData<Model>>) {
