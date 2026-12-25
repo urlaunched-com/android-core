@@ -135,3 +135,20 @@ ktlint {
 
 `ktlintrules:composable-access-modifier-rule` reports a preview without a modifier now. Before, only `internal` and
 `public` were reported, although a preview without a modifier is public.
+
+## 8. DataStore
+
+**EVERY DATA STORE WITH `createDataStoreSerializer` NEEDS A `corruptionHandler`. WITHOUT IT A BROKEN FILE IS AN EXCEPTION
+FOR EVERYBODY WHO READS OR UPDATES THE DATA, AND IT COMES BACK AT EVERY START OF THE APP.**
+
+```kotlin
+private val Context.dataStore by dataStore(
+    fileName = DATA_STORE_NAME,
+    serializer = createDataStoreSerializer(defaultValue),
+    corruptionHandler = ReplaceFileCorruptionHandler { defaultValue }
+)
+```
+
+Before, the serializer answered with the default value, and nobody noticed that the saved data was lost. In the handler the
+app can log it first. The handler gets a `CorruptionException` for text that is not JSON, for JSON that does not fit the
+model and for an empty file. A file that does not exist yet is not an error, the default value is used.
