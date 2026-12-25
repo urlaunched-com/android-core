@@ -11,7 +11,11 @@ enum class PurchaseError(val code: Int) {
     /** The user closed the payment sheet. Usually nothing has to be shown. */
     USER_CANCELLED(1101),
 
-    /** The user has the product already. Refresh the purchases and grant it. */
+    /**
+     * The user has the product already. Take it from `PurchaseRepository.getUserPurchases` and grant it if it is not
+     * granted, a product that can be bought again needs `consumePurchase` then. `refreshPurchases` is not enough: it
+     * does not bring a purchase that is acknowledged.
+     */
     ALREADY_OWNED(1102),
 
     /** There is no purchase with this token, or it is not a one-time product where only that one is allowed. */

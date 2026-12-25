@@ -160,7 +160,7 @@ val result = makePurchaseUseCase(
 if (result is Response.Error) {
     when (result.error.purchaseError) {
         PurchaseError.USER_CANCELLED -> Unit
-        PurchaseError.ALREADY_OWNED -> refreshPurchasesUseCase()
+        PurchaseError.ALREADY_OWNED -> grantOwnedPurchases(getUserPurchasesUseCase(PurchaseTypeDomainModel.SUBSCRIPTION))
         else -> showError()
     }
 }
@@ -173,6 +173,12 @@ if (result is Response.Error) {
   Play gives the money back after three days. A product that can be bought again needs `ConsumePurchaseUseCase` after
   that. An app without a server calls `AcknowledgePurchaseUseCase`.
 - A purchase comes once until the process restarts. When the server cannot be reached, the app has to try again.
+- `confirmPurchaseOnServer` must not throw. An exception, also that of `withTimeout`, ends the collection, and the purchase
+  waits for the next one who collects.
+- `refreshPurchasesUseCase` does not bring a purchase that is acknowledged. If the app ended after the server had
+  acknowledged a product and before it was consumed, take it from `getUserPurchasesUseCase` and consume it.
+- A subscription replaced with `DEFERRED` comes at once with a new token and the old product. The new product is there
+  after the next renewal.
 - `SubscriptionOfferDomainModel` has the recurring price, the introductory prices and the free trial as separate fields.
 - Purchases that are paid later, for example in cash, are supported for one-time products but not for prepaid plans.
 

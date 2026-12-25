@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.Flow
  * verify it, grant the product and acknowledge it.
  * 2. Call [refreshPurchases] each time the app comes to the front.
  * 3. Start a purchase with [makePurchase].
- * 4. Call [consumePurchase] for a product that can be bought again, after the server has granted it.
+ * 4. Call [consumePurchase] for a product that can be bought again, after the server has granted it. If the app ends
+ * between the two, the product is acknowledged but not consumed, and the user can not buy it again: [refreshPurchases]
+ * does not bring it, so look for it with [getUserPurchases] and consume it.
  */
 interface PurchaseRepository {
     /**
