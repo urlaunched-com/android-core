@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.urlaunched.android.design.ui.textfield.models.TextFieldTopLabelConfig
 import org.junit.Assert.assertEquals
@@ -66,7 +67,23 @@ class PasswordTextFieldTest {
         )
     }
 
-    private fun keyboardInputType(keyboardOptions: KeyboardOptions): Int {
+    @Test
+    fun `other options of the app stay`() {
+        val editorInfo = keyboardEditorInfo(
+            KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Send
+            )
+        )
+
+        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS, editorInfo.inputType)
+        assertEquals(EditorInfo.IME_ACTION_SEND, editorInfo.imeOptions and EditorInfo.IME_MASK_ACTION)
+    }
+
+    private fun keyboardInputType(keyboardOptions: KeyboardOptions): Int = keyboardEditorInfo(keyboardOptions).inputType
+
+    private fun keyboardEditorInfo(keyboardOptions: KeyboardOptions): EditorInfo {
         lateinit var view: View
         composeRule.setContent {
             view = LocalView.current
@@ -81,7 +98,7 @@ class PasswordTextFieldTest {
         composeRule.onNode(hasSetTextAction()).performClick()
 
         return composeRule.runOnIdle {
-            EditorInfo().also { view.onCreateInputConnection(it) }.inputType
+            EditorInfo().also { view.onCreateInputConnection(it) }
         }
     }
 }

@@ -26,6 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import java.io.IOException
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 internal class PagingPullRefreshTest(private val container: PagingTestContainer) {
@@ -62,6 +63,33 @@ internal class PagingPullRefreshTest(private val container: PagingTestContainer)
         composeRule.onNode(refreshIndicator).assertDoesNotExist()
     }
 
+    @Test
+    fun `indicator stays until a flow that replaced the refreshed one is loaded`() {
+        val firstLoad = CompletableDeferred<Unit>()
+        var flow by mutableStateOf(pagingFlow(onRefresh = { awaitCancellation() }))
+        setContainer { flow }
+        pullToRefresh()
+
+        flow = pagingFlow(onRefresh = {}, onFirstLoad = { firstLoad.await() })
+        waitForIndicator()
+        composeRule.onNode(refreshIndicator).assertExists()
+
+        firstLoad.complete(Unit)
+        waitForIndicator()
+        composeRule.onNodeWithTag("item").assertIsDisplayed()
+        composeRule.onNode(refreshIndicator).assertDoesNotExist()
+    }
+
+    @Test
+    fun `indicator ends when the refresh fails`() {
+        val flow = pagingFlow(onRefresh = { throw IOException("Error") })
+        setContainer { flow }
+
+        pullToRefresh()
+
+        composeRule.onNode(refreshIndicator).assertDoesNotExist()
+    }
+
     private fun setContainer(flow: () -> Flow<PagingData<String>>) {
         composeRule.setContent {
             container.Content(
@@ -82,16 +110,23 @@ internal class PagingPullRefreshTest(private val container: PagingTestContainer)
         composeRule.waitForIdle()
     }
 
-    private fun pagingFlow(onRefresh: suspend () -> Unit): Flow<PagingData<String>> {
+    private fun pagingFlow(
+        onRefresh: suspend () -> Unit,
+        onFirstLoad: suspend () -> Unit = {}
+    ): Flow<PagingData<String>> {
         var loads = 0
         return Pager(PagingConfig(pageSize = 1)) {
-            TestPagingSource(onLoad = { if (loads++ > 0) onRefresh() })
+            TestPagingSource(onLoad = { if (loads++ > 0) onRefresh() else onFirstLoad() })
         }.flow
     }
 
     private class TestPagingSource(private val onLoad: suspend () -> Unit) : PagingSource<Int, String>() {
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, String> {
-            onLoad()
+            try {
+                onLoad()
+            } catch (exception: IOException) {
+                return LoadResult.Error(exception)
+            }
             return LoadResult.Page(data = listOf("item"), prevKey = null, nextKey = null)
         }
 
