@@ -26,7 +26,8 @@ fun TimeCounterContainer(
     error: String? = null,
     labelContainer: (@Composable () -> Unit)? = null,
     bottomLabelContainer: (@Composable () -> Unit)? = null,
-    counterIcon: @Composable () -> Unit,
+    reduceIcon: @Composable () -> Unit,
+    increaseIcon: @Composable () -> Unit,
     counterContainerSize: Dp = Dimens.spacingExtraLarge,
     counterValueContainer: @Composable (value: String) -> Unit,
     errorContainer: (@Composable () -> Unit)? = null
@@ -44,15 +45,16 @@ fun TimeCounterContainer(
         increaseButtonEnabled = increaseButtonEnabled,
         reduceButtonEnabled = reduceButtonEnabled,
         value = timeValue,
-        increaseButtonInteractionSource = reduceButtonInteractionSource,
-        reduceButtonInteractionSource = increaseButtonInteractionSource,
+        reduceButtonInteractionSource = reduceButtonInteractionSource,
+        increaseButtonInteractionSource = increaseButtonInteractionSource,
         containerEnabled = enabled,
         error = error,
         bottomLabelContainer = bottomLabelContainer,
         labelContainer = labelContainer,
         counterValueContainer = counterValueContainer,
         counterContainerSize = counterContainerSize,
-        counterIcon = counterIcon,
+        reduceIcon = reduceIcon,
+        increaseIcon = increaseIcon,
         errorContainer = errorContainer
     )
 

@@ -82,7 +82,7 @@ public final class com/urlaunched/android/design/ui/counter/models/CounterProper
 }
 
 public final class com/urlaunched/android/design/ui/counter/ui/BaseCounterKt {
-	public static final fun BaseCounter-Ra2IRHA (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;FZZLjava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/foundation/interaction/MutableInteractionSource;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun BaseCounter-t-11g6c (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;FZZLjava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/foundation/interaction/MutableInteractionSource;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/urlaunched/android/design/ui/counter/ui/CounterButtonKt {
@@ -90,11 +90,11 @@ public final class com/urlaunched/android/design/ui/counter/ui/CounterButtonKt {
 }
 
 public final class com/urlaunched/android/design/ui/counter/ui/NumberCounterContainerKt {
-	public static final fun NumberCounterContainer-ZSrRDQQ (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;IILjava/lang/Integer;IILkotlin/jvm/functions/Function1;Ljava/lang/String;ZLcom/urlaunched/android/design/ui/counter/models/CounterProperties;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun NumberCounterContainer-MMpwHRk (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;IILjava/lang/Integer;IILkotlin/jvm/functions/Function1;Ljava/lang/String;ZLcom/urlaunched/android/design/ui/counter/models/CounterProperties;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/urlaunched/android/design/ui/counter/ui/TimeCounterContainerKt {
-	public static final fun TimeCounterContainer-1hbxZUk (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;ZILjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun TimeCounterContainer-yHpWi9Y (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;ZILjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;FLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/urlaunched/android/design/ui/expandabletext/ExpandableTextKt {
@@ -136,7 +136,6 @@ public final class com/urlaunched/android/design/ui/imageGallery/ImageGalleryDim
 public final class com/urlaunched/android/design/ui/imageGallery/ImageGalleryKt {
 	public static final fun GalleryHorizontalPager (Landroidx/compose/foundation/layout/ColumnScope;Ljava/util/List;Landroidx/compose/foundation/pager/PagerState;Landroidx/compose/ui/input/nestedscroll/NestedScrollConnection;FFLandroidx/compose/ui/layout/ContentScale;Landroidx/compose/runtime/Composer;II)V
 	public static final fun ImageGallery-J1qPv4o (Landroidx/compose/ui/Modifier;Ljava/util/List;Lcom/urlaunched/android/design/ui/imageGallery/ImageGalleryStyle;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;FFLandroidx/compose/ui/layout/ContentScale;Lkotlin/jvm/functions/Function6;FILandroidx/compose/runtime/Composer;III)V
-	public static final fun ImageGalleryCustomThumbnailPreview (Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class com/urlaunched/android/design/ui/imageGallery/ImageGalleryStyle {
@@ -389,27 +388,22 @@ public final class com/urlaunched/android/design/ui/scrollbar/ColumnScrollbarKt 
 }
 
 public final class com/urlaunched/android/design/ui/scrollbar/LazyColumnScrollbarKt {
-	public static final fun InternalLazyColumnScrollbar (Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LazyColumnScrollbar (Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/scrollbar/LazyHorizontalGridScrollbarKt {
-	public static final fun InternalLazyHorizontalGridScrollbar (Landroidx/compose/foundation/lazy/grid/LazyGridState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LazyHorizontalGridScrollbar (Landroidx/compose/foundation/lazy/grid/LazyGridState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/scrollbar/LazyRowScrollbarKt {
-	public static final fun InternalLazyRowScrollbar (Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LazyRowScrollbar (Landroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/scrollbar/LazyVerticalGridScrollbarKt {
-	public static final fun InternalLazyVerticalGridScrollbar (Landroidx/compose/foundation/lazy/grid/LazyGridState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LazyVerticalGridScrollbar (Landroidx/compose/foundation/lazy/grid/LazyGridState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/urlaunched/android/design/ui/scrollbar/RowScrollbarKt {
-	public static final fun InternalRowScrollbar-FJfuzF0 (Landroidx/compose/foundation/ScrollState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;FLandroidx/compose/runtime/Composer;II)V
 	public static final fun RowScrollbar (Landroidx/compose/foundation/ScrollState;Landroidx/compose/ui/Modifier;Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
@@ -485,17 +479,6 @@ public final class com/urlaunched/android/design/ui/scrollbar/ScrollbarSettings 
 
 public final class com/urlaunched/android/design/ui/scrollbar/ScrollbarSettings$Companion {
 	public final fun getDefault ()Lcom/urlaunched/android/design/ui/scrollbar/ScrollbarSettings;
-}
-
-public abstract interface class com/urlaunched/android/design/ui/scrollbar/controller/StateController {
-	public abstract fun getThumbIsInAction ()Landroidx/compose/runtime/State;
-	public abstract fun getThumbOffsetNormalized ()Landroidx/compose/runtime/State;
-	public abstract fun getThumbSizeNormalized ()Landroidx/compose/runtime/State;
-	public abstract fun indicatorValue ()Ljava/lang/Object;
-	public abstract fun isSelected ()Landroidx/compose/runtime/State;
-	public abstract fun onDragStarted (FF)V
-	public abstract fun onDragStopped ()V
-	public abstract fun onDraggableState (FF)V
 }
 
 public final class com/urlaunched/android/design/ui/shadow/ShadowKt {
@@ -842,10 +825,5 @@ public final class com/urlaunched/android/design/ui/tutorial/ui/TutorialContaine
 public final class com/urlaunched/android/design/ui/tutorial/ui/TutorialModifierKt {
 	public static final fun tutorial (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;III)Landroidx/compose/ui/Modifier;
 	public static synthetic fun tutorial$default (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;IIIILjava/lang/Object;)Landroidx/compose/ui/Modifier;
-}
-
-public final class com/urlaunched/android/design/ui/tutorial/utils/TutorialUtils {
-	public static final field $stable I
-	public static final field INSTANCE Lcom/urlaunched/android/design/ui/tutorial/utils/TutorialUtils;
 }
 

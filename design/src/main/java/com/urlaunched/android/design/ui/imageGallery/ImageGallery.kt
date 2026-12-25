@@ -1,9 +1,6 @@
 package com.urlaunched.android.design.ui.imageGallery
 
-import android.util.Log
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -20,22 +16,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.urlaunched.android.design.ui.image.UrlImage
 import kotlinx.coroutines.launch
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
 import me.saket.telephoto.zoomable.ZoomSpec
@@ -189,65 +181,4 @@ private fun GalleryPage(
             contentScale = contentScale
         )
     }
-}
-
-@Deprecated("It is a preview of the library, build your own on ImageGallery")
-@Preview(showBackground = true)
-@Composable
-fun ImageGalleryCustomThumbnailPreview() {
-    val sampleImages = listOf(
-        "https://img.freepik.com/free-photo/top-view-table-full-food_23-2149209253.jpg?semt=ais_hybrid&w=740",
-        "https://cdn.pixabay.com/photo/2018/08/04/11/30/draw-3583548_1280.png",
-        "https://www.wearegecko.co.uk/media/50316/mountain-3.jpg",
-        "https://cdn.prod.website-files.com/62d84e447b4f9e7263d31e94/6399a4d27711a5ad2c9bf5cd_ben-sweet-2LowviVHZ-E-unsplash-1.jpeg",
-        "https://i0.wp.com/plopdo.com/wp-content/uploads/2021/11/feature-pic.jpg?fit=537%2C322&ssl=1",
-        "https://cdn.pixabay.com/photo/2018/08/04/11/30/draw-3583548_1280.png",
-        "https://www.wearegecko.co.uk/media/50316/mountain-3.jpg"
-    )
-
-    ImageGallery(
-        modifier = Modifier
-            .padding(bottom = 40.dp)
-            .fillMaxSize(),
-        images = sampleImages,
-        onLastIndex = {},
-        onPageChange = { Log.d("IMAGE_CHANGED", it.toString()) },
-        style = ImageGalleryStyle(
-            imageToThumbnailSpacing = 50.dp
-        ),
-        thumbnailItem = { index, image, isSelected, onClick ->
-            Box(
-                modifier = Modifier
-                    .clickable { onClick() }
-                    .then(
-                        if (isSelected) {
-                            Modifier
-                                .border(
-                                    width = ImageGalleryDimens.textFieldBorderWidth,
-                                    color = Color.LightGray,
-                                    shape = RoundedCornerShape(ImageGalleryDimens.cornerRadiusSmall)
-                                )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .size(ImageGalleryDimens.defaultThumbnailSize)
-            ) {
-                UrlImage(
-                    model = image,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.DarkGray),
-                    placeholder = {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(Color.Gray)
-                        )
-                    }
-                )
-            }
-        }
-    )
 }

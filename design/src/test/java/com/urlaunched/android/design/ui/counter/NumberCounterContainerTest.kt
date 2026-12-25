@@ -1,5 +1,6 @@
 package com.urlaunched.android.design.ui.counter
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -8,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
@@ -40,6 +42,14 @@ class NumberCounterContainerTest {
         reduceButton.tap()
 
         assertEquals(listOf(1, 1, -1), changes)
+    }
+
+    @Test
+    fun `each button has its own icon`() {
+        setCounter(initialCount = 5)
+
+        reduceButton.assertTextEquals("-")
+        increaseButton.assertTextEquals("+")
     }
 
     @Test
@@ -126,7 +136,8 @@ class NumberCounterContainerTest {
                     changes += it
                     count += it
                 },
-                counterIcon = {},
+                reduceIcon = { Text("-") },
+                increaseIcon = { Text("+") },
                 counterValueContainer = {}
             )
         }

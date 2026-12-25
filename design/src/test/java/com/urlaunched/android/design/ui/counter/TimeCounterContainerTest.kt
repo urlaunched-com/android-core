@@ -30,7 +30,8 @@ class TimeCounterContainerTest {
                 timeValue = "$currentMinutes",
                 onTimeChange = { minutes = currentMinutes + it },
                 timeChangeMinutes = 15,
-                counterIcon = {},
+                reduceIcon = {},
+                increaseIcon = {},
                 counterValueContainer = {}
             )
         }

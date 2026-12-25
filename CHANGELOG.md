@@ -71,6 +71,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - **Breaking:** `hasDestinationInStack` looks at the whole back stack, before only at the current destination and its
   parent graphs. For the old answer: `currentDestination?.hierarchy?.any { it.route == route } == true`
 - **Breaking:** `currencyJson` is internal, take a symbol with `CurrencyUtil.getSymbolForIsoCode("USD")`
+- **Breaking:** `StateController` and the `Internal...Scrollbar` functions of rows, lazy lists and lazy grids are internal,
+  use `RowScrollbar`, `LazyColumnScrollbar` and so on. `InternalColumnScrollbar` stays public
+- **Breaking:** the two buttons of a counter have an icon each: `reduceIcon = { ... }, increaseIcon = { ... }` instead of
+  `counterIcon = { ... }` in `BaseCounter`, `NumberCounterContainer` and `TimeCounterContainer`. In `BaseCounter`
+  `reduceButtonInteractionSource` belongs to the button that reduces and `increaseButtonInteractionSource` to the other
+  one, before they were swapped
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2
@@ -128,10 +134,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 ### Deprecated
 
 - `FileHelper.getVideDownloadFolderPath`, use `getVideoDownloadFolderPath`
-- `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake
 
 ### Removed
 
+- **Breaking:** `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake, call `ImageGallery` with your own
+  `thumbnailItem`; `TutorialUtils`, it had no public functions
 - **Breaking:** the artifacts `pdf` and `player`. If you need them, copy the code from
   [0.0.104](https://github.com/urlaunched-com/android-core/tree/0.0.104) (#155)
 

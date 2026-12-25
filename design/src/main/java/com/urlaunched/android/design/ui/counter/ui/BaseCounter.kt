@@ -24,14 +24,15 @@ fun BaseCounter(
     increaseButtonEnabled: Boolean,
     reduceButtonEnabled: Boolean,
     value: String,
-    increaseButtonInteractionSource: MutableInteractionSource,
     reduceButtonInteractionSource: MutableInteractionSource,
+    increaseButtonInteractionSource: MutableInteractionSource,
     containerEnabled: Boolean = true,
     error: String? = null,
     errorContainer: @Composable (() -> Unit)? = null,
     labelContainer: @Composable (() -> Unit)? = null,
     bottomLabelContainer: @Composable (() -> Unit)? = null,
-    counterIcon: @Composable () -> Unit,
+    reduceIcon: @Composable () -> Unit,
+    increaseIcon: @Composable () -> Unit,
     counterValueContainer: @Composable (value: String) -> Unit
 ) {
     Column(modifier = modifier) {
@@ -60,8 +61,8 @@ fun BaseCounter(
                 horizontalArrangement = Arrangement.Center
             ) {
                 CounterButton(
-                    interactionSource = increaseButtonInteractionSource,
-                    icon = counterIcon,
+                    interactionSource = reduceButtonInteractionSource,
+                    icon = reduceIcon,
                     enabled = reduceButtonEnabled && containerEnabled,
                     counterContainerSize = counterContainerSize
                 )
@@ -76,8 +77,8 @@ fun BaseCounter(
                 }
 
                 CounterButton(
-                    interactionSource = reduceButtonInteractionSource,
-                    icon = counterIcon,
+                    interactionSource = increaseButtonInteractionSource,
+                    icon = increaseIcon,
                     enabled = increaseButtonEnabled && containerEnabled,
                     counterContainerSize = counterContainerSize
                 )

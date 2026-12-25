@@ -34,7 +34,7 @@ fun LazyColumnScrollbar(
  * Use this variation if you want to place the scrollbar independently of the list position
  */
 @Composable
-fun InternalLazyColumnScrollbar(
+internal fun InternalLazyColumnScrollbar(
     state: LazyListState,
     modifier: Modifier = Modifier,
     settings: ScrollbarSettings = ScrollbarSettings.Default,

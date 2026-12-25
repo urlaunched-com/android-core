@@ -32,7 +32,8 @@ fun NumberCounterContainer(
     counterProperties: CounterProperties = CounterProperties(),
     labelContainer: (@Composable () -> Unit)? = null,
     bottomLabelContainer: (@Composable () -> Unit)? = null,
-    counterIcon: @Composable () -> Unit,
+    reduceIcon: @Composable () -> Unit,
+    increaseIcon: @Composable () -> Unit,
     counterContainerSize: Dp = Dimens.spacingExtraLarge,
     counterValueContainer: @Composable (value: String) -> Unit,
     errorContainer: (@Composable () -> Unit)? = null
@@ -68,21 +69,22 @@ fun NumberCounterContainer(
         increaseButtonEnabled = count < maxCount,
         reduceButtonEnabled = count > minCount,
         value = count.toString(),
-        increaseButtonInteractionSource = increaseButtonInteractionSource,
         reduceButtonInteractionSource = reduceButtonInteractionSource,
+        increaseButtonInteractionSource = increaseButtonInteractionSource,
         error = error,
         containerEnabled = enabled,
         bottomLabelContainer = bottomLabelContainer,
         labelContainer = labelContainer,
         counterValueContainer = counterValueContainer,
         counterContainerSize = counterContainerSize,
-        counterIcon = counterIcon,
+        reduceIcon = reduceIcon,
+        increaseIcon = increaseIcon,
         errorContainer = errorContainer
     )
 
     if (enabled) {
-        LaunchedEffect(increaseButtonInteractionSource) {
-            increaseButtonInteractionSource.interactions.collectLatest { interaction ->
+        LaunchedEffect(reduceButtonInteractionSource) {
+            reduceButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
                         if (currentCount > minCount) {
@@ -102,8 +104,8 @@ fun NumberCounterContainer(
             }
         }
 
-        LaunchedEffect(reduceButtonInteractionSource) {
-            reduceButtonInteractionSource.interactions.collectLatest { interaction ->
+        LaunchedEffect(increaseButtonInteractionSource) {
+            increaseButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
                         if (currentCount < maxCount) {
