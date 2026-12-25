@@ -1,0 +1,31 @@
+plugins {
+    id 'androidcore.android-library'
+}
+
+android {
+    namespace = 'com.urlaunched.android.appupdate'
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+}
+
+dependencies {
+    // Android
+    implementation libs.androidCoreDependencies.activity
+
+    // Kotlin
+    implementation(platform(libs.kotlinDependencies.bom))
+    implementation libs.kotlinDependencies.coroutines
+
+    // Google Play
+    implementation libs.playDependencies.appUpdate
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.robolectric
+}

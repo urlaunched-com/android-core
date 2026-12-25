@@ -1,25 +1,5 @@
-buildscript {
-    ext {
-        gradleDependencies = [
-                compileSdk: 35,
-                minSdk    : 26
-        ]
-    }
-
-    dependencies {
-        classpath libs.plugins.firebase.performance.get().toString()
-        classpath libs.plugins.aspect.get().toString()
-    }
-}
-
 plugins {
-    alias libs.plugins.android.application apply false
-    alias libs.plugins.android.library apply false
-    alias libs.plugins.kotlin.android apply false
-    alias libs.plugins.kotlin.jvm apply false
+    id 'androidcore.android-library' apply false
     alias libs.plugins.kotlin.serialization apply false
-    alias libs.plugins.mavenPublish apply false
-    alias libs.plugins.ktlint
-    alias libs.plugins.binaryCompatibilityValidator
     alias libs.plugins.compose.compiler apply false
 }

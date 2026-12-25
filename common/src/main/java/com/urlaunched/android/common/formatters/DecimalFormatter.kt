@@ -9,8 +9,6 @@ object DecimalFormatter {
     private const val THOUSANDS = "k"
     private const val MILLIONS = "M"
     private const val EMPTY_STRING = ""
-    private const val COMA = ","
-    private const val DOT = "."
     private const val ONE_HUNDRED = 100
     private const val ONE_THOUSANDS = 1000
     private const val ONE_MILLION = 1000000
@@ -31,7 +29,7 @@ object DecimalFormatter {
         DASH
     }
 
-    fun Int?.formatNumber(): String = NumberFormat.getInstance().format(this)
+    fun Int?.formatNumber(): String = if (this != null) NumberFormat.getInstance().format(this) else DASH
 
     fun Int?.toDollarCent(
         minimumFractionDigits: Int = DEFAULT_FRACTION_DIGITS,
@@ -70,13 +68,16 @@ object DecimalFormatter {
         )
     }
 
-    fun Double.dollarsToCent() = (this * 100).toLong()
+    // The product is often a bit less than the whole cent (19.99 * 100 = 1998.9999999999998), so it is rounded
+    fun Double.dollarsToCent(): Long = Math.round(this * ONE_HUNDRED)
 
     fun Long.dollarsToCent() = this * 100
 
     fun Long.centsToDollar() = (this / 100.0)
 
-    fun Float.toPercent() = (this * 100).toInt()
+    /** Fraction to percent: `0.25f` becomes `25`. The opposite of [percentToFraction]. */
+    fun Float.fractionToPercent() = (this * 100).toInt()
 
-    fun Int.toPercent(): Float = this / 100f
+    /** Percent to fraction: `25` becomes `0.25f`. The opposite of [fractionToPercent]. */
+    fun Int.percentToFraction(): Float = this / 100f
 }

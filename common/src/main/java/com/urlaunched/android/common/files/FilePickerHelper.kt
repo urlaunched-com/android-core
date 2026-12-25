@@ -6,7 +6,6 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.core.net.toUri
 import java.io.File
-import java.io.FileOutputStream
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -24,30 +23,35 @@ object FilePickerHelper {
 
     fun getVideoThumbnail(context: Context, uri: Uri, timeUs: Long = 0, outDir: File = context.cacheDir): File? {
         val retriever = MediaMetadataRetriever()
-        var thumbnailFile: File? = null
 
-        try {
+        return try {
             if (!outDir.exists()) {
                 outDir.mkdirs()
             }
 
             retriever.setDataSource(context, uri)
-            val frame = retriever.getFrameAtTime(timeUs)
-
-            val cacheDir = outDir
-            thumbnailFile =
-                File.createTempFile(THUMBNAIL_FILE_PREFIX, THUMBNAIL_FILE_SUFFIX, cacheDir)
-
-            val outputStream = FileOutputStream(thumbnailFile)
-            frame?.compress(Bitmap.CompressFormat.JPEG, 90, outputStream)
-            outputStream.close()
+            retriever.getFrameAtTime(timeUs)?.let { frame -> saveThumbnail(frame, outDir) }
         } catch (e: Exception) {
-            thumbnailFile?.delete()
+            null
         } finally {
             retriever.release()
         }
+    }
 
-        return thumbnailFile
+    private fun saveThumbnail(frame: Bitmap, outDir: File): File? {
+        val thumbnailFile = File.createTempFile(THUMBNAIL_FILE_PREFIX, THUMBNAIL_FILE_SUFFIX, outDir)
+        val isSaved = try {
+            thumbnailFile.outputStream().use { frame.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        } catch (e: Exception) {
+            false
+        }
+
+        return if (isSaved) {
+            thumbnailFile
+        } else {
+            thumbnailFile.delete()
+            null
+        }
     }
 
     fun getMediaDuration(file: File): Duration? {
@@ -69,34 +73,26 @@ object FilePickerHelper {
     }
 
     fun createFileFromUri(context: Context, uri: Uri): File? {
-        val fileName = getFileName(context, uri)
-        val fileExtension = '.' + fileName.substringAfter('.')
-        val cacheFile = FileHelper.createTempFile(context, fileExtension)
-
-        try {
+        return try {
+            // The provider of another app can refuse the name too
+            val extension = File(getFileName(context, uri)).extension
             context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                FileOutputStream(cacheFile).use { outputStream ->
-                    val buffer = ByteArray(4 * 1024)
-                    var bytesRead: Int
-                    while (inputStream.read(buffer).also { bytesRead = it } > 0) {
-                        outputStream.write(buffer, 0, bytesRead)
-                    }
-                    outputStream.flush()
+                FileHelper.createTempFile(context, if (extension.isEmpty()) "" else ".$extension").apply {
+                    copyFrom(inputStream)
                 }
             }
-            return cacheFile
         } catch (e: Exception) {
             e.printStackTrace()
-            return null
+            null
         }
     }
 
     fun getFileName(context: Context, uri: Uri): String {
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) {
-                val displayNameIndex = cursor.getColumnIndexOrThrow("_display_name")
+                val displayNameIndex = cursor.getColumnIndex("_display_name")
                 if (displayNameIndex != -1) {
-                    return cursor.getString(displayNameIndex)
+                    cursor.getString(displayNameIndex)?.let { return it }
                 }
             }
         }

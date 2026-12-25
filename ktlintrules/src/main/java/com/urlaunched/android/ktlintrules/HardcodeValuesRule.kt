@@ -11,11 +11,12 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 import utils.createMessage
+import utils.ruleAbout
 
 class HardcodeValuesRule :
     Rule(
         RuleId(CUSTOM_RULE_ID),
-        about = About()
+        about = ruleAbout
     ),
     RuleAutocorrectApproveHandler {
     override fun beforeVisitChildNodes(

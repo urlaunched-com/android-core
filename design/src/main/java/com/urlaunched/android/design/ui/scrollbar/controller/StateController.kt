@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 
 @Stable
-interface StateController<IndicatorValue> {
+internal interface StateController<IndicatorValue> {
     val thumbSizeNormalized: State<Float>
     val thumbOffsetNormalized: State<Float>
     val thumbIsInAction: State<Boolean>

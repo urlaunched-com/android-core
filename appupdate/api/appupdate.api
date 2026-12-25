@@ -1,0 +1,51 @@
+public final class com/urlaunched/android/appupdate/AvailableUpdate {
+	public final fun getInstalledVersion ()Ljava/lang/String;
+	public final fun getPriority ()I
+	public final fun getStalenessDays ()Ljava/lang/Integer;
+	public final fun getVersionCode ()I
+	public final fun isInstalledVersionBelow (Ljava/lang/String;)Z
+}
+
+public abstract interface class com/urlaunched/android/appupdate/InAppUpdateManager {
+	public abstract fun checkForUpdate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun completeUpdate ()V
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun postponeUpdate ()V
+	public abstract fun startUpdate (Landroidx/activity/result/ActivityResultLauncher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/urlaunched/android/appupdate/InAppUpdateManagerKt {
+	public static final fun createInAppUpdateManager-8Mi8wO0 (Landroid/content/Context;JLkotlin/jvm/functions/Function2;)Lcom/urlaunched/android/appupdate/InAppUpdateManager;
+}
+
+public abstract interface class com/urlaunched/android/appupdate/InAppUpdateState {
+}
+
+public final class com/urlaunched/android/appupdate/InAppUpdateState$Downloaded : com/urlaunched/android/appupdate/InAppUpdateState {
+	public static final field INSTANCE Lcom/urlaunched/android/appupdate/InAppUpdateState$Downloaded;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/appupdate/InAppUpdateState$None : com/urlaunched/android/appupdate/InAppUpdateState {
+	public static final field INSTANCE Lcom/urlaunched/android/appupdate/InAppUpdateState$None;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/appupdate/InAppUpdateState$Optional : com/urlaunched/android/appupdate/InAppUpdateState {
+	public static final field INSTANCE Lcom/urlaunched/android/appupdate/InAppUpdateState$Optional;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/appupdate/InAppUpdateState$Required : com/urlaunched/android/appupdate/InAppUpdateState {
+	public static final field INSTANCE Lcom/urlaunched/android/appupdate/InAppUpdateState$Required;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

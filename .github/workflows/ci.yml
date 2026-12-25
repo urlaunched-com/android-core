@@ -29,7 +29,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: gradle
 
       # Android modules are built and tested in the release variant only
@@ -43,7 +43,7 @@ jobs:
         run: ./gradlew --console=plain --continue ktlintCheck
 
       - name: Public API
-        run: ./gradlew --console=plain --continue apiCheck
+        run: ./gradlew --console=plain --continue checkKotlinAbi
 
       # Shows a broken publication before the tag is created
       - name: Publish to the local Maven repository

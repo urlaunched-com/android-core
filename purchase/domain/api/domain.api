@@ -35,6 +35,7 @@ public abstract interface class com/urlaunched/android/purchase/domain/repositor
 	public abstract fun getPurchaseCompleted ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun getUserPurchases (Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun makePurchase (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun makePurchase$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun refreshPurchases (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

@@ -6,6 +6,7 @@ import com.urlaunched.android.cdn.models.presentation.CdnConfig
 import com.urlaunched.android.cdn.models.presentation.image.transform.Edits
 import com.urlaunched.android.cdn.models.presentation.image.transform.TransformData
 import com.urlaunched.android.cdn.models.presentation.utils.SensitiveApi
+import com.urlaunched.android.cdn.models.presentation.utils.isInBucket
 import com.urlaunched.android.cdn.models.presentation.utils.toBase64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -21,13 +22,9 @@ sealed class CdnImagePresentationModel {
         private val cdnRawLink: String,
         private val cdnConfig: CdnConfig
     ) : CdnImagePresentationModel() {
-        private val bucket = cdnRawLink
-            .substringAfter("://")
-            .substringBefore('.')
+        private val bucket = toDomainModel().bucket
 
-        private val objectKey = cdnRawLink
-            .substringAfter("://")
-            .substringAfter('/')
+        private val objectKey = toDomainModel().objectKey
 
         @SensitiveApi
         fun originalLink(): String = "${cdnConfig.publicMediaCdn}/$objectKey"
@@ -68,14 +65,19 @@ sealed class CdnImagePresentationModel {
     }
 }
 
-fun CdnDomainModel.toCdnPublicImagePresentationModel(cdnConfig: CdnConfig): CdnImagePresentationModel.Public =
-    CdnImagePresentationModel.Public(
-        id = id,
-        cdnRawLink = cdnRawLink,
-        sizeKb = sizeKb,
-        mediaType = mediaType,
-        cdnConfig = cdnConfig
-    )
+/** An image of the private bucket is [CdnImagePresentationModel.Private]. Without a private bucket all are public. */
+fun CdnDomainModel.toCdnImagePresentationModel(cdnConfig: CdnConfig): CdnImagePresentationModel =
+    if (cdnConfig.privateBucket.isNotBlank() && cdnRawLink.isInBucket(cdnConfig.privateBucket)) {
+        toCdnPrivateImagePresentationModel(cdnConfig)
+    } else {
+        CdnImagePresentationModel.Public(
+            id = id,
+            cdnRawLink = cdnRawLink,
+            sizeKb = sizeKb,
+            mediaType = mediaType,
+            cdnConfig = cdnConfig
+        )
+    }
 
 fun CdnDomainModel.toCdnPrivateImagePresentationModel(cdnConfig: CdnConfig): CdnImagePresentationModel.Private =
     CdnImagePresentationModel.Private(

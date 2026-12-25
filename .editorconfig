@@ -953,6 +953,11 @@ ktlint_standard_function-naming = disabled
 ktlint_standard_max-line-length = disabled
 ktlint_standard_binary-expression-wrapping = disabled
 ktlint_standard_class-signature = disabled
+# New or stricter since ktlint 1.0, they would only move lines of the existing code
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_expression-operand-wrapping = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_function-signature = disabled
 
 [{*.markdown,*.md}]
 ij_markdown_force_one_space_after_blockquote_symbol = true

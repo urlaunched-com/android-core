@@ -34,7 +34,7 @@ fun LazyHorizontalGridScrollbar(
  * Use this variation if you want to place the scrollbar independently of the list position
  */
 @Composable
-fun InternalLazyHorizontalGridScrollbar(
+internal fun InternalLazyHorizontalGridScrollbar(
     state: LazyGridState,
     modifier: Modifier = Modifier,
     settings: ScrollbarSettings = ScrollbarSettings.Default,

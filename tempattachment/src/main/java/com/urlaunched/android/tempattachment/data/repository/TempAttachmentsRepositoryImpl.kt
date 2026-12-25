@@ -12,6 +12,8 @@ import com.urlaunched.android.network.utils.executeOkhttpRequest
 import com.urlaunched.android.tempattachment.data.remote.datasource.TempAttachmentsRemoteDataSource
 import com.urlaunched.android.tempattachment.domain.repository.TempAttachmentsRepository
 import com.urlaunched.android.tempattachment.models.remote.toDomainModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -34,7 +36,7 @@ class TempAttachmentsRepositoryImpl(
         mediaType: MediaType,
         file: File,
         presignedUrl: String
-    ): Response<Unit> {
+    ): Response<Unit> = wrapResponseFlatten {
         val requestBody = file.asRequestBody(mediaType.mimeType.toMediaTypeOrNull())
 
         val request = Request.Builder()
@@ -42,7 +44,7 @@ class TempAttachmentsRepositoryImpl(
             .put(requestBody)
             .build()
 
-        return executeOkhttpRequest { okHttpClient.newCall(request) }
+        executeOkhttpRequest { okHttpClient.newCall(request) }
     }
 
     override suspend fun uploadFileToPresignedUrl(
@@ -69,13 +71,14 @@ class TempAttachmentsRepositoryImpl(
         presignedUrl: String,
         compress: Int
     ): Response<Unit> = wrapResponseFlatten {
-        val format = Bitmap.CompressFormat.JPEG
+        val (format, contentType) = mediaType.toCompressFormatAndContentType()
         val stream = ByteArrayOutputStream()
-        bitmap.compress(format, compress, stream)
+        val isCompressed = withContext(Dispatchers.Default) { bitmap.compress(format, compress, stream) }
+        check(isCompressed) { "The bitmap can't be compressed" }
 
         val requestBody = stream
             .toByteArray()
-            .toRequestBody(mediaType.mimeType.toMediaTypeOrNull())
+            .toRequestBody(contentType.toMediaTypeOrNull())
 
         val request = Request.Builder()
             .url(presignedUrl)
@@ -83,5 +86,13 @@ class TempAttachmentsRepositoryImpl(
             .build()
 
         executeOkhttpRequest { okHttpClient.newCall(request) }
+    }
+
+    // The content has to match its declared type, and a bitmap can be written only in these formats
+    @Suppress("DEPRECATION")
+    private fun MediaType.toCompressFormatAndContentType() = when (mimeType.lowercase()) {
+        "image/png" -> Bitmap.CompressFormat.PNG to "image/png"
+        "image/webp" -> Bitmap.CompressFormat.WEBP to "image/webp"
+        else -> Bitmap.CompressFormat.JPEG to "image/jpeg"
     }
 }

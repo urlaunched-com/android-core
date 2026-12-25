@@ -46,9 +46,7 @@ class ConnectivityManagerNetworkMonitor(private val context: Context) : NetworkM
             .build()
         connectivityManager.registerNetworkCallback(request, callback)
 
-        /**
-         * Sends the latest connectivity status to the underlying channel.
-         */
+        // Sends the latest connectivity status to the underlying channel
         channel.trySend(connectivityManager.isCurrentlyConnected())
 
         awaitClose {

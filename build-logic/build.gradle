@@ -1,0 +1,20 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+
+sourceSets {
+    main {
+        // :logger:aspect is woven with the plugin that apps use. A project can't apply a plugin of its own build
+        java.srcDir "../logger/plugin/src/main/java"
+        resources.srcDir "../logger/plugin/src/main/resources"
+    }
+}
+
+dependencies {
+    implementation libs.gradlePlugins.android
+    implementation libs.gradlePlugins.kotlin
+    implementation libs.gradlePlugins.ktlint
+    implementation libs.gradlePlugins.mavenPublish
+    compileOnly libs.aspectjtools
+}

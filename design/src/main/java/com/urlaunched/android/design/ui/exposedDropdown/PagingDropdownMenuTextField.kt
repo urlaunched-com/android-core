@@ -79,6 +79,11 @@ fun <T : Any> PagingDropdownMenuTextField(
             }
         }
 
+        LaunchedEffect(expanded) {
+            // Starts a failed load again, does nothing without an error
+            if (expanded) pagingState.pagingItems.retry()
+        }
+
         CustomDropdownMenuTextField(
             modifier = modifier,
             menuModifier = menuModifier,
@@ -103,8 +108,9 @@ fun <T : Any> PagingDropdownMenuTextField(
                 PagingColumn(
                     modifier = Modifier.heightIn(max = maxHeight),
                     state = lazyListState,
-                    pagingDataFlow = pagingDataFlow,
-                    showSnackbar = showSnackbar,
+                    pagingItems = pagingState.pagingItems,
+                    // The container around the menu already shows the errors
+                    showSnackbar = {},
                     horizontalAlignment = Alignment.CenterHorizontally,
                     placeholderItem = placeholderItem,
                     placeholderItemsNum = shimmersCount,

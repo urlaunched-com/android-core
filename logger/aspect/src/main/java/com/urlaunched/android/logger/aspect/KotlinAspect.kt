@@ -14,6 +14,7 @@ import org.aspectj.lang.annotation.Around
 import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.annotation.Before
 import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
 import kotlin.coroutines.intrinsics.intercepted
 import kotlin.coroutines.jvm.internal.CoroutineStackFrame
 
@@ -41,15 +42,19 @@ class KotlinAspect {
         val args = joinPoint.args
         val continuation = args.last() as Continuation<Any?>
 
-        if (!continuation.isResumedBy(joinPoint)) {
-            args[args.lastIndex] = LoggingContinuation(
-                continuation = continuation,
-                joinPoint = joinPoint.staticPart,
-                message = joinPoint.toLogMessage()
-            )
-        }
+        if (continuation.isResumedBy(joinPoint)) return joinPoint.proceed(args)
 
-        return joinPoint.proceed(args)
+        val message = joinPoint.toLogMessage()
+        args[args.lastIndex] = LoggingContinuation(
+            continuation = continuation,
+            joinPoint = joinPoint.staticPart,
+            message = message
+        )
+
+        // A use case that finishes without a suspension returns its result and does not resume the continuation
+        return joinPoint.proceed(args).also { result ->
+            if (result !== COROUTINE_SUSPENDED) logResponse(message, result)
+        }
     }
 
     // After every suspension the compiled use case calls itself with its own continuation.
@@ -115,15 +120,7 @@ class KotlinAspect {
         override fun getStackTraceElement(): StackTraceElement? = null
 
         override fun resumeWith(result: Result<Any?>) {
-            when (val response = result.getOrNull()) {
-                is Response.Success<*> -> {
-                    Firebase.crashlytics.log("$message $SUCCESS_RESULT")
-                }
-
-                is Response.Error<*> -> {
-                    Firebase.crashlytics.log("$message ${ERROR.format(response.error.code)}")
-                }
-            }
+            logResponse(message, result.getOrNull())
 
             // The use case can finish on any thread, the caller has to continue on its own dispatcher
             continuation.intercepted().resumeWith(result)
@@ -135,3 +132,15 @@ class KotlinAspect {
 const val SUCCESS = "Success: %s"
 const val ERROR = "Error: %s"
 private const val SUCCESS_RESULT = "Success"
+
+private fun logResponse(message: String, response: Any?) {
+    when (response) {
+        is Response.Success<*> -> {
+            Firebase.crashlytics.log("$message $SUCCESS_RESULT")
+        }
+
+        is Response.Error<*> -> {
+            Firebase.crashlytics.log("$message ${ERROR.format(response.error.code)}")
+        }
+    }
+}

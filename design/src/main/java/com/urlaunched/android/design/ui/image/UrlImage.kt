@@ -27,6 +27,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import coil3.imageLoader
+import coil3.request.NullRequestDataException
 import coil3.request.SuccessResult
 import com.urlaunched.android.cdn.models.presentation.image.CdnImage2PresentationModel
 import com.urlaunched.android.cdn.models.presentation.image.CdnImagePresentationModel
@@ -34,8 +35,17 @@ import com.urlaunched.android.cdn.models.presentation.image.transform.Edits
 import com.urlaunched.android.cdn.models.presentation.image.transform.Resize
 import com.urlaunched.android.cdn.models.presentation.image.transform.ResizeMode
 import com.urlaunched.android.cdn.models.presentation.utils.SensitiveApi
-import kotlin.math.roundToInt
 
+object UrlImageDefaults {
+    /** Larger than the screen of a phone or a tablet, and still drawn as one texture by old devices. */
+    val MaxCdnImageSize = IntSize(width = 4096, height = 4096)
+}
+
+/**
+ * @param maxCdnImageSize the largest size in pixels that is requested from the CDN for a CDN model; a larger view gets an
+ * image of the same ratio within this size
+ * @param onError is called when the image is not loaded, also for a null [model]
+ */
 @Composable
 fun UrlImage(
     modifier: Modifier = Modifier,
@@ -52,6 +62,7 @@ fun UrlImage(
     imageLoader: ImageLoader = LocalContext.current.imageLoader,
     cdnScaleFactor: Float = 1f,
     onSuccess: (result: SuccessResult) -> Unit = {},
+    maxCdnImageSize: IntSize = UrlImageDefaults.MaxCdnImageSize,
     onError: () -> Unit = {}
 ) {
     val density = LocalDensity.current
@@ -65,7 +76,7 @@ fun UrlImage(
         )
     }
 
-    val link by remember(model, imageSize, cdnScaleFactor, cdnScale) {
+    val link by remember(model, imageSize, cdnScaleFactor, cdnScale, maxCdnImageSize) {
         derivedStateOf {
             when (model) {
                 is CdnImagePresentationModel.Public -> {
@@ -76,7 +87,8 @@ fun UrlImage(
                                     resize = getResizeMode(
                                         scale = cdnScale,
                                         imageSize = imageSize,
-                                        cdnScaleFactor = cdnScaleFactor.coerceAtLeast(0.1f)
+                                        cdnScaleFactor = cdnScaleFactor.coerceAtLeast(MIN_CDN_SCALE_FACTOR),
+                                        maxImageSize = maxCdnImageSize
                                     )
                                 )
                             )
@@ -92,9 +104,13 @@ fun UrlImage(
                 is CdnImage2PresentationModel -> {
                     if (imageSize != IntSize.Zero) {
                         if (cdnScale != ContentScale.None) {
+                            val cdnImageSize = imageSize.toCdnImageSize(
+                                scaleFactor = cdnScaleFactor.coerceAtLeast(MIN_CDN_SCALE_FACTOR),
+                                maxSize = maxCdnImageSize
+                            )
                             model.resizedLink(
-                                widthPx = (imageSize.width * cdnScaleFactor.coerceAtLeast(0.1f)).roundToInt(),
-                                heightPx = (imageSize.height * cdnScaleFactor.coerceAtLeast(0.1f)).roundToInt()
+                                widthPx = cdnImageSize.width,
+                                heightPx = cdnImageSize.height
                             )
                         } else {
                             @OptIn(SensitiveApi::class)
@@ -129,6 +145,7 @@ fun UrlImage(
         imageLoader = imageLoader
     ) {
         val state by painter.state.collectAsStateWithLifecycle()
+        val isError = state.isError(model)
 
         LaunchedEffect(state) {
             when (state) {
@@ -137,7 +154,7 @@ fun UrlImage(
                 }
 
                 is AsyncImagePainter.State.Error -> {
-                    onError()
+                    if (isError) onError()
                 }
 
                 else -> {
@@ -155,11 +172,11 @@ fun UrlImage(
                 )
             }
 
-            state is AsyncImagePainter.State.Error -> {
+            isError -> {
                 errorPlaceholder()
             }
 
-            state is AsyncImagePainter.State.Loading -> {
+            state is AsyncImagePainter.State.Loading || state is AsyncImagePainter.State.Error -> {
                 placeholder()
             }
 
@@ -170,28 +187,54 @@ fun UrlImage(
     }
 }
 
-private fun getResizeMode(scale: ContentScale, imageSize: IntSize, cdnScaleFactor: Float) = Resize(
-    width = if (scale != ContentScale.FillHeight) (imageSize.width * cdnScaleFactor).roundToInt() else null,
-    height = if (scale != ContentScale.FillWidth) (imageSize.height * cdnScaleFactor).roundToInt() else null,
-    resizeMode = when (scale) {
-        ContentScale.Inside -> {
-            ResizeMode.INSIDE
-        }
+private const val MIN_CDN_SCALE_FACTOR = 0.1f
 
-        ContentScale.Fit -> {
-            ResizeMode.INSIDE
-        }
+// A CDN model has no link until the image is measured: Coil reports the missing link as an error, it is still loading
+private fun AsyncImagePainter.State.isError(model: Any?) = this is AsyncImagePainter.State.Error &&
+    (model == null || result.throwable !is NullRequestDataException)
 
-        ContentScale.FillBounds -> {
-            ResizeMode.FILL
-        }
+private fun getResizeMode(
+    scale: ContentScale,
+    imageSize: IntSize,
+    cdnScaleFactor: Float,
+    maxImageSize: IntSize
+): Resize {
+    val isWidthRequested = scale != ContentScale.FillHeight
+    val isHeightRequested = scale != ContentScale.FillWidth
+    // A side that is not requested does not limit the other one
+    val cdnImageSize = imageSize.toCdnImageSize(
+        scaleFactor = cdnScaleFactor,
+        maxSize = IntSize(
+            width = if (isWidthRequested) maxImageSize.width else Int.MAX_VALUE,
+            height = if (isHeightRequested) maxImageSize.height else Int.MAX_VALUE
+        )
+    )
 
-        ContentScale.None -> {
-            null
-        }
+    return Resize(
+        width = if (isWidthRequested) cdnImageSize.width else null,
+        height = if (isHeightRequested) cdnImageSize.height else null,
+        resizeMode = scale.toResizeMode()
+    )
+}
 
-        else -> {
-            ResizeMode.COVER
-        }
+private fun ContentScale.toResizeMode() = when (this) {
+    ContentScale.Inside -> {
+        ResizeMode.INSIDE
     }
-)
+
+    ContentScale.Fit -> {
+        ResizeMode.INSIDE
+    }
+
+    ContentScale.FillBounds -> {
+        ResizeMode.FILL
+    }
+
+    ContentScale.None -> {
+        null
+    }
+
+    else -> {
+        ResizeMode.COVER
+    }
+}

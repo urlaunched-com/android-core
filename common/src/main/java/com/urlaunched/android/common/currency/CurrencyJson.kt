@@ -1,6 +1,6 @@
 package com.urlaunched.android.common.currency
 
-val currencyJson = """
+internal val currencyJson: String = """
     {
     "AED": {
     "name": "United Arab Emirates Dirham",

@@ -1,22 +1,32 @@
 package com.urlaunched.android.common.socket.socketmanager
 
 import com.urlaunched.android.common.socket.ActionCableSocketEventMessage
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SocketManagerTest {
@@ -159,14 +169,70 @@ class SocketManagerTest {
         assertEquals(listOf(ActionCableSocketEventMessage.Message(CHANNEL, "new")), events)
     }
 
-    private fun TestScope.createSocketManager() = SocketManager<String, String>(
-        pagingDataFlow = emptyFlow(),
-        mapper = { it },
-        itemId = { it.hashCode().toLong() },
-        itemCreatedAt = { null },
-        scope = backgroundScope,
-        coroutineDispatcher = StandardTestDispatcher(testScheduler)
-    )
+    @Test
+    fun `cancel from the first event stops the subscription`() = runTest {
+        val socketManager = createSocketManager(UnconfinedTestDispatcher(testScheduler))
+        var isSubscribed = false
+
+        socketManager.subscribeUpdatesFromRemote(
+            socketFlow {
+                isSubscribed = true
+                try {
+                    emit(ActionCableSocketEventMessage.Message(CHANNEL, "first"))
+                    awaitCancellation()
+                } finally {
+                    isSubscribed = false
+                }
+            },
+            onEvent = { socketManager.cancel() }
+        )
+
+        assertEquals(1, subscriptionTimes.size)
+        assertFalse(isSubscribed)
+    }
+
+    @Test
+    fun `only the last of parallel subscriptions stays`() {
+        val subscriptions = AtomicInteger()
+        val scope = CoroutineScope(Dispatchers.Default)
+        val socketManager = createSocketManager(scope, Dispatchers.Default)
+        val socketFlow = flow<ActionCableSocketEventMessage<String>> {
+            subscriptions.incrementAndGet()
+            try {
+                awaitCancellation()
+            } finally {
+                subscriptions.decrementAndGet()
+            }
+        }
+
+        List(8) {
+            thread { repeat(500) { socketManager.subscribeUpdatesFromRemote(socketFlow, onEvent = {}) } }
+        }.forEach(Thread::join)
+        runBlocking {
+            withTimeoutOrNull(5_000) {
+                while (subscriptions.get() != 1) delay(10)
+                // The started ones may still be on their way
+                delay(100)
+            }
+        }
+
+        assertEquals(1, subscriptions.get())
+        scope.cancel()
+    }
+
+    private fun TestScope.createSocketManager(
+        coroutineDispatcher: CoroutineDispatcher = StandardTestDispatcher(testScheduler)
+    ) = createSocketManager(backgroundScope, coroutineDispatcher)
+
+    private fun createSocketManager(scope: CoroutineScope, coroutineDispatcher: CoroutineDispatcher) =
+        SocketManager<String, String>(
+            pagingDataFlow = emptyFlow(),
+            mapper = { it },
+            itemId = { it.hashCode().toLong() },
+            itemCreatedAt = { null },
+            scope = scope,
+            coroutineDispatcher = coroutineDispatcher
+        )
 
     private fun TestScope.failingFlow() = socketFlow { emit(ActionCableSocketEventMessage.Error(null)) }
 

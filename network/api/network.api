@@ -41,6 +41,7 @@ public final class com/urlaunched/android/network/retrofit/RetrofitInitializer {
 
 public final class com/urlaunched/android/network/sockets/ActionCableSocket {
 	public static final field Companion Lcom/urlaunched/android/network/sockets/ActionCableSocket$Companion;
+	public final fun close ()V
 	public final fun subscribeToChannel (Ljava/lang/String;Ljava/util/Map;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun subscribeToChannel$default (Lcom/urlaunched/android/network/sockets/ActionCableSocket;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
@@ -50,8 +51,8 @@ public final class com/urlaunched/android/network/sockets/ActionCableSocket$Comp
 
 public final class com/urlaunched/android/network/sockets/ActionCableSocketInitializer {
 	public static final field INSTANCE Lcom/urlaunched/android/network/sockets/ActionCableSocketInitializer;
-	public final fun createGeneralActionCableSocket (ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lokhttp3/OkHttpClient;)Lcom/urlaunched/android/network/sockets/ActionCableSocket;
-	public static synthetic fun createGeneralActionCableSocket$default (Lcom/urlaunched/android/network/sockets/ActionCableSocketInitializer;ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Lcom/urlaunched/android/network/sockets/ActionCableSocket;
+	public final fun createGeneralActionCableSocket (ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lokhttp3/OkHttpClient;Lkotlin/jvm/functions/Function1;J)Lcom/urlaunched/android/network/sockets/ActionCableSocket;
+	public static synthetic fun createGeneralActionCableSocket$default (Lcom/urlaunched/android/network/sockets/ActionCableSocketInitializer;ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lokhttp3/OkHttpClient;Lkotlin/jvm/functions/Function1;JILjava/lang/Object;)Lcom/urlaunched/android/network/sockets/ActionCableSocket;
 }
 
 public final class com/urlaunched/android/network/sockets/ActionCableStaleConnectionException : java/lang/Exception {
@@ -71,11 +72,14 @@ public final class com/urlaunched/android/network/utils/AuthTokenWithResponseCod
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/urlaunched/android/network/utils/CallExtensionsKt {
+	public static final fun executeCancellable (Lokhttp3/Call;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/urlaunched/android/network/utils/ExecuteRequestKt {
 	public static final fun executeOkhttpRequest (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun executeRequest (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun executeRequestAndGetAuthToken (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun executeRequestNullable (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun getNetworkJson ()Lkotlinx/serialization/json/Json;
 }
 

@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContract
 class PickMultipleFilesContract : ActivityResultContract<MediaType, List<Uri>>() {
     override fun createIntent(context: Context, input: MediaType): Intent {
         return Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
             type = input.mimeType
             if (input.extraMimeTypes.isNotEmpty()) {
                 putExtra(

@@ -3,15 +3,12 @@ package com.urlaunched.android.design.ui.paging
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,15 +48,10 @@ fun <T : Any> PagingColumn(
     endItems: (LazyListScope.(pagingState: PagingState<T>) -> Unit)? = null,
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
     prependIndicator: (@Composable LazyItemScope.() -> Unit)? = appendIndicator
 ) {
@@ -116,15 +108,10 @@ fun <T : Any> PagingColumn(
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
     prependIndicator: (@Composable LazyItemScope.() -> Unit)? = appendIndicator
 ) {
@@ -169,7 +156,7 @@ fun <T : Any> PagingColumn(
     flingBehavior: FlingBehavior = ScrollableDefaults.flingBehavior(),
     userScrollEnabled: Boolean = true,
     placeholderItemsNum: Int = DEFAULT_PLACEHOLDER_ITEMS_NUM,
-    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
     defaultIndicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     showSnackbar: suspend (message: String) -> Unit,
     placeholderItem: @Composable LazyItemScope.(index: Int) -> Unit,
@@ -181,7 +168,7 @@ fun <T : Any> PagingColumn(
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
@@ -206,26 +193,26 @@ fun <T : Any> PagingColumn(
 
             when {
                 pagingState.isNoItems -> {
-                    item {
+                    item(key = PagingItemKeys.NO_ITEMS) {
                         noItemsPlaceholder()
                     }
                 }
 
                 pagingState.isLoading -> {
-                    items(placeholderItemsNum) { index ->
+                    items(count = placeholderItemsNum, key = PagingItemKeys::placeholder) { index ->
                         placeholderItem(index)
                     }
                 }
 
                 pagingState.isLoadingError -> {
-                    item {
+                    item(key = PagingItemKeys.ERROR) {
                         onLoadingError(pagingState)
                     }
                 }
 
                 else -> {
                     if (pagingState.isPrependLoading && prependIndicator != null) {
-                        item {
+                        item(key = PagingItemKeys.PREPEND) {
                             prependIndicator()
                         }
                     }
@@ -245,7 +232,7 @@ fun <T : Any> PagingColumn(
                     }
 
                     if (pagingState.isAppendLoading && appendIndicator != null) {
-                        item {
+                        item(key = PagingItemKeys.APPEND) {
                             appendIndicator()
                         }
                     }

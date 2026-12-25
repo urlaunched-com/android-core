@@ -2,14 +2,15 @@ package com.urlaunched.android.common.files
 
 import android.content.Context
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.IOException
 
 object FileHelper {
     private const val TEMP_FILE_PREFIX = "temp_"
     private const val CAMERA_PICKER_CACHE_FOLDER = "image_pick"
     private const val VIDEO_DOWNLOAD_FOLDER = "video_download"
+
+    // The names given by createTempFile and DownloadImageHelper begin with the prefix and a long random number
+    private val tempFileName = Regex("^$TEMP_FILE_PREFIX(cached_image)?\\d{10}")
 
     fun deleteFileByName(context: Context, directory: String, name: String): Boolean =
         deleteFileByName(filesDir = context.filesDir, directory = directory, name = name)
@@ -39,10 +40,7 @@ object FileHelper {
         if (dir.exists() && dir.isDirectory) {
             val files = dir.listFiles()
             if (files != null) {
-                for (file in files) {
-                    file.delete()
-                }
-                return true
+                return files.count { !it.delete() } == 0
             }
         }
         return false
@@ -62,7 +60,7 @@ object FileHelper {
 
     fun deleteTempFilesFromCache(context: Context) {
         val cacheDir = context.cacheDir
-        val tempFiles = cacheDir.listFiles { _, name -> name.contains(TEMP_FILE_PREFIX) }
+        val tempFiles = cacheDir.listFiles { file -> file.isFile && file.name.contains(tempFileName) }
 
         if (tempFiles != null) {
             for (file in tempFiles) {
@@ -77,16 +75,19 @@ object FileHelper {
     fun createTempCameraPickFile(context: Context, fileExtension: String): File {
         val pickDir = File(context.cacheDir, CAMERA_PICKER_CACHE_FOLDER)
         if (!pickDir.exists()) {
-            pickDir.mkdir()
+            pickDir.mkdirs()
         }
 
         return File.createTempFile(TEMP_FILE_PREFIX, fileExtension, pickDir)
     }
 
-    fun getVideDownloadFolderPath(context: Context): String {
+    @Deprecated("Misspelled name", ReplaceWith("getVideoDownloadFolderPath(context)"))
+    fun getVideDownloadFolderPath(context: Context): String = getVideoDownloadFolderPath(context)
+
+    fun getVideoDownloadFolderPath(context: Context): String {
         val file = File(context.cacheDir, VIDEO_DOWNLOAD_FOLDER)
         if (!file.exists()) {
-            file.mkdir()
+            file.mkdirs()
         }
         return file.absolutePath
     }
@@ -101,26 +102,17 @@ object FileHelper {
         val sourceFile = File(path)
 
         val timeStamp = System.currentTimeMillis()
-        val fileName = "$filePrefix${"_"}$timeStamp$fileExtension"
-        val destinationFile = File(outputDir, fileName)
-
-        val inputStream = FileInputStream(sourceFile)
-        val outputStream = FileOutputStream(destinationFile)
+        val destinationFile = File(outputDir, "${filePrefix}_$timeStamp$fileExtension")
 
         try {
-            val buffer = ByteArray(10 * 1024 * 1000)
-            var length: Int
-            while (inputStream.read(buffer).also { length = it } > 0) {
-                outputStream.write(buffer, 0, length)
-            }
-
-            sourceFile.delete()
-            onSuccess()
+            outputDir.mkdirs()
+            sourceFile.inputStream().use { destinationFile.copyFrom(it) }
         } catch (e: IOException) {
             e.printStackTrace()
-        } finally {
-            inputStream.close()
-            outputStream.close()
+            return
         }
+
+        sourceFile.delete()
+        onSuccess()
     }
 }

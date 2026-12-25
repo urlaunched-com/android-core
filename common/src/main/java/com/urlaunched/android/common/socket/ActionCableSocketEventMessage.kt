@@ -1,5 +1,7 @@
 package com.urlaunched.android.common.socket
 
+import kotlinx.coroutines.CancellationException
+
 sealed class ActionCableSocketEventMessage<T> {
     class Connected<T> : ActionCableSocketEventMessage<T>()
     data class Disconnected<T>(val reason: String?) : ActionCableSocketEventMessage<T>()
@@ -29,6 +31,8 @@ fun <T : Any, R : Any> ActionCableSocketEventMessage<T>.map(convert: (T?) -> R?)
                 identifier = identifier
             )
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         ActionCableSocketEventMessage.Error(error = e)
     }

@@ -184,17 +184,6 @@ internal fun SliderColors.tickColor(enabled: Boolean, active: Boolean): Color = 
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-internal val SliderState.coercedValueAsFraction
-    get() = calcFraction(
-        valueRange.start,
-        valueRange.endInclusive,
-        value.coerceIn(valueRange.start, valueRange.endInclusive)
-    )
-
-private fun calcFraction(a: Float, b: Float, pos: Float) =
-    (if (b - a == 0f) 0f else (pos - a) / (b - a)).coerceIn(0f, 1f)
-
-@OptIn(ExperimentalMaterial3Api::class)
 internal val SliderState.tickFractions: FloatArray
     get() = stepsToTickFractions(steps)
 

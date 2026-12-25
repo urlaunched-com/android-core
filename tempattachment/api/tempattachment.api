@@ -26,6 +26,7 @@ public final class com/urlaunched/android/tempattachment/data/repository/TempAtt
 public abstract interface class com/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository {
 	public abstract fun getPresignedAndPublicUrl (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun uploadBitmapToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun uploadBitmapToPresignedUrl$default (Lcom/urlaunched/android/tempattachment/domain/repository/TempAttachmentsRepository;Lcom/urlaunched/android/common/files/MediaType;Landroid/graphics/Bitmap;Ljava/lang/String;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Landroid/net/Uri;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun uploadFileToPresignedUrl (Lcom/urlaunched/android/common/files/MediaType;Ljava/io/File;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -90,7 +91,7 @@ public final class com/urlaunched/android/tempattachment/models/remote/TempAttac
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;
@@ -98,6 +99,7 @@ public synthetic class com/urlaunched/android/tempattachment/models/remote/TempA
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsParamsRemoteModel$Companion {
@@ -118,7 +120,7 @@ public final class com/urlaunched/android/tempattachment/models/remote/TempAttac
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;
@@ -126,6 +128,7 @@ public synthetic class com/urlaunched/android/tempattachment/models/remote/TempA
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsRemoteModel$Companion {
@@ -148,7 +151,7 @@ public final class com/urlaunched/android/tempattachment/models/remote/TempAttac
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;
@@ -156,6 +159,7 @@ public synthetic class com/urlaunched/android/tempattachment/models/remote/TempA
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/tempattachment/models/remote/TempAttachmentsWrapperRemoteModel$Companion {

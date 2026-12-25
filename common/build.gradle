@@ -1,57 +1,33 @@
-import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
-
 plugins {
+    id 'androidcore.android-library'
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.mavenPublish)
 }
 
 android {
-    namespace 'com.urlaunched.android.common'
-    compileSdk gradleDependencies.compileSdk
+    namespace = 'com.urlaunched.android.common'
 
-    defaultConfig {
-        minSdk gradleDependencies.minSdk
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles "consumer-rules.pro"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
         }
     }
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = '17'
-        javaParameters = true
-    }
-
     buildFeatures {
-        compose true
+        compose = true
     }
+}
 
-    mavenPublishing {
-        // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
-        // the first parameter represents whether to publish a sources jar
-        // the second whether to publish a javadoc jar
-        configure(new AndroidSingleVariantLibrary("release", true, false))
+kotlin {
+    compilerOptions {
+        javaParameters = true
     }
 }
 
 dependencies {
     // Android
     implementation libs.androidCoreDependencies.core
+    // The crop activity of uCrop needs AppCompat but does not declare it
     implementation libs.androidCoreDependencies.appcompat
     implementation libs.androidCoreDependencies.lifecycle
 
@@ -63,14 +39,11 @@ dependencies {
     // Jetpack Compose
     implementation libs.composeDependencies.composeActivity
     implementation libs.composeDependencies.composeUi
-    implementation libs.composeDependencies.composePreview
-    implementation libs.composeDependencies.composeMaterial3
-    implementation libs.composeDependencies.composeMaterial2
     implementation libs.composeDependencies.composeNavigation
-    implementation libs.composeDependencies.composeConstraintLayout
+    implementation libs.composeDependencies.composeMaterialNavigation
+    // Apps may still have its navigator for bottom sheets
+    implementation libs.composeAccompanist.navigation
     implementation libs.composeDependencies.lifecycleRuntime
-    debugImplementation libs.composeDependencies.composeUiTooling
-    debugImplementation libs.composeDependencies.composeUiTestManifest
 
     // Firebase
     implementation platform(libs.firebaseDependencies.bom)
@@ -79,14 +52,12 @@ dependencies {
 
     // Paging
     implementation libs.pagingDependencies.core
-    implementation libs.pagingDependencies.compose
 
     // Coil
     implementation libs.composeCoil.core
 
     // Data store
     implementation libs.datastoreDependencies.datastoreCore
-    implementation libs.datastoreDependencies.datastore
 
     // Browser
     implementation libs.browserDependencies.core
@@ -98,14 +69,11 @@ dependencies {
     implementation libs.roomDependencies.room
     implementation libs.roomDependencies.ktx
 
-    // Accompanist
-    implementation libs.composeAccompanist.navigation
-
-    // Kotlin reflect
-    implementation libs.kotlin.reflect
-
     // Test
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.mockk
+    testImplementation libs.testDependencies.robolectric
+    testImplementation libs.testDependencies.compose
+    testImplementation libs.composeDependencies.composeUiTestManifest
 }

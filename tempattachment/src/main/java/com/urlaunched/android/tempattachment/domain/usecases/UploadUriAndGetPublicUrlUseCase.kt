@@ -7,6 +7,7 @@ import com.urlaunched.android.common.files.MediaType
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.common.response.flatMap
 import com.urlaunched.android.common.response.map
+import com.urlaunched.android.common.response.wrapResponseFlatten
 import com.urlaunched.android.tempattachment.domain.repository.TempAttachmentsRepository
 
 class UploadUriAndGetPublicUrlUseCase(
@@ -14,16 +15,18 @@ class UploadUriAndGetPublicUrlUseCase(
     private val context: Context
 ) {
     suspend operator fun invoke(mediaType: MediaType, uri: Uri, isPrivate: Boolean = false): Response<String> =
-        tempAttachmentsRepository.getPresignedAndPublicUrl(
-            fileName = FilePickerHelper.getFileName(context, uri),
-            isPrivate = isPrivate
-        ).flatMap { tempAttachment ->
-            tempAttachmentsRepository.uploadFileToPresignedUrl(
-                mediaType = mediaType,
-                uri = uri,
-                presignedUrl = tempAttachment.presignedUrl
-            ).map {
-                tempAttachment.publicUrl
+        wrapResponseFlatten {
+            tempAttachmentsRepository.getPresignedAndPublicUrl(
+                fileName = FilePickerHelper.getFileName(context, uri),
+                isPrivate = isPrivate
+            ).flatMap { tempAttachment ->
+                tempAttachmentsRepository.uploadFileToPresignedUrl(
+                    mediaType = mediaType,
+                    uri = uri,
+                    presignedUrl = tempAttachment.presignedUrl
+                ).map {
+                    tempAttachment.publicUrl
+                }
             }
         }
 }

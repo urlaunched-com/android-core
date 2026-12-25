@@ -16,7 +16,9 @@ public final class com/urlaunched/android/snapshottesting/DefaultLocaleRule : or
 public abstract interface class com/urlaunched/android/snapshottesting/utils/creators/ListModelCreator {
 	public abstract fun getModel ()Ljava/lang/Object;
 	public abstract fun list (I)Ljava/util/List;
-	public abstract fun paging (I)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun list$default (Lcom/urlaunched/android/snapshottesting/utils/creators/ListModelCreator;IILjava/lang/Object;)Ljava/util/List;
+	public fun paging (I)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun paging$default (Lcom/urlaunched/android/snapshottesting/utils/creators/ListModelCreator;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class com/urlaunched/android/snapshottesting/utils/creators/ListModelCreator$DefaultImpls {

@@ -1,49 +1,22 @@
-import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
-
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.mavenPublish)
+    id 'androidcore.android-library'
     alias(libs.plugins.compose.compiler)
 }
 
 android {
-    namespace 'com.urlaunched.android.design'
-    compileSdk gradleDependencies.compileSdk
+    namespace = 'com.urlaunched.android.design'
 
-    defaultConfig {
-        minSdk gradleDependencies.minSdk
+    testOptions {
+        // The default is the minSdk, and for a target below 28 Android gives a cleared focus back at once
+        targetSdk = 37
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles "consumer-rules.pro"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        unitTests {
+            includeAndroidResources = true
         }
     }
 
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-
     buildFeatures {
-        compose true
-    }
-
-    mavenPublishing {
-        // Disable javadoc generation until https://github.com/Kotlin/dokka/issues/2956 is fixed
-        // the first parameter represents whether to publish a sources jar
-        // the second whether to publish a javadoc jar
-        configure(new AndroidSingleVariantLibrary("release", true, false))
+        compose = true
     }
 }
 
@@ -85,7 +58,16 @@ dependencies {
 
     // Local modules
     implementation project(":cdn:models:presentation")
+    implementation project(":common")
 
     // Bottom sheet
     implementation libs.bottomSheet
+
+    // Tests
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.compose
+    testImplementation libs.composeDependencies.composeUiTestManifest
+    testImplementation libs.testDependencies.robolectric
+    testImplementation libs.testDependencies.mockk
 }

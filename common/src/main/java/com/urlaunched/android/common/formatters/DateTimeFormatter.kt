@@ -85,7 +85,7 @@ object DateTimeFormatter {
         )
     )
 
-    fun formatLocalDateTime(
+    fun formatLocalDateTimeAsDate(
         value: LocalDateTime,
         style: FormatStyle = FormatStyle.MEDIUM,
         locale: Locale = Locale.getDefault()
