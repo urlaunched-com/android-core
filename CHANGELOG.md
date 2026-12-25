@@ -139,6 +139,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 - **Breaking:** `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake, call `ImageGallery` with your own
   `thumbnailItem`; `TutorialUtils`, it had no public functions
+- **Breaking:** `executeRequestNullable { api.delete(id) }`, use `executeRequest { api.delete(id) }`, which does not need a body
+  when the API method returns `Response<Unit>`
 - **Breaking:** the artifacts `pdf` and `player`. If you need them, copy the code from
   [0.0.104](https://github.com/urlaunched-com/android-core/tree/0.0.104) (#155)
 
