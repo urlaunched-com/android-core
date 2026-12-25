@@ -1,6 +1,8 @@
 package com.urlaunched.android.remoteconfig.basehandler
 
 import android.util.Log
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.remoteConfig
@@ -17,6 +19,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import java.util.concurrent.CancellationException
 
 class BaseRemoteConfigHandlerTest {
     private val config = mockk<FirebaseRemoteConfig>()
@@ -36,6 +40,20 @@ class BaseRemoteConfigHandlerTest {
 
     @After
     fun tearDown() = unmockkAll()
+
+    @Test
+    fun `reason of a failed fetch is passed to the app`() {
+        val exception = IOException("No connection")
+
+        assertEquals(exception, fetch { every { it.exception } returns exception })
+    }
+
+    @Test
+    fun `cancelled fetch is an error too`() {
+        val error = fetch { every { it.exception } returns null }
+
+        assertTrue("$error", error is CancellationException)
+    }
 
     @Test
     fun `values of every type are read`() {
@@ -97,6 +115,23 @@ class BaseRemoteConfigHandlerTest {
         every { config.getString(KEY) } returns "wrong"
 
         assertNull(handler.readUpdate())
+    }
+
+    private fun fetch(setResult: (Task<Boolean>) -> Unit): Exception? {
+        val task = mockk<Task<Boolean>> {
+            every { isSuccessful } returns false
+            every { addOnCompleteListener(any()) } answers {
+                firstArg<OnCompleteListener<Boolean>>().onComplete(this@mockk)
+                this@mockk
+            }
+        }
+        setResult(task)
+        every { config.fetchAndActivate() } returns task
+        var error: Exception? = null
+
+        handler.fetchAndActivate(onSuccess = { throw AssertionError("The fetch has failed") }, onError = { error = it })
+
+        return error
     }
 
     private class Handler : BaseRemoteConfigHandler(isDebug = false) {

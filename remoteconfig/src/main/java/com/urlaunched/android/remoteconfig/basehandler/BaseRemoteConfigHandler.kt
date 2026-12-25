@@ -8,6 +8,7 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.urlaunched.android.remoteconfig.data.RemoteConfig
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
+import java.util.concurrent.CancellationException
 
 abstract class BaseRemoteConfigHandler(private val isDebug: Boolean) {
     protected val firebaseRemoteConfig: FirebaseRemoteConfig by lazy {
@@ -22,13 +23,23 @@ abstract class BaseRemoteConfigHandler(private val isDebug: Boolean) {
         config
     }
 
-    fun fetchAndActivate(onSuccess: () -> Unit, onError: () -> Unit) {
+    /**
+     * Loads the values and makes them active. After an error the values of before stay active: those of the last
+     * successful call, also of an earlier start of the app, or the defaults if there has not been one.
+     */
+    fun fetchAndActivate(onSuccess: () -> Unit, onError: (error: Exception) -> Unit) {
         firebaseRemoteConfig.fetchAndActivate()
             .addOnCompleteListener { task ->
-                if (task.isSuccessful) onSuccess() else onError()
+                if (task.isSuccessful) {
+                    onSuccess()
+                } else {
+                    // A cancelled task has no exception
+                    onError(task.exception ?: CancellationException("The fetch was cancelled"))
+                }
             }
     }
 
+    /** The same as [fetchAndActivate], an error is thrown. */
     suspend fun fetchAndActivateAsync(): Boolean = firebaseRemoteConfig.fetchAndActivate().await()
 
     protected inline fun <reified T> read(param: RemoteConfig): T? = try {
