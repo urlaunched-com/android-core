@@ -1,6 +1,6 @@
-package com.urlaunched.andorid.cdn.domain.usecases
+package com.urlaunched.android.cdn.domain.usecases
 
-import com.urlaunched.andorid.cdn.domain.repository.DownloadCdnRepository
+import com.urlaunched.android.cdn.domain.repository.DownloadCdnRepository
 import com.urlaunched.android.cdn.models.domain.download.DownloadableCdnDomainModel
 
 class GetCdnFileLinkUseCase(private val repository: DownloadCdnRepository) {

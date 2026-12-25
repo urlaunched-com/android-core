@@ -8,5 +8,5 @@ dependencies {
     implementation(platform(libs.kotlinDependencies.bom))
     implementation libs.kotlinDependencies.serialization
 
-    implementation project(':cdn:models:domainn')
+    implementation project(':cdn:models:domain')
 }

@@ -15,5 +15,5 @@ dependencies {
     // Local dependencies
     implementation project(":common")
 
-    implementation project(":purchase:models:domainn")
+    implementation project(":purchase:models:domain")
 }

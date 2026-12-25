@@ -9,7 +9,7 @@ dependencies {
     implementation libs.kotlinDependencies.serialization
 
     // Local modules
-    implementation project(":cdn:models:domainn")
+    implementation project(":cdn:models:domain")
 
     // Test
     testImplementation libs.testDependencies.junit

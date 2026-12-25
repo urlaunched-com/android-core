@@ -18,14 +18,14 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | `network` | `:network` | OkHttp and Retrofit setup, interceptors, request execution with typed errors, Action Cable sockets |
 | `cdn-data` | `:cdn:data` | Download of CDN files with progress, signed links for private files |
 | `cdn-domain` | `:cdn:domain` | Use cases and the repository interface for CDN files |
-| `cdn-models-domain` | `:cdn:models:domainn` | Domain models of CDN files and downloads |
+| `cdn-models-domain` | `:cdn:models:domain` | Domain models of CDN files and downloads |
 | `cdn-models-local` | `:cdn:models:local` | CDN file model for local storage |
 | `cdn-models-presentation` | `:cdn:models:presentation` | CDN file and image models for the UI, links to resized images |
 | `cdn-models-remote` | `:cdn:models:remote` | CDN file models of the API |
 | `tempattachments` | `:tempattachment` | Upload of files, content links and bitmaps through presigned links |
 | `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository |
 | `purchase-domain` | `:purchase:domain` | Use cases and the repository interface for purchases and subscriptions |
-| `purchase-models-domain` | `:purchase:models:domainn` | Models of products, purchases and subscription replacement |
+| `purchase-models-domain` | `:purchase:models:domain` | Models of products, purchases and subscription replacement |
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |

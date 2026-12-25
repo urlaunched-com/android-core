@@ -1,4 +1,4 @@
-package com.urlaunched.andorid.cdn.domain.repository
+package com.urlaunched.android.cdn.domain.repository
 
 import com.urlaunched.android.cdn.models.domain.download.DownloadState
 import com.urlaunched.android.cdn.models.domain.download.DownloadableCdnDomainModel

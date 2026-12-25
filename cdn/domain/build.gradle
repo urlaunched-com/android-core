@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = 'com.urlaunched.andorid.cdn.domain'
+    namespace = 'com.urlaunched.android.cdn.domain'
 }
 
 dependencies {
@@ -15,5 +15,5 @@ dependencies {
 
     // Local modules
     implementation project(":common")
-    implementation project(":cdn:models:domainn")
+    implementation project(":cdn:models:domain")
 }
