@@ -81,7 +81,7 @@ fun NumberCounterContainer(
     )
 
     if (enabled) {
-        LaunchedEffect(increaseButtonInteractionSource, count > minCount) {
+        LaunchedEffect(increaseButtonInteractionSource) {
             increaseButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {
@@ -102,7 +102,7 @@ fun NumberCounterContainer(
             }
         }
 
-        LaunchedEffect(reduceButtonInteractionSource, count < maxCount) {
+        LaunchedEffect(reduceButtonInteractionSource) {
             reduceButtonInteractionSource.interactions.collectLatest { interaction ->
                 when (interaction) {
                     is PressInteraction.Press -> {

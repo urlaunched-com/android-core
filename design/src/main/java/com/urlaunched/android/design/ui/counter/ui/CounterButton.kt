@@ -31,6 +31,8 @@ fun CounterButton(
             .clip(CircleShape)
             .size(counterContainerSize)
             .semantics {
+                if (!enabled) return@semantics
+
                 // An accessibility service clicks without a press, so the press is sent for it
                 onClick {
                     val press = PressInteraction.Press(Offset.Zero)
@@ -39,7 +41,8 @@ fun CounterButton(
             }
             .clickable(
                 interactionSource = interactionSource,
-                indication = if (enabled) LocalIndication.current else null,
+                indication = LocalIndication.current,
+                enabled = enabled,
                 onClick = {
                     // Do nothing. Handle clicks in interaction source
                 }

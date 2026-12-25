@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
@@ -50,6 +52,27 @@ class NumberCounterContainerTest {
         composeRule.waitForIdle()
 
         assertEquals(listOf(1, -1), changes)
+    }
+
+    @Test
+    fun `button that can not change the count is announced as disabled`() {
+        setCounter(initialCount = 0)
+        reduceButton.assertIsNotEnabled()
+        increaseButton.assertIsEnabled()
+
+        reduceButton.performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(emptyList<Int>(), changes)
+
+        increaseButton.performSemanticsAction(SemanticsActions.OnClick)
+        reduceButton.assertIsEnabled()
+
+        enabled = false
+        composeRule.waitForIdle()
+        reduceButton.assertIsNotEnabled()
+        increaseButton.assertIsNotEnabled()
+        increaseButton.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(listOf(1), changes)
     }
 
     @Test
