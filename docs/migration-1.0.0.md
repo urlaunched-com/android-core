@@ -152,3 +152,32 @@ private val Context.dataStore by dataStore(
 Before, the serializer answered with the default value, and nobody noticed that the saved data was lost. In the handler the
 app can log it first. The handler gets a `CorruptionException` for text that is not JSON, for JSON that does not fit the
 model and for an empty file. A file that does not exist yet is not an error, the default value is used.
+
+## 9. Changed names and types
+
+"Compiler" says whether the compiler stops at the old call. **Look for the calls with "no" yourself: the app builds, and it
+behaves or looks different.**
+
+| Old | New | Compiler |
+| --- | --- | --- |
+| `hasDestinationInStack(route)`: only the current destination and its parent graphs | the same call: the whole back stack. For the old answer `currentDestination?.hierarchy?.any { it.route == route } == true` | **no** |
+| `reduceButtonInteractionSource`, `increaseButtonInteractionSource` of `BaseCounter` belonged to the other button | each belongs to its own button, swap them if you did it to correct this | **no** |
+| `ProgressBarContainer` with `progressContent`: 75 % black | 65 % black, for the old look `containerColor = Color.Black.copy(alpha = 0.75f)`. Snapshots change | **no** |
+| Text fields always had the space `errorSpacer` below them | only together with an error, a helper text or a counter, a field without them is 2 dp lower. Snapshots change | **no** |
+| `createDataStoreSerializer(default)` answered with the default value for a broken file | `CorruptionException`, see [DataStore](#8-datastore) | **no** |
+| `image.toCdnPublicImagePresentationModel(cdnConfig)` | `image.toCdnImagePresentationModel(cdnConfig)`, **an image of `privateBucket` is `Private` now**, before it got a public link | yes, but not the other result |
+| `DateTimeFormatter.formatLocalDateTime(value, style)` | `DateTimeFormatter.formatLocalDateTimeAsDate(value, style)` | yes |
+| `0.25f.toPercent()`, `25.toPercent()` | `0.25f.fractionToPercent()`, `25.percentToFraction()` | yes |
+| `response.data = newData` | `response = Response.Success(newData)` or `response.map { newData }` | yes |
+| `executeRequestNullable { api.delete(id) }` | `executeRequest { api.delete(id) }`, the API method returns `Response<Unit>` | yes |
+| `DownloadState.Downloading(progress)` | `DownloadState.Downloading(progress, total)`, `total` in KB or null | nothing to do, a call with one argument still compiles |
+| `fetchAndActivate(onSuccess, onError: () -> Unit)` | `onError: (Exception) -> Unit`, a lambda `{ }` stays as it is | only for a function that is passed on |
+| `IntentHelper.openLink(...)` and the others returned nothing | `true` when an app was opened | only where the type `Unit` is written |
+| `counterIcon = { ... }` of the counters | `reduceIcon = { ... }, increaseIcon = { ... }` | yes |
+| `import com.urlaunched.andorid.cdn.domain...` | `import com.urlaunched.android.cdn.domain...` | yes |
+| `import com.urlaunched.android.synchonizer.model...` | `import com.urlaunched.android.synchronizer.model...` | yes |
+| `ModelSynchronizer.updateModel.emit(model)` | `ModelSynchronizer.emitUpdate(model)`, also `emitDelete`, `emitCancelDelete` | yes |
+| `DataType.Data(data, createdAt)` | `DataType.Data(data, createdAt, id)` | yes |
+| `currencyJson` | `CurrencyUtil.getSymbolForIsoCode("USD")` | yes |
+| `StateController`, `Internal...Scrollbar` except `InternalColumnScrollbar` | `RowScrollbar`, `LazyColumnScrollbar` and so on | yes |
+| `ImageGalleryCustomThumbnailPreview`, `TutorialUtils` | removed, no replacement | yes |
