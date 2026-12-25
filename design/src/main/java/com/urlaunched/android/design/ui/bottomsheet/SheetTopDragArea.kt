@@ -3,7 +3,6 @@ package com.urlaunched.android.design.ui.bottomsheet
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -14,6 +13,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.node.DelegatingNode
@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
  * embedded view loses its gesture as soon as one event of it is consumed.
  *
  * An enabled sheet drags by its whole surface and follows the nested scroll of its content. So it has to be enabled only
- * as [onSheetEnabledChange] says, for a gesture in the top area, which moves the sheet as a nested scroll.
+ * for a gesture in the top area, which moves the sheet as a nested scroll: from [onSheetEnabledChange] with `true` until
+ * the sheet stands still again, see [settleSheetWhenReleased].
  */
 internal fun Modifier.sheetTopDragArea(height: Dp, onSheetEnabledChange: (isEnabled: Boolean) -> Unit): Modifier =
     this then SheetTopDragAreaElement(height, onSheetEnabledChange)
@@ -55,40 +56,17 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
     DelegatingNode(),
     NestedScrollConnection {
     private val nestedScrollDispatcher = NestedScrollDispatcher()
-    private var isPressed = false
-    private var isScrolledByContent = false
 
     init {
         delegate(nestedScrollModifierNode(connection = this, dispatcher = nestedScrollDispatcher))
         delegate(SuspendingPointerInputModifierNode { awaitEachGesture { handleGesture() } })
     }
 
-    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (source == NestedScrollSource.UserInput) isScrolledByContent = true
-        return Offset.Zero
-    }
-
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        // The sheet gets this fling after this node, there is nothing more to wait for
-        if (!isPressed) onSheetEnabledChange(false)
-        return Velocity.Zero
-    }
-
     private suspend fun AwaitPointerEventScope.handleGesture() {
         val down = awaitFirstDown(requireUnconsumed = false)
         val isInTopArea = down.position.y <= height.toPx()
         onSheetEnabledChange(isInTopArea)
-        if (!isInTopArea) return
-
-        isPressed = true
-        isScrolledByContent = false
-        try {
-            dragSheet(down.id)
-        } finally {
-            isPressed = false
-            // A list in the top area gives the sheet its fling later
-            if (!isScrolledByContent) onSheetEnabledChange(false)
-        }
+        if (isInTopArea) dragSheet(down.id)
     }
 
     private suspend fun AwaitPointerEventScope.dragSheet(pointerId: PointerId) {
@@ -106,12 +84,26 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
             nestedScrollDispatcher.dispatchPostScroll(consumed, delta - consumed, NestedScrollSource.UserInput)
         }
 
-        val dragStart = awaitVerticalTouchSlopOrCancellation(pointerId) { change, overSlop -> drag(change, overSlop) }
-        if (dragStart != null) {
-            verticalDrag(dragStart.id) { change -> drag(change, change.positionChange().y) }
-            settleSheet(velocityTracker.calculateVelocity())
-        } else {
-            while (currentEvent.changes.any { it.pressed }) awaitPointerEvent()
+        awaitVerticalTouchSlopOrCancellation(pointerId) { change, overSlop -> drag(change, overSlop) } ?: return
+
+        while (true) {
+            // The enabled sheet would drag by a second finger too
+            val (changes, otherChanges) = awaitPointerEvent().changes.partition { it.id == pointerId }
+            otherChanges.forEach { it.consume() }
+            // The enabled sheet is a new parent for the second finger, so the events of that finger come on their own
+            val change = changes.firstOrNull() ?: continue
+            when {
+                // Cancelled: the sheet goes back without a fling
+                change.isConsumed -> return
+
+                change.changedToUp() -> {
+                    settleSheet(velocityTracker.calculateVelocity())
+                    onSheetEnabledChange(false)
+                    return
+                }
+
+                else -> drag(change, change.positionChange().y)
+            }
         }
     }
 

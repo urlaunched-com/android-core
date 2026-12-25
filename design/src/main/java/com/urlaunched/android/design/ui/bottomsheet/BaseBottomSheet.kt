@@ -90,9 +90,9 @@ fun BaseBottomSheet(
         val surfaceModifier = Modifier
             .clip(shape)
             .background(background)
-        val heightModifier = Modifier.onSizeChanged {
-            contentHeight = (it.height / density.density).dp
-        }
+        val heightModifier = Modifier
+            .onSizeChanged { contentHeight = (it.height / density.density).dp }
+            .settleSheetWhenReleased(sheetState) { isTopAreaDragged = false }
         val contentModifier = Modifier
             .then(
                 if (isDraggedByTopAreaOnly) {

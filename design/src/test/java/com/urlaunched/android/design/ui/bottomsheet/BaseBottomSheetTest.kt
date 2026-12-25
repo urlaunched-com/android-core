@@ -28,6 +28,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ class BaseBottomSheetTest {
 
     private var isShow by mutableStateOf(true)
     private var dismissals = 0
+    private var allowSwipeToDismiss by mutableStateOf(true)
 
     @Test
     fun `sheet follows isShow`() {
@@ -179,6 +181,212 @@ class BaseBottomSheetTest {
     }
 
     @Test
+    fun `second finger does not change a drag of the top area`() {
+        setSheet { RestrictedSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        content.moveDown(step = 7f)
+        val top = contentTop()
+        assertTrue("top $top", top > 400.dp)
+        content.performTouchInput { down(1, Offset(100f, 120f)) }
+        content.moveDown(pointerId = 1, step = 5f)
+        assertEquals(top, contentTop())
+
+        content.moveDown(step = 7f)
+        assertEquals(top + 70.dp, contentTop())
+        content.moveDown(step = -13f)
+        content.performTouchInput { up(0) }
+        waitForAnimation()
+        assertEquals(400.dp, contentTop())
+        content.performTouchInput { up(1) }
+        waitForAnimation()
+
+        assertEquals(0, dismissals)
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `finger in the top area does not start a drag when another one is below it`() {
+        setSheet { RestrictedSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput {
+            down(0, Offset(100f, 200f))
+            down(1, Offset(200f, 40f))
+        }
+        content.moveDown(pointerId = 1)
+
+        assertEquals(400.dp, contentTop())
+        content.performTouchInput {
+            up(0)
+            up(1)
+        }
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `sheet goes back after a cancelled drag`() {
+        setSheet { RestrictedSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        content.moveDown(step = 7f)
+        assertTrue("top ${contentTop()}", contentTop() > 400.dp)
+        content.performTouchInput { cancel() }
+        waitForAnimation()
+
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `sheet goes back when the swipe is switched off during a drag`() {
+        setSheet { RestrictedSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.dragDown(startY = 40f)
+        allowSwipeToDismiss = false
+        waitForAnimation()
+        content.performTouchInput { up() }
+        waitForAnimation()
+        assertEquals(400.dp, contentTop())
+        assertEquals(0, dismissals)
+
+        content.dragDown(startY = 40f)
+        assertEquals(400.dp, contentTop())
+        content.performTouchInput { up() }
+
+        allowSwipeToDismiss = true
+        waitForAnimation()
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `sheet that is dragged everywhere goes back when the swipe is switched off`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = { dismissals++ },
+                allowSwipeToDismiss = allowSwipeToDismiss
+            ) { Content() }
+        }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        listOf(2f, 7f, 30f).forEach { step ->
+            content.performTouchInput { down(Offset(200f, 100f)) }
+            content.moveDown(step = step)
+            assertTrue("top ${contentTop()}", contentTop() > 400.dp)
+            allowSwipeToDismiss = false
+            waitForAnimation()
+            content.performTouchInput { up() }
+            waitForAnimation()
+
+            assertEquals(400.dp, contentTop())
+            allowSwipeToDismiss = true
+            waitForAnimation()
+        }
+        assertEquals(0, dismissals)
+    }
+
+    @Test
+    fun `sheet settles when its content is replaced during a drag`() {
+        var isList by mutableStateOf(true)
+        setSheet {
+            RestrictedSheet { if (isList) ListContent(remember { LazyListState() }) else Content() }
+        }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        content.moveDown(step = 7f)
+        assertTrue("top ${contentTop()}", contentTop() > 400.dp)
+        isList = false
+        waitForAnimation()
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { up() }
+        waitForAnimation()
+
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `only the top area drags after a fling of a list in it`() {
+        val listState = LazyListState()
+        setSheet { RestrictedSheet { ListContent(listState) } }
+
+        composeRule.onNodeWithTag(CONTENT).performTouchInput { swipe(Offset(200f, 45f), Offset(200f, 0f), 50) }
+        waitForAnimation()
+
+        assertTrue(listState.canScrollBackward)
+        composeRule.runOnIdle { listState.requestScrollToItem(0) }
+        assertOnlyTopAreaDrags()
+    }
+
+    @Test
+    fun `list does not drag a sheet that can not be swiped`() {
+        setSheet {
+            BaseBottomSheet(isShow = isShow, onDismiss = { dismissals++ }, allowSwipeToDismiss = false) {
+                ListContent(LazyListState())
+            }
+        }
+
+        composeRule.onNodeWithTag(CONTENT).dragDown(startY = 40f)
+
+        assertEquals(400.dp, contentTop())
+    }
+
+    @Test
+    fun `top area moves a sheet between its two heights`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = { dismissals++ },
+                skipPartiallyExpanded = false,
+                partiallyExpandedFraction = 0.25f,
+                topDragAreaHeight = 50.dp
+            ) { Content() }
+        }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        content.moveDown(step = 20f)
+        // Stands still, so that the speed does not dismiss it
+        content.performTouchInput { advanceEventTime(500) }
+        content.performTouchInput { up() }
+        waitForAnimation()
+        assertEquals(600.dp, contentTop())
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        content.moveDown(step = -20f)
+        content.performTouchInput { up() }
+        waitForAnimation()
+
+        assertEquals(400.dp, contentTop())
+        assertEquals(0, dismissals)
+    }
+
+    @Test
+    fun `narrow content stands at the start of the sheet`() {
+        var isFloatingShown by mutableStateOf(false)
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = {},
+                topFloatingContent = if (isFloatingShown) {
+                    { Box(modifier = Modifier.size(100.dp)) }
+                } else {
+                    null
+                }
+            ) { Box(modifier = Modifier.testTag(CONTENT).size(100.dp)) }
+        }
+        val bounds = DpRect(left = 0.dp, top = 700.dp, right = 100.dp, bottom = 800.dp)
+        assertEquals(bounds, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot())
+
+        isFloatingShown = true
+        waitForAnimation()
+
+        assertEquals(bounds, composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot())
+    }
+
+    @Test
     fun `padding and insets are between the sheet and its content`() {
         setSheet {
             BaseBottomSheet(
@@ -269,10 +477,33 @@ class BaseBottomSheetTest {
     /** Each move is an own injection: the compose rule does not recompose between the events of one. */
     private fun SemanticsNodeInteraction.dragDown(startY: Float) {
         performTouchInput { down(Offset(200f, startY)) }
+        moveDown()
+    }
+
+    private fun SemanticsNodeInteraction.moveDown(pointerId: Int = 0, step: Float = 30f) {
         repeat(10) {
-            performTouchInput { moveBy(Offset(0f, 30f)) }
+            performTouchInput { moveBy(pointerId, Offset(0f, step)) }
         }
         composeRule.waitForIdle()
+    }
+
+    private fun contentTop() = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top
+
+    private fun assertOnlyTopAreaDrags() {
+        val content = composeRule.onNodeWithTag(CONTENT)
+        assertEquals(400.dp, contentTop())
+
+        content.dragDown(startY = 60f)
+        assertEquals(400.dp, contentTop())
+        content.performTouchInput { up() }
+        waitForAnimation()
+        assertEquals(400.dp, contentTop())
+
+        content.dragDown(startY = 40f)
+        assertTrue("top ${contentTop()}", contentTop() > 600.dp)
+        content.performTouchInput { up() }
+        waitForAnimation()
+        assertEquals(1, dismissals)
     }
 
     private fun waitForAnimation() {
@@ -286,6 +517,7 @@ class BaseBottomSheetTest {
         BaseBottomSheet(
             isShow = isShow,
             onDismiss = { dismissals++ },
+            allowSwipeToDismiss = allowSwipeToDismiss,
             topDragAreaHeight = 50.dp,
             content = content
         )
