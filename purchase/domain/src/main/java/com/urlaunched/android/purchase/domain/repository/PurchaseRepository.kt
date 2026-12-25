@@ -31,14 +31,15 @@ interface PurchaseRepository {
      * payment sheet, from a pending payment made later, from a purchase outside the app, or from [refreshPurchases]:
      * - All who collect at that moment get it.
      * - When nobody collects, it waits for the first one who does. Nobody after that one gets it.
-     * - It counts as delivered when the collecting block has finished. A block cancelled in the middle, because its
-     * screen was closed, gives the purchase back for the next one, unless somebody else has finished it.
+     * - It counts as delivered when the collecting block has finished. A block that is cancelled in the middle, because
+     * its screen was closed, or that ends with an exception, also with that of a time limit, gives the purchase back for
+     * the next one, unless somebody else has finished it.
      * - One purchase comes once in the life of the process. When the server cannot be reached, try again or take the
      * purchase from [getUserPurchases] later. After a restart [refreshPurchases] brings it again until it is
      * acknowledged, so the server has to accept the same token twice.
      *
-     * An operator with a buffer, for example `collectLatest` or `shareIn`, takes a purchase at once: a block that is
-     * cancelled after it does not give the purchase back.
+     * An operator with a buffer, for example `collectLatest` or `shareIn`, and `first` take a purchase at once: what is
+     * cancelled or fails after them does not give the purchase back.
      *
      * A [Response.Error] is the end of the payment sheet that [makePurchase] opened: [PurchaseError.USER_CANCELLED],
      * [PurchaseError.PENDING] and others. Only those who collect at that moment get it, a screen opened later does not.

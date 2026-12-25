@@ -44,8 +44,7 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
                     try {
                         emit(event.response)
                     } catch (exception: CancellationException) {
-                        // Operators like first() stop the flow this way after they have taken the event
-                        if (currentCoroutineContext().isActive) markDelivered(collector, event)
+                        if (exception.isStopOfOperator()) markDelivered(collector, event)
                         throw exception
                     }
                     markDelivered(collector, event)
@@ -99,6 +98,14 @@ internal class PurchaseEvents(private val onFirstDelivery: (PurchaseDomainModel)
             }
             .forEach(::send)
     }
+
+    /**
+     * Operators like first() stop the flow with an exception after they have taken the event. Every other cancellation
+     * comes from the block of the collector, for example its time limit, and the block has not finished. The class of the
+     * exception is internal in coroutines. If its text ever changes, a purchase comes twice and is not lost.
+     */
+    private suspend fun CancellationException.isStopOfOperator(): Boolean =
+        currentCoroutineContext().isActive && message == "Flow was aborted, no more elements needed"
 
     private class Event(val response: Response<PurchaseDomainModel>, val purchase: PurchaseDomainModel?)
 

@@ -15,8 +15,10 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -182,6 +184,20 @@ class OwnedPurchasesTest {
         runCurrent()
         repository.refreshPurchases()
         runCurrent()
+
+        assertEquals(emptyList<String>(), googlePlay.consumedTokens)
+    }
+
+    @Test
+    fun `the automatic mode does not consume after a time limit in the block`() = runTest {
+        val repository = googlePlay.repository(this, isAutoConsumeEnabled = true)
+        googlePlay.oneTimePurchases = listOf(purchase("token"))
+        backgroundScope.launch {
+            repository.purchaseCompleted.collect { withTimeout(5_000) { awaitCancellation() } }
+        }
+
+        repository.refreshPurchases()
+        advanceTimeBy(6_000)
 
         assertEquals(emptyList<String>(), googlePlay.consumedTokens)
     }

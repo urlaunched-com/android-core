@@ -18,6 +18,7 @@ import com.urlaunched.android.purchase.models.domain.PurchaseTypeDomainModel.SUB
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDomainModel
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementModeTypeDomainModel
 import io.mockk.unmockkAll
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
@@ -25,8 +26,10 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -142,6 +145,26 @@ class PurchaseCompletedTest {
 
         assertEquals(listOf("a"), started)
         assertEquals(listOf("a", "b"), events)
+    }
+
+    @Test
+    fun `a purchase goes to the next collector when the block fails`() = runTest {
+        val serverCall = CompletableDeferred<Unit>().apply { cancel() }
+        val failures = mapOf<String, suspend () -> Unit>(
+            "exception" to { error("server") },
+            "time limit" to { withTimeout(5_000) { awaitCancellation() } },
+            "cancelled server call" to { serverCall.await() }
+        )
+
+        failures.forEach { (name, serverRequest) ->
+            val repository = googlePlay.repository(this)
+            googlePlay.oneTimePurchases = listOf(purchase("token"))
+            repository.refreshPurchases()
+            backgroundScope.launch { runCatching { repository.purchaseCompleted.collect { serverRequest() } } }
+            advanceTimeBy(6_000)
+
+            assertEquals(name, listOf("token"), collect(repository))
+        }
     }
 
     @Test
