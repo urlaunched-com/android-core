@@ -4,6 +4,7 @@ import com.juul.kable.Characteristic
 import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.characteristicOf
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -11,7 +12,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.buffer
@@ -78,16 +81,19 @@ internal class CharacteristicObserver(private val peripheral: Peripheral) {
                 collectors++
                 // Undispatched, so Kable knows this collector before the next one can come or leave
                 launch(start = CoroutineStart.UNDISPATCHED) {
-                    peripheral.observe(characteristic) { isActive.value = true }.collect { value ->
-                        isReady.await()
-                        onValue(value)
+                    failWhenCancelledInside {
+                        peripheral.observe(characteristic) { isActive.value = true }.collect { value ->
+                            // Meanwhile Kable keeps the values, its buffer has no limit and stops no other characteristic
+                            isReady.await()
+                            onValue(value)
+                        }
                     }
                 }
             }
 
             try {
                 isActive.first { it }
-                onSubscription()
+                failWhenCancelledInside { onSubscription() }
                 isReady.complete(Unit)
                 observation.join()
             } finally {
@@ -99,6 +105,14 @@ internal class CharacteristicObserver(private val peripheral: Peripheral) {
                 }
             }
         }
+    }
+
+    /** A cancellation that is not the one of this coroutine, as after `withTimeout`, would end it without an error. */
+    private suspend fun failWhenCancelledInside(block: suspend () -> Unit) = try {
+        block()
+    } catch (error: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        throw IllegalStateException(error.message, error)
     }
 
     private companion object {

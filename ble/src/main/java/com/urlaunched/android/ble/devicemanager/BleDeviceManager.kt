@@ -27,7 +27,8 @@ interface BleDeviceManager {
      * meanwhile cancels it.
      *
      * The flow ends with an error when the UUID is not valid, or when the subscription or [onSubscription] fails and the
-     * device is still connected 2 seconds later, for example because it has no such characteristic.
+     * device is still connected 2 seconds later, for example because it has no such characteristic or after a timeout in
+     * [onSubscription].
      */
     fun observeCharacteristic(
         service: String,

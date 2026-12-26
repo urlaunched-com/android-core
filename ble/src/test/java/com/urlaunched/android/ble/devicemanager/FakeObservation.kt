@@ -6,6 +6,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.sync.Mutex
@@ -18,7 +20,11 @@ import kotlinx.coroutines.withContext
  *
  * The device sends [value] as soon as it is subscribed.
  */
-internal class FakeObservation(private val state: StateFlow<State>, private val value: Byte) {
+internal class FakeObservation(
+    private val state: StateFlow<State>,
+    private val value: Byte,
+    private val changes: MutableSharedFlow<Change> = kableChanges()
+) {
     /** `true` switches the notifications on. */
     val descriptorWrites = mutableListOf<Boolean>()
 
@@ -30,12 +36,11 @@ internal class FakeObservation(private val state: StateFlow<State>, private val 
     var isSubscribed = false
         private set
 
-    private val values = MutableSharedFlow<ByteArray>(extraBufferCapacity = Int.MAX_VALUE)
     private val subscribers = mutableListOf<suspend () -> Unit>()
     private val mutex = Mutex()
     private var isStarted = false
 
-    fun observe(onSubscription: suspend () -> Unit): Flow<ByteArray> = values
+    fun observe(onSubscription: suspend () -> Unit): Flow<ByteArray> = changes
         .onSubscription {
             mutex.withLock {
                 subscribers += onSubscription
@@ -45,6 +50,8 @@ internal class FakeObservation(private val state: StateFlow<State>, private val 
                 }
             }
         }
+        .filter { change -> change.observation === this }
+        .map { change -> change.data }
         .onCompletion {
             withContext(NonCancellable) {
                 mutex.withLock {
@@ -66,7 +73,7 @@ internal class FakeObservation(private val state: StateFlow<State>, private val 
 
     /** Gets lost as long as the device is not subscribed. */
     suspend fun send(value: Byte) {
-        if (isSubscribed) values.emit(byteArrayOf(value))
+        if (isSubscribed) changes.emit(Change(this, byteArrayOf(value)))
     }
 
     private suspend fun writeDescriptor(isOn: Boolean) {
@@ -76,5 +83,12 @@ internal class FakeObservation(private val state: StateFlow<State>, private val 
         isStarted = isOn
         isSubscribed = isOn
         send(value)
+    }
+
+    class Change(val observation: FakeObservation, val data: ByteArray)
+
+    companion object {
+        /** Kable has one flow with an unlimited buffer for all characteristics of a device, see its class `Observers`. */
+        fun kableChanges() = MutableSharedFlow<Change>(extraBufferCapacity = Int.MAX_VALUE)
     }
 }
