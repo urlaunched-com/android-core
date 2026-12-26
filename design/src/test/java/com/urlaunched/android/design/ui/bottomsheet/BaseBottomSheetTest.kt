@@ -24,21 +24,26 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
 
 /** The screen of the tests is 400 x 800 dp, the content of the sheet is 400 dp high. */
 @RunWith(RobolectricTestRunner::class)
@@ -490,6 +495,93 @@ class BaseBottomSheetTest {
         assertEquals(1, states.size)
     }
 
+    @Test
+    fun `slow drag dismisses the sheet when it is long enough`() {
+        setSheet { DismissibleSheet { Content() } }
+
+        assertEquals(DISMISSED_BY_DRAG, DISMISSED_BY_DRAG.mapValues { (drag, _) -> isDismissedAfterHold(drag) })
+    }
+
+    @Test
+    fun `slow drag of the top area dismisses the sheet when it is long enough`() {
+        setSheet { DismissibleSheet(topDragAreaHeight = 50.dp) { Content() } }
+
+        assertEquals(DISMISSED_BY_DRAG, DISMISSED_BY_DRAG.mapValues { (drag, _) -> isDismissedAfterHold(drag) })
+    }
+
+    @Test
+    fun `slow drag of a list at its start dismisses the sheet when it is long enough`() {
+        setSheet { DismissibleSheet { ListContent(remember { LazyListState() }) } }
+
+        assertEquals(DISMISSED_BY_DRAG, DISMISSED_BY_DRAG.mapValues { (drag, _) -> isDismissedAfterHold(drag) })
+    }
+
+    @Test
+    fun `only the place of the release counts after a drag back up`() {
+        setSheet { DismissibleSheet { Content() } }
+
+        assertTrue(isDismissedAfterHold(0.8f, 0.6f))
+        assertTrue(isDismissedAfterHold(0.8f, 0.3f))
+        assertFalse(isDismissedAfterHold(0.8f, 0.1f))
+    }
+
+    @Test
+    fun `release during a drag back up opens the sheet`() {
+        setSheet { DismissibleSheet { Content() } }
+        val content = composeRule.onNodeWithTag(CONTENT)
+
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        dragContentTo(400.dp + 400.dp * 0.8f)
+        content.moveDown(step = -10f)
+        assertTrue("top ${contentTop()}", contentTop() > 600.dp)
+        content.performTouchInput { up() }
+        waitForAnimation()
+
+        assertEquals(400.dp, contentTop())
+        assertEquals(0, dismissals)
+    }
+
+    @Test
+    fun `sheet touched while it opens goes on opening`() {
+        setSheet { DismissibleSheet { Content() } }
+
+        val heights = (0..20).mapNotNull(::touchOpeningSheet)
+
+        assertTrue("$heights", heights.any { it < 200.dp } && heights.any { it > 200.dp })
+    }
+
+    @Test
+    fun `slow drag moves a sheet with two heights to the next one`() {
+        setSheet {
+            BaseBottomSheet(
+                isShow = isShow,
+                onDismiss = { dismissals++ },
+                skipPartiallyExpanded = false,
+                partiallyExpandedFraction = 0.25f,
+                swipeToDismissFraction = 0.1f
+            ) { Content() }
+        }
+
+        // Where the sheet is released one time after another, and where it goes from there
+        val drags = listOf(
+            430.dp to 400.dp,
+            450.dp to 600.dp,
+            570.dp to 600.dp,
+            550.dp to 400.dp,
+            540.dp to 600.dp,
+            440.dp to 400.dp,
+            540.dp to 600.dp
+        )
+        val ends = drags.map { (top, _) ->
+            dragAndHold(top)
+            top to contentTop()
+        }
+        assertEquals(drags, ends)
+
+        dragAndHold(740.dp)
+        assertEquals(1, dismissals)
+    }
+
     private fun setSheet(sheet: @Composable () -> Unit) {
         composeRule.setContent(sheet)
         waitForAnimation()
@@ -510,6 +602,65 @@ class BaseBottomSheetTest {
     }
 
     private fun contentTop() = composeRule.onNodeWithTag(CONTENT).getUnclippedBoundsInRoot().top
+
+    /** Opens the sheet and touches it after the [frames]. Returns its height then, null if it was not touched. */
+    private fun touchOpeningSheet(frames: Int): Dp? {
+        isShow = false
+        waitForAnimation()
+        dismissals = 0
+        composeRule.mainClock.autoAdvance = false
+        isShow = true
+        val content = composeRule.onNodeWithTag(CONTENT)
+        composeRule.mainClock.advanceTimeUntil { content.isDisplayed() }
+        repeat(frames) { composeRule.mainClock.advanceTimeByFrame() }
+
+        val height = 800.dp - contentTop()
+        // Lower than the fraction for a dismissal it goes back
+        val isOpening = height > 80.dp && height < 400.dp
+        if (isOpening) content.performTouchInput { click(Offset(200f, 40f)) }
+        composeRule.mainClock.autoAdvance = true
+        waitForAnimation()
+
+        assertEquals("touched with a height of $height", 0, dismissals)
+        assertEquals("touched with a height of $height", 400.dp, contentTop())
+        return height.takeIf { isOpening }
+    }
+
+    /** Opens the sheet, drags it by each of the parts of its height, holds it for a moment and releases it. */
+    private fun isDismissedAfterHold(vararg fractions: Float): Boolean {
+        isShow = true
+        dismissals = 0
+        waitForAnimation()
+        assertEquals(400.dp, contentTop())
+
+        dragAndHold(fractions.map { 400.dp + 400.dp * it })
+        return dismissals == 1
+    }
+
+    private fun dragAndHold(top: Dp) = dragAndHold(listOf(top))
+
+    private fun dragAndHold(tops: List<Dp>) {
+        val content = composeRule.onNodeWithTag(CONTENT)
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        tops.forEach(::dragContentTo)
+        // A finger that stands still sends events too
+        repeat(5) { content.performTouchInput { move(delayMillis = 100) } }
+        content.performTouchInput { up() }
+        waitForAnimation()
+    }
+
+    /** The first moves are lost in the touch slop, so it goes on until the content is there. */
+    private fun dragContentTo(top: Dp) {
+        repeat(100) {
+            val rest = (top - contentTop()).value
+            if (abs(rest) < 0.5f) return
+
+            composeRule.onNodeWithTag(CONTENT)
+                .performTouchInput { moveBy(0, Offset(0f, rest.coerceIn(-20f, 20f))) }
+            composeRule.waitForIdle()
+        }
+        fail("The content is at ${contentTop()} and not at $top")
+    }
 
     private fun assertOnlyTopAreaDrags() {
         val content = composeRule.onNodeWithTag(CONTENT)
@@ -546,6 +697,19 @@ class BaseBottomSheetTest {
     }
 
     @Composable
+    private fun DismissibleSheet(topDragAreaHeight: Dp = Dp.Unspecified, content: @Composable () -> Unit) {
+        BaseBottomSheet(
+            isShow = isShow,
+            onDismiss = {
+                dismissals++
+                isShow = false
+            },
+            topDragAreaHeight = topDragAreaHeight,
+            content = content
+        )
+    }
+
+    @Composable
     private fun Content(modifier: Modifier = Modifier) {
         Box(modifier = modifier.testTag(CONTENT).fillMaxWidth().height(400.dp))
     }
@@ -561,5 +725,17 @@ class BaseBottomSheetTest {
         const val CONTENT = "content"
         const val SHEET = "sheet"
         const val FLOATING = "floating"
+
+        /** The part of the height by which the sheet is dragged, and whether this dismisses it. */
+        val DISMISSED_BY_DRAG = mapOf(
+            0.1f to false,
+            0.18f to false,
+            0.22f to true,
+            0.45f to true,
+            0.55f to true,
+            0.65f to true,
+            0.78f to true,
+            0.9f to true
+        )
     }
 }

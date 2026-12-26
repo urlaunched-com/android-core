@@ -275,6 +275,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet.
   An image that had its size only from `errorPlaceholder` needs one from `modifier`, `fixedImageSize` or `placeholder`
 - `BaseBottomSheet`: a sheet whose content is replaced while a finger drags it does not stay between its heights
+- `BaseBottomSheet`: a slow drag over more than a half of the height dismisses the sheet, before it went back. A touch
+  while the sheet opens does not dismiss it
 - `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
   does not go over `minCount` and `maxCount`
 - The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack, and a button that can not change
