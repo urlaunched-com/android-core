@@ -1,7 +1,14 @@
 package com.urlaunched.android.ble.utils
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlin.time.Duration.Companion.seconds
 
 object BlePermissionsUtil {
     fun getBlePermissionsForApi() = when {
@@ -26,3 +33,11 @@ object BlePermissionsUtil {
         else -> listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
     }
 }
+
+/** Tells whether all [permissions] are granted. Android does not tell when that changes, so it is asked every second. */
+internal fun Context.permissionsGranted(permissions: List<String>): Flow<Boolean> = flow {
+    while (true) {
+        emit(permissions.all { permission -> checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED })
+        delay(1.seconds)
+    }
+}.distinctUntilChanged()

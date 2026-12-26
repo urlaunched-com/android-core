@@ -1,7 +1,6 @@
 package com.urlaunched.android.ble.devicemanager
 
 import android.content.Context
-import android.content.pm.PackageManager
 import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.characteristicOf
@@ -11,6 +10,7 @@ import com.urlaunched.android.ble.models.toDeviceState
 import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.ble.utils.bluetoothAvailability
 import com.urlaunched.android.ble.utils.isBluetoothSupported
+import com.urlaunched.android.ble.utils.permissionsGranted
 import com.urlaunched.android.ble.utils.toResponse
 import com.urlaunched.android.common.response.Response
 import kotlinx.coroutines.CoroutineDispatcher
@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
@@ -67,16 +66,7 @@ class BleDeviceManagerImpl(
 
     private val bluetoothAvailability = context.bluetoothAvailability()
 
-    private val permissionsGranted = flow {
-        while (true) {
-            emit(
-                BlePermissionsUtil.getBlePermissionsForApi()
-                    .all { permission -> context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
-            )
-            delay(1.seconds)
-        }
-    }
-        .distinctUntilChanged()
+    private val permissionsGranted = context.permissionsGranted(BlePermissionsUtil.getBlePermissionsForApi())
         .shareIn(
             scope = coroutineScope,
             started = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO),

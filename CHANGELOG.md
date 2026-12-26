@@ -203,6 +203,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
   again, before the state was `Connecting` forever
 - `ble`: a wrong UUID is `ScanStatus.Failed`, before it stopped the app
+- `ble`: a search without its permission is `ScanStatus.BluetoothDisabled` and starts by itself after the permission is
+  granted
 - `ble`: `connectToDevice` answers `BluetoothUnavailable` on a device without Bluetooth and `Disconnected` for a wrong
   address, before both stopped the app
 - `ble`: `readCharacteristic` and `writeData` throw the cancellation of their coroutine, before they returned an error.
