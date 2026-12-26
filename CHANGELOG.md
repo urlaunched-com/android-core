@@ -112,6 +112,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `Modifier.padding(bottom = 2.dp)`. Its snapshots change
 - Google Play Billing is 9.2.1. `billing-ktx`, the Compose runtime and `network` do not come with `purchase-data`
   anymore
+- **Breaking:** the purchase module is experimental, because it is not tested with a real payment yet: it can change in
+  any 1.x version. `PurchaseRepository`, `PurchaseRepositoryImpl` and the use cases need an opt-in, either
+  `@OptIn(ExperimentalPurchaseApi::class)` or the compiler argument
+  `-opt-in=com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi`, see the
+  [README](README.md#purchases)
+- `purchase-models-domain` comes with `purchase-domain`, an app does not have to add it
 - **Breaking:** purchases are not consumed by the library anymore, see the
   [migration guide](docs/migration-1.0.0.md)
 - **Breaking:** `purchaseCompleted` is a `Flow<Response<PurchaseDomainModel>>` with events instead of a `StateFlow` with

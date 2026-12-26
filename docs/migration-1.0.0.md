@@ -246,15 +246,29 @@ behaves or looks different.**
 
 ## 10. Purchases
 
-The module is new inside, and most of its functions have changed.
+The module is new inside, and most of its functions have changed. It is experimental: it is not tested with a real
+payment yet and can change in any 1.x version. Before the release of the app go through the
+[checklist](../README.md#checklist-for-the-first-app).
 
-1. Create `PurchaseRepositoryImpl(context)` once for the whole app and remove the calls of `billingSetup`.
-2. Collect `GetOnPurchaseCompletedUseCase` in a scope that lives as long as the process and send
+1. Opt in, without it the code that uses the repository or a use case does not compile. In the build file of each Gradle
+   module that uses them:
+
+   ```groovy
+   kotlin {
+       compilerOptions {
+           optIn.add("com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi")
+       }
+   }
+   ```
+
+   or `@OptIn(ExperimentalPurchaseApi::class)` on the class or function.
+2. Create `PurchaseRepositoryImpl(context)` once for the whole app and remove the calls of `billingSetup`.
+3. Collect `GetOnPurchaseCompletedUseCase` in a scope that lives as long as the process and send
    `purchase.purchaseToken` to the server. Before, a success was the token itself.
-3. Call `RefreshPurchasesUseCase` each time the app comes to the front. It takes the place of looking for purchases
+4. Call `RefreshPurchasesUseCase` each time the app comes to the front. It takes the place of looking for purchases
    with `isAcknowledged == false`.
-4. Let the server acknowledge the purchases. For a one-time product that can be bought again call
+5. Let the server acknowledge the purchases. For a one-time product that can be bought again call
    `ConsumePurchaseUseCase` after the server has granted it, without it the user cannot buy the product a second time.
-5. Call `MakePurchaseUseCase` in a coroutine and handle `Response.Error` there. To replace a subscription, give
+6. Call `MakePurchaseUseCase` in a coroutine and handle `Response.Error` there. To replace a subscription, give
    `oldProductId = purchase.productIds.first()` next to the old token.
-6. Compare `error.purchaseError` with `PurchaseError.USER_CANCELLED` instead of `UserCancelError`.
+7. Compare `error.purchaseError` with `PurchaseError.USER_CANCELLED` instead of `UserCancelError`.
