@@ -11,6 +11,7 @@ import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.response.Response
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -29,8 +30,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -39,6 +40,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -57,6 +59,7 @@ import java.io.IOException
 @Config(sdk = [34])
 class BleDeviceManagerImplTest {
     private val peripheralState = MutableStateFlow<State>(State.Disconnected())
+    private val observation = FakeObservation(peripheralState, value = 1)
     private var isReachable = false
     private val peripheral = mockk<Peripheral>(relaxed = true) {
         every { state } returns peripheralState
@@ -67,23 +70,29 @@ class BleDeviceManagerImplTest {
                 peripheralState.value = State.Disconnected()
                 throw IOException("No answer")
             }
+            peripheralState.value = State.Connecting.Observes
+            observation.onConnected()
             peripheralState.value = State.Connected(this@BleDeviceManagerImplTest.connectionScope)
             connectionScope
         }
-        every { observe(any(), any()) } returns flowOf(byteArrayOf(1))
+        every { close() } answers { peripheralState.value = State.Disconnected() }
+        every { observe(any(), any()) } answers { observation.observe(secondArg()) }
     }
 
     // Is connected only when the test changes its state
     private val nextPeripheralState = MutableStateFlow<State>(State.Disconnected())
+    private val nextObservation = FakeObservation(nextPeripheralState, value = 2)
     private val nextPeripheral = mockk<Peripheral>(relaxed = true) {
         every { state } returns nextPeripheralState
         coEvery { connect() } coAnswers { awaitCancellation() }
-        every { observe(any(), any()) } returns flowOf(byteArrayOf(2))
+        coEvery { read(any<Characteristic>()) } returns NEXT_VALUE
+        every { observe(any(), any()) } answers { nextObservation.observe(secondArg()) }
     }
     private val peripherals = mutableMapOf(ADDRESS to peripheral, NEXT_ADDRESS to nextPeripheral)
     private val connectionScope = TestScope()
     private val states = mutableListOf<DeviceState>()
     private val observed = mutableListOf<Byte>()
+    private var observationError: Throwable? = null
 
     @After
     fun tearDown() = unmockkAll()
@@ -380,6 +389,185 @@ class BleDeviceManagerImplTest {
         assertEquals(listOf<Byte>(1, 2), observed)
     }
 
+    @Test
+    fun `read and write that wait go on after a reconnect`() = runTest {
+        mockPeripheral()
+        val manager = createManager(StandardTestDispatcher(testScheduler))
+        collectStates(manager.connectToDevice(ADDRESS))
+        advanceTimeBy(1_500)
+        val responses = readAndWrite(manager)
+        advanceTimeBy(100)
+
+        peripherals[ADDRESS] = nextPeripheral
+        manager.reconnect()
+        advanceTimeBy(3_000)
+        assertEquals(emptyList<Response<*>>(), responses)
+
+        connectNextPeripheral()
+        assertEquals(listOf(Response.Success(NEXT_VALUE), Response.Success(Unit)), responses)
+    }
+
+    @Test
+    fun `read and write that wait go on after the device was left`() = runTest {
+        mockPeripheral()
+        val manager = createManager(StandardTestDispatcher(testScheduler))
+        val collector = collectStates(manager.connectToDevice(ADDRESS))
+        advanceTimeBy(1_500)
+        val responses = readAndWrite(manager)
+        advanceTimeBy(100)
+
+        collector.cancel()
+        advanceTimeBy(6_000)
+        peripherals[ADDRESS] = nextPeripheral
+        collectStates(manager.connectToDevice(ADDRESS))
+        advanceTimeBy(3_000)
+        assertEquals(emptyList<Response<*>>(), responses)
+
+        connectNextPeripheral()
+        assertEquals(listOf(Response.Success(NEXT_VALUE), Response.Success(Unit)), responses)
+    }
+
+    @Test
+    fun `device is subscribed once for each connection`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        var subscriptions = 0
+        collectCharacteristic(manager) { subscriptions++ }
+        advanceTimeBy(1_000)
+        assertEquals(listOf(true), observation.descriptorWrites)
+
+        peripheralState.value = State.Disconnected()
+        advanceTimeBy(5_000)
+
+        assertEquals(DeviceState.Connected, states.last())
+        assertEquals(listOf(true, true), observation.descriptorWrites)
+        assertEquals(2, subscriptions)
+    }
+
+    @Test
+    fun `answer to a command from onSubscription is observed`() = runTest {
+        coEvery { peripheral.write(any<Characteristic>(), any(), any()) } coAnswers { observation.send(ANSWER) }
+        coEvery { peripheral.read(any<Characteristic>()) } returns NEXT_VALUE
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        val responses = mutableListOf<Response<*>>()
+
+        collectCharacteristic(manager) {
+            responses += manager.writeData(SERVICE, CHARACTERISTIC, byteArrayOf(1))
+            responses += manager.readCharacteristic(SERVICE, CHARACTERISTIC)
+        }
+        advanceTimeBy(1_000)
+
+        assertEquals(listOf(Response.Success(Unit), Response.Success(NEXT_VALUE)), responses)
+        assertEquals(listOf(1, ANSWER), observed)
+    }
+
+    @Test
+    fun `connection that is lost during the subscription does not end the observation`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        observation.onSwitchedOn = {
+            observation.onSwitchedOn = {}
+            // The error of Android comes before the state
+            backgroundScope.launch {
+                delay(500)
+                peripheralState.value = State.Disconnected()
+            }
+            throw IOException("GATT_ERROR")
+        }
+        var subscriptions = 0
+
+        collectCharacteristic(manager) { subscriptions++ }
+        advanceTimeBy(10_000)
+
+        assertNull(observationError)
+        assertEquals(DeviceState.Connected, states.last())
+        assertEquals(listOf<Byte>(1), observed)
+        assertEquals(1, subscriptions)
+    }
+
+    @Test
+    fun `last value of a lost connection is observed`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        collectCharacteristic(manager)
+        advanceTimeBy(1_000)
+
+        // On several threads the state can overtake a value that came before it
+        peripheralState.value = State.Disconnected()
+        advanceTimeBy(50)
+        observation.send(ANSWER)
+        advanceTimeBy(500)
+
+        assertEquals(listOf(1, ANSWER), observed)
+    }
+
+    @Test
+    fun `subscription that a connected device refuses ends the observation`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        observation.onSwitchedOn = { throw IOException("Refused") }
+
+        val collector = collectCharacteristic(manager)
+        advanceTimeBy(3_000)
+
+        assertEquals("Refused", observationError?.message)
+        assertTrue(collector.isCompleted)
+    }
+
+    @Test
+    fun `wrong UUID ends the observation at once`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+
+        val result = async { runCatching { manager.observeCharacteristic("not a UUID", CHARACTERISTIC).first() } }
+        advanceTimeBy(1)
+
+        assertTrue("$result", result.isCompleted && result.await().exceptionOrNull() is IllegalArgumentException)
+    }
+
+    @Test
+    fun `reconnect that nobody collects returns at once and is not kept for later`() = runTest {
+        mockPeripheral()
+        isReachable = true
+        val manager = createManager(StandardTestDispatcher(testScheduler))
+        val deviceStates = manager.connectToDevice(ADDRESS)
+
+        val reconnect = backgroundScope.launch { manager.reconnect() }
+        advanceTimeBy(1)
+        assertTrue(reconnect.isCompleted)
+
+        collectStates(deviceStates)
+        advanceTimeBy(5_000)
+        assertEquals(DeviceState.Connected, states.last())
+        verify(exactly = 1) { Peripheral(ADDRESS, any()) }
+    }
+
+    @Test
+    fun `two reconnects in a row give one connection`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        states.clear()
+
+        manager.reconnect()
+        manager.reconnect()
+        advanceTimeBy(5_000)
+
+        assertEquals(DeviceState.Connected, states.last())
+        assertEquals(1, states.count { it == DeviceState.Connected })
+        coVerify(exactly = 2) { peripheral.connect() }
+    }
+
+    @Test
+    fun `attempt does not go back to 0 before the connection`() = runTest {
+        mockPeripheral()
+        coEvery { peripheral.connect() } coAnswers {
+            peripheralState.value = State.Connecting.Observes
+            // The device is connected before that state is shown
+            yield()
+            peripheralState.value = State.Connected(this@BleDeviceManagerImplTest.connectionScope)
+            connectionScope
+        }
+
+        collectStates(createManager(StandardTestDispatcher(testScheduler)).connectToDevice(ADDRESS))
+        advanceTimeBy(5_000)
+
+        assertEquals(listOf(DeviceState.Connecting(1), DeviceState.Connected), states)
+    }
+
     private fun TestScope.assertObservedAfterConnection(manager: BleDeviceManager) {
         collectCharacteristic(manager)
         advanceTimeBy(3_000)
@@ -457,10 +645,22 @@ class BleDeviceManagerImplTest {
         destination: MutableList<DeviceState> = states
     ): Job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { deviceStates.toList(destination) }
 
-    private fun TestScope.collectCharacteristic(manager: BleDeviceManager) {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            manager.observeCharacteristic(SERVICE, CHARACTERISTIC).collect { observed += it.single() }
-        }
+    private fun TestScope.collectCharacteristic(
+        manager: BleDeviceManager,
+        onSubscription: suspend () -> Unit = {}
+    ): Job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+        manager
+            .observeCharacteristic(SERVICE, CHARACTERISTIC, onSubscription)
+            .catch { error -> observationError = error }
+            .collect { observed += it.single() }
+    }
+
+    /** Asks for a read and a write at once, the list gets their responses. */
+    private fun TestScope.readAndWrite(manager: BleDeviceManager): List<Response<*>> {
+        val responses = mutableListOf<Response<*>>()
+        backgroundScope.launch { responses += manager.readCharacteristic(SERVICE, CHARACTERISTIC) }
+        backgroundScope.launch { responses += manager.writeData(SERVICE, CHARACTERISTIC, byteArrayOf(1)) }
+        return responses
     }
 
     private companion object {
@@ -469,5 +669,7 @@ class BleDeviceManagerImplTest {
         const val WRONG_ADDRESS = "NOT_AN_ADDRESS"
         const val SERVICE = "0000180d-0000-1000-8000-00805f9b34fb"
         const val CHARACTERISTIC = "00002a37-0000-1000-8000-00805f9b34fb"
+        const val ANSWER: Byte = 9
+        val NEXT_VALUE = byteArrayOf(2)
     }
 }

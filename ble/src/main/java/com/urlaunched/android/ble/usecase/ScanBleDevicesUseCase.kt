@@ -1,15 +1,20 @@
 package com.urlaunched.android.ble.usecase
 
+import android.Manifest
 import com.juul.kable.Filter
 import com.juul.kable.PlatformAdvertisement
 import com.juul.kable.UnmetRequirementException
 import com.urlaunched.android.ble.models.BleAdvertisement
 import com.urlaunched.android.ble.models.ScanStatus
 import com.urlaunched.android.ble.scanner.BleScanner
+import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.ble.utils.bleContext
 import com.urlaunched.android.ble.utils.bluetoothAvailability
+import com.urlaunched.android.ble.utils.permissionsGranted
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -20,14 +25,22 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.uuid.Uuid
 
 class ScanBleDevicesUseCase(private val bleScanner: BleScanner) {
+    // An app may ask for the permission to connect later
+    private val scanPermissions = BlePermissionsUtil.getBlePermissionsForApi() - Manifest.permission.BLUETOOTH_CONNECT
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(uuidFilter: String) = bleContext.bluetoothAvailability().flatMapLatest { isBluetoothAvailable ->
-        if (isBluetoothAvailable) {
-            getScannerFlow(uuidFilter)
-        } else {
-            flowOf(ScanStatus.BluetoothDisabled)
+    operator fun invoke(uuidFilter: String) = combine(
+        bleContext.bluetoothAvailability(),
+        bleContext.permissionsGranted(scanPermissions)
+    ) { isBluetoothAvailable, permissionsGranted -> isBluetoothAvailable && permissionsGranted }
+        .distinctUntilChanged()
+        .flatMapLatest { canScan ->
+            if (canScan) {
+                getScannerFlow(uuidFilter)
+            } else {
+                flowOf(ScanStatus.BluetoothDisabled)
+            }
         }
-    }
 
     private fun getScannerFlow(uuidFilter: String) =
         // A wrong UUID has to fail inside of the flow

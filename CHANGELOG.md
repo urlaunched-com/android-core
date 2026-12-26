@@ -203,12 +203,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
   again, before the state was `Connecting` forever
 - `ble`: a wrong UUID is `ScanStatus.Failed`, before it stopped the app
+- `ble`: a search without its permission is `ScanStatus.BluetoothDisabled` and starts by itself after the permission is
+  granted
 - `ble`: `connectToDevice` answers `BluetoothUnavailable` on a device without Bluetooth and `Disconnected` for a wrong
   address, before both stopped the app
-- `ble`: `readCharacteristic` and `writeData` throw the cancellation of their coroutine, before they returned an error
+- `ble`: `readCharacteristic` and `writeData` throw the cancellation of their coroutine, before they returned an error.
+  When they wait and the connection starts over, after `reconnect` or a pause, they go on with the new one, before they
+  waited forever
 - `ble`: `connectToDevice` does not start with the last state of the connection before, often `Connected`, when the app
-  comes back to a device later than after 5 seconds or connects to another one. `observeCharacteristic` waits for the
-  new connection too, before it could call `onSubscription` while the device was still connecting
+  comes back to a device later than after 5 seconds or connects to another one
+- `ble`: `observeCharacteristic` goes on when the connection is lost while it subscribes, before it ended with an error.
+  It subscribes once for each connection, before three times after a lost one. When the device refuses, the error comes
+  2 seconds later than before
+- `ble`: `onSubscription` of `observeCharacteristic` runs after the device is subscribed, before the answer to a command
+  in it was lost and it could run while the device was still connecting
+- `ble`: `reconnect` returns at once when nobody collects a state or a characteristic, before it waited for a collector
+- `ble`: the attempt of `DeviceState.Connecting` does not go back to 0 right before `Connected`
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception

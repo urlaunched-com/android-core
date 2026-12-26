@@ -1,7 +1,6 @@
 package com.urlaunched.android.ble.devicemanager
 
 import android.content.Context
-import android.content.pm.PackageManager
 import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.characteristicOf
@@ -11,6 +10,7 @@ import com.urlaunched.android.ble.models.toDeviceState
 import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.ble.utils.bluetoothAvailability
 import com.urlaunched.android.ble.utils.isBluetoothSupported
+import com.urlaunched.android.ble.utils.permissionsGranted
 import com.urlaunched.android.ble.utils.toResponse
 import com.urlaunched.android.common.response.Response
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,10 +19,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
@@ -34,12 +35,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.job
@@ -63,20 +62,13 @@ class BleDeviceManagerImpl(
 
     private var connectionAttempt = 0
 
-    private val reconnectChannel = Channel<Unit>()
+    // Without a collector there is nothing to reconnect, several requests in a row are one
+    private val reconnectRequests =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val bluetoothAvailability = context.bluetoothAvailability()
 
-    private val permissionsGranted = flow {
-        while (true) {
-            emit(
-                BlePermissionsUtil.getBlePermissionsForApi()
-                    .all { permission -> context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED }
-            )
-            delay(1.seconds)
-        }
-    }
-        .distinctUntilChanged()
+    private val permissionsGranted = context.permissionsGranted(BlePermissionsUtil.getBlePermissionsForApi())
         .shareIn(
             scope = coroutineScope,
             started = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO),
@@ -86,12 +78,8 @@ class BleDeviceManagerImpl(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val bleConnection = combine(
         currentTarget.filterNotNull(),
-        // Use channel here for ability to rebuild connection flow on event to be able to reconnect to a device by user action
-        reconnectChannel
-            .receiveAsFlow()
-            .onStart {
-                emit(Unit)
-            }
+        // Rebuilds the connection flow when the user reconnects
+        reconnectRequests.onSubscription { emit(Unit) }
     ) { target, _ -> target }.flatMapLatest { target ->
         // Cancel current connection scopes, if any and create new one to avoid duplicate connections
         childCoroutineScope.cancel()
@@ -111,7 +99,7 @@ class BleDeviceManagerImpl(
             val isBluetoothSupported = context.isBluetoothSupported()
             val deviceState =
                 if (isBluetoothSupported) DeviceState.Disconnected(error.message) else DeviceState.BluetoothUnavailable
-            return@flatMapLatest flowOf(ConnectionState(target, peripheral = null, deviceState))
+            return@flatMapLatest flowOf(ConnectionState(target, characteristicObserver = null, deviceState))
         }
 
         val connectionScope = childCoroutineScope
@@ -119,6 +107,7 @@ class BleDeviceManagerImpl(
         connectionScope.coroutineContext.job.invokeOnCompletion { peripheral.close() }
         currentPeripheral.value = peripheral
         enableAutoReconnect(connectionScope, peripheral)
+        val characteristicObserver = CharacteristicObserver(peripheral)
 
         combine(
             peripheral.state,
@@ -126,6 +115,8 @@ class BleDeviceManagerImpl(
             permissionsGranted,
             connectionFailure
         ) { state, isBluetoothAvailable, permissionsGranted, connectionFailure ->
+            // Not right after connect(): the state before this one can still be on its way, with the number of its attempt
+            if (state is State.Connected) connectionAttempt = 0
             val deviceState = state.toDeviceState(connectionAttempt)
 
             when {
@@ -142,7 +133,7 @@ class BleDeviceManagerImpl(
                 currentPeripheral.value = null
                 childCoroutineScope.cancel()
             }
-            .map { deviceState -> ConnectionState(target, peripheral, deviceState) }
+            .map { deviceState -> ConnectionState(target, characteristicObserver, deviceState) }
     }.shareIn(
         scope = coroutineScope,
         started = SharingStarted.WhileSubscribed(
@@ -167,9 +158,9 @@ class BleDeviceManagerImpl(
     }
 
     override suspend fun reconnect() {
-        childCoroutineScope.cancel()
         currentPeripheral.value = null
-        reconnectChannel.send(Unit)
+        childCoroutineScope.cancel()
+        reconnectRequests.tryEmit(Unit)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -177,37 +168,22 @@ class BleDeviceManagerImpl(
         service: String,
         characteristic: String,
         onSubscription: suspend () -> Unit
-    ): Flow<ByteArray> = // Resubscribe on every reconnection
-        bleConnection.filter { connection ->
-            connection.deviceState is DeviceState.Connected && connection.target == currentTarget.value
-        }.flatMapLatest { connection ->
-            currentPeripheral.filterNotNull().flatMapLatest { peripheral ->
-                // The peripheral after this one is not connected yet, its own state comes later
-                if (peripheral !== connection.peripheral) return@flatMapLatest emptyFlow()
-
-                peripheral
-                    .observe(
-                        characteristicOf(
-                            service = Uuid.parse(service),
-                            characteristic = Uuid.parse(characteristic)
-                        )
-                    )
-                    .onStart {
-                        onSubscription()
-                    }
-            }
-        }
+    ): Flow<ByteArray> = bleConnection
+        // The first state can be of the device before this one
+        .map { connection -> connection.characteristicObserver.takeIf { connection.target == currentTarget.value } }
+        .distinctUntilChanged()
+        .flatMapLatest { observer -> observer?.observe(service, characteristic, onSubscription) ?: emptyFlow() }
 
     override suspend fun readCharacteristic(service: String, characteristic: String): Response<ByteArray> =
         runCatching {
-            currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().read(
+            awaitConnectedPeripheral().read(
                 characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic))
             )
         }.toResponse()
 
     override suspend fun writeData(service: String, characteristic: String, data: ByteArray): Response<Unit> =
         runCatching {
-            currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().write(
+            awaitConnectedPeripheral().write(
                 characteristic = characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic)),
                 data = data
             )
@@ -231,7 +207,6 @@ class BleDeviceManagerImpl(
 
                     try {
                         peripheral.connect()
-                        connectionAttempt = 0
                         connectionFailure.value = null
                     } catch (error: Exception) {
                         if (error is CancellationException) {
@@ -247,15 +222,21 @@ class BleDeviceManagerImpl(
 
     private fun CoroutineScope.childScope() = CoroutineScope(coroutineContext + Job(coroutineContext[Job]))
 
-    private suspend inline fun <reified T : State> Peripheral.suspendUntil(): Peripheral {
-        state.first { it is T }
-        return this
-    }
+    // The peripheral can be closed and replaced by another one meanwhile
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun awaitConnectedPeripheral(): Peripheral = currentPeripheral
+        .filterNotNull()
+        .flatMapLatest { peripheral -> peripheral.state.filter { it is State.Connected }.map { peripheral } }
+        .first()
 
     /** [number] grows with every change of the device, so the states before and after it can be told apart. */
     private data class Target(val address: String, val number: Int)
 
-    private class ConnectionState(val target: Target, val peripheral: Peripheral?, val deviceState: DeviceState)
+    private class ConnectionState(
+        val target: Target,
+        val characteristicObserver: CharacteristicObserver?,
+        val deviceState: DeviceState
+    )
 
     private data class AutoConnectInfo(
         val isBluetoothAvailable: Boolean,

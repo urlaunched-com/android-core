@@ -14,7 +14,22 @@ interface BleDeviceManager {
      * [DeviceState.Disconnected] with the reason. Then nothing is tried until [reconnect] or another address.
      */
     fun connectToDevice(address: String): Flow<DeviceState>
+
+    /** Closes the connection and starts over at once. Without a collector there is no connection, so nothing happens. */
     suspend fun reconnect()
+
+    /**
+     * The values that the device sends when the characteristic changes.
+     *
+     * The device is subscribed as soon as it is connected, and again after each lost connection, the flow goes on then.
+     * [onSubscription] runs each time after that and before the first value. It can use [writeData] and
+     * [readCharacteristic], for example to send a command: its answer comes with the flow. A connection that is lost
+     * meanwhile cancels it.
+     *
+     * The flow ends with an error when the UUID is not valid, or when the subscription or [onSubscription] fails and the
+     * device is still connected 2 seconds later, for example because it has no such characteristic or after a timeout in
+     * [onSubscription].
+     */
     fun observeCharacteristic(
         service: String,
         characteristic: String,
