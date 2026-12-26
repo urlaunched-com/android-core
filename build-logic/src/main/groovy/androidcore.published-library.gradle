@@ -3,6 +3,10 @@ plugins {
     id 'com.vanniktech.maven.publish'
 }
 
+// JitPack gives every module the same group (`-Pgroup`). Modules with the same name, for example `:cdn:domain` and
+// `:cdn:models:domain`, would then be one module for Gradle. The published group is GROUP in gradle.properties
+group = "${rootProject.name}${path.replace(':', '.')}"
+
 def libs = extensions.getByType(VersionCatalogsExtension).named("libs")
 
 ktlint {
