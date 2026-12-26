@@ -21,8 +21,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowNativeBitmap
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
+import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 class CompressImageUtilTest {
@@ -80,6 +82,33 @@ class CompressImageUtilTest {
     }
 
     @Test
+    fun `image is upright for every orientation`() {
+        // Where the colors of a stored image are when it is shown: top left, top right, bottom left, bottom right
+        val expectedCorners = mapOf(
+            1 to listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW),
+            2 to listOf(Color.GREEN, Color.RED, Color.YELLOW, Color.BLUE),
+            3 to listOf(Color.YELLOW, Color.BLUE, Color.GREEN, Color.RED),
+            4 to listOf(Color.BLUE, Color.YELLOW, Color.RED, Color.GREEN),
+            5 to listOf(Color.RED, Color.BLUE, Color.GREEN, Color.YELLOW),
+            6 to listOf(Color.BLUE, Color.RED, Color.YELLOW, Color.GREEN),
+            7 to listOf(Color.YELLOW, Color.GREEN, Color.BLUE, Color.RED),
+            8 to listOf(Color.GREEN, Color.YELLOW, Color.RED, Color.BLUE)
+        )
+
+        val corners = expectedCorners.keys.associateWith { orientation ->
+            val image = createImage(width = 64, height = 32, orientation = orientation)
+            val result = BitmapFactory.decodeFile(CompressImageUtil.compressImage(image, context, outDir)?.path)
+            val isTurned = orientation >= 5
+            assertEquals("width with $orientation", if (isTurned) 32 else 64, result.width)
+            assertEquals("height with $orientation", if (isTurned) 64 else 32, result.height)
+
+            result.cornerColors()
+        }
+
+        assertEquals(expectedCorners, corners)
+    }
+
+    @Test
     fun `transparent image gets a white background`() {
         val image = File(context.cacheDir, "image.png")
         val bitmap = createBitmap(40, 20).apply { this[0, 0] = Color.BLUE }
@@ -128,7 +157,7 @@ class CompressImageUtilTest {
     private fun assertNoFileIsLeft() = assertEquals(emptyList<File>(), outDir.listFiles()?.toList())
 
     /** A JPEG with one color in each quarter. */
-    private fun createImage(width: Int, height: Int): File {
+    private fun createImage(width: Int, height: Int, orientation: Int = 1): File {
         val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)
         val paint = Paint()
@@ -139,10 +168,29 @@ class CompressImageUtilTest {
             canvas.drawRect(left, top, left + width / 2f, top + height / 2f, paint)
         }
 
+        val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it) }.toByteArray()
         return File(context.cacheDir, "image.jpg").apply {
-            outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it) }
+            writeBytes(jpeg.copyOf(JPEG_START_SIZE) + exif(orientation) + jpeg.drop(JPEG_START_SIZE))
         }
     }
+
+    /** The segment that a camera writes, with the orientation as its only entry. */
+    private fun exif(orientation: Int): ByteArray = byteArrayOf(0xFF.toByte(), 0xE1.toByte(), 0, 34) +
+        "Exif".toByteArray() + byteArrayOf(0, 0) +
+        "MM".toByteArray() + byteArrayOf(0, 42, 0, 0, 0, 8) +
+        byteArrayOf(0, 1) +
+        byteArrayOf(0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation.toByte(), 0, 0) +
+        byteArrayOf(0, 0, 0, 0)
+
+    private fun Bitmap.cornerColors(): List<Int> = listOf(
+        this[width / 4, height / 4],
+        this[width * 3 / 4, height / 4],
+        this[width / 4, height * 3 / 4],
+        this[width * 3 / 4, height * 3 / 4]
+    ).map { pixel -> CORNER_COLORS.minBy { color -> colorDistance(color, pixel) } }
+
+    private fun colorDistance(first: Int, second: Int) = abs(Color.red(first) - Color.red(second)) +
+        abs(Color.green(first) - Color.green(second)) + abs(Color.blue(first) - Color.blue(second))
 
     /** Android answers like this when there is no memory or no space for the rest: a part is written, no exception. */
     @Implements(Bitmap::class)
@@ -158,5 +206,6 @@ class CompressImageUtilTest {
     private companion object {
         val CORNER_COLORS = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)
         val JPEG_END = listOf(0xFF.toByte(), 0xD9.toByte())
+        const val JPEG_START_SIZE = 2
     }
 }

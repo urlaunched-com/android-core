@@ -236,6 +236,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `CompressImageUtil` draws a transparent image on white, before its background became black
 - `CompressImageUtil` returns `null` when the memory or the storage is not enough for the whole image, before it could
   return a cut one. It compresses straight into the file and needs less memory
+- `CompressImageUtil` turns an image with the EXIF orientation 5 or 7 upright, before it was left on its side
 - `FilePickerHelper.createFileFromUri` returns `null` when the app with the file refuses to tell its name
 - `PickMultipleFilesContract` offers only files that can be opened
 - `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
