@@ -30,7 +30,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      # Only downloads, no build output. The newest older cache is restored, Gradle downloads what is missing
+      - name: Restore downloads
+        id: downloads
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: downloads-${{ runner.os }}
+          restore-keys: downloads-${{ runner.os }}-
 
       # Android modules are built and tested in the release variant only
       - name: Assemble
@@ -59,3 +70,24 @@ jobs:
             **/build/test-results/
             **/build/reports/ktlint/
           retention-days: 7
+
+      # The key is made of the names of the files. A run that downloaded something saves a new cache, also when
+      # it failed, so an incomplete cache is replaced by the next run. A run that downloaded nothing saves none
+      - name: List downloads
+        id: list
+        if: ${{ !cancelled() }}
+        run: |
+          files=$(find ~/.gradle/caches/modules-2/files-* ~/.gradle/wrapper ~/.m2/repository/org/robolectric -type f | sort)
+          echo "$files" | wc -l
+          echo "key=downloads-$RUNNER_OS-$(echo "$files" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # The same paths as in "Restore downloads", else the cache is never found
+      - name: Save downloads
+        if: ${{ !cancelled() && steps.list.outputs.key != steps.downloads.outputs.cache-matched-key }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: ${{ steps.list.outputs.key }}
