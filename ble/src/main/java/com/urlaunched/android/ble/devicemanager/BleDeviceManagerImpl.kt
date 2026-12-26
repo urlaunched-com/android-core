@@ -111,7 +111,7 @@ class BleDeviceManagerImpl(
             val isBluetoothSupported = context.isBluetoothSupported()
             val deviceState =
                 if (isBluetoothSupported) DeviceState.Disconnected(error.message) else DeviceState.BluetoothUnavailable
-            return@flatMapLatest flowOf(ConnectionState(target, peripheral = null, deviceState))
+            return@flatMapLatest flowOf(ConnectionState(target, characteristicObserver = null, deviceState))
         }
 
         val connectionScope = childCoroutineScope
@@ -119,6 +119,7 @@ class BleDeviceManagerImpl(
         connectionScope.coroutineContext.job.invokeOnCompletion { peripheral.close() }
         currentPeripheral.value = peripheral
         enableAutoReconnect(connectionScope, peripheral)
+        val characteristicObserver = CharacteristicObserver(peripheral)
 
         combine(
             peripheral.state,
@@ -142,7 +143,7 @@ class BleDeviceManagerImpl(
                 currentPeripheral.value = null
                 childCoroutineScope.cancel()
             }
-            .map { deviceState -> ConnectionState(target, peripheral, deviceState) }
+            .map { deviceState -> ConnectionState(target, characteristicObserver, deviceState) }
     }.shareIn(
         scope = coroutineScope,
         started = SharingStarted.WhileSubscribed(
@@ -177,26 +178,11 @@ class BleDeviceManagerImpl(
         service: String,
         characteristic: String,
         onSubscription: suspend () -> Unit
-    ): Flow<ByteArray> = // Resubscribe on every reconnection
-        bleConnection.filter { connection ->
-            connection.deviceState is DeviceState.Connected && connection.target == currentTarget.value
-        }.flatMapLatest { connection ->
-            currentPeripheral.filterNotNull().flatMapLatest { peripheral ->
-                // The peripheral after this one is not connected yet, its own state comes later
-                if (peripheral !== connection.peripheral) return@flatMapLatest emptyFlow()
-
-                peripheral
-                    .observe(
-                        characteristicOf(
-                            service = Uuid.parse(service),
-                            characteristic = Uuid.parse(characteristic)
-                        )
-                    )
-                    .onStart {
-                        onSubscription()
-                    }
-            }
-        }
+    ): Flow<ByteArray> = bleConnection
+        // The first state can be of the device before this one
+        .map { connection -> connection.characteristicObserver.takeIf { connection.target == currentTarget.value } }
+        .distinctUntilChanged()
+        .flatMapLatest { observer -> observer?.observe(service, characteristic, onSubscription) ?: emptyFlow() }
 
     override suspend fun readCharacteristic(service: String, characteristic: String): Response<ByteArray> =
         runCatching {
@@ -257,7 +243,11 @@ class BleDeviceManagerImpl(
     /** [number] grows with every change of the device, so the states before and after it can be told apart. */
     private data class Target(val address: String, val number: Int)
 
-    private class ConnectionState(val target: Target, val peripheral: Peripheral?, val deviceState: DeviceState)
+    private class ConnectionState(
+        val target: Target,
+        val characteristicObserver: CharacteristicObserver?,
+        val deviceState: DeviceState
+    )
 
     private data class AutoConnectInfo(
         val isBluetoothAvailable: Boolean,
