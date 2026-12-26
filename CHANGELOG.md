@@ -279,6 +279,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `BaseBottomSheet`: a sheet whose content is replaced while a finger drags it does not stay between its heights
 - `BaseBottomSheet`: a slow drag over more than a half of the height dismisses the sheet, before it went back. A touch
   while the sheet opens does not dismiss it
+- `BaseBottomSheet` with `topDragAreaHeight`: a finger that stops before the release does not dismiss the sheet with the
+  speed that it had before
 - `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
   does not go over `minCount` and `maxCount`
 - The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack, and a button that can not change

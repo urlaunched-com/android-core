@@ -510,6 +510,15 @@ class BaseBottomSheetTest {
     }
 
     @Test
+    fun `fling of the top area dismisses the sheet unless the finger stood still before the release`() {
+        setSheet { DismissibleSheet(topDragAreaHeight = 50.dp) { Content() } }
+
+        // The time between the last move and the release: a finger that stands still sends no events
+        val dismissed = mapOf(0L to true, 16L to true, 300L to false)
+        assertEquals(dismissed, dismissed.mapValues { (pauseMillis, _) -> isDismissedAfterPause(pauseMillis) })
+    }
+
+    @Test
     fun `slow drag of a list at its start dismisses the sheet when it is long enough`() {
         setSheet { DismissibleSheet { ListContent(remember { LazyListState() }) } }
 
@@ -634,6 +643,23 @@ class BaseBottomSheetTest {
         assertEquals(400.dp, contentTop())
 
         dragAndHold(fractions.map { 400.dp + 400.dp * it })
+        return dismissals == 1
+    }
+
+    /** Opens the sheet, drags it by a tenth of its height and releases it after a pause without events. */
+    private fun isDismissedAfterPause(pauseMillis: Long): Boolean {
+        isShow = true
+        dismissals = 0
+        waitForAnimation()
+        val content = composeRule.onNodeWithTag(CONTENT)
+        content.performTouchInput { down(Offset(200f, 40f)) }
+        dragContentTo(440.dp)
+
+        content.performTouchInput {
+            advanceEventTime(pauseMillis)
+            up()
+        }
+        waitForAnimation()
         return dismissals == 1
     }
 
