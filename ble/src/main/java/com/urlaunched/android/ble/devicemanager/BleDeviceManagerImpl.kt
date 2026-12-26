@@ -200,14 +200,14 @@ class BleDeviceManagerImpl(
 
     override suspend fun readCharacteristic(service: String, characteristic: String): Response<ByteArray> =
         runCatching {
-            currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().read(
+            awaitConnectedPeripheral().read(
                 characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic))
             )
         }.toResponse()
 
     override suspend fun writeData(service: String, characteristic: String, data: ByteArray): Response<Unit> =
         runCatching {
-            currentPeripheral.filterNotNull().first().suspendUntil<State.Connected>().write(
+            awaitConnectedPeripheral().write(
                 characteristic = characteristicOf(service = Uuid.parse(service), characteristic = Uuid.parse(characteristic)),
                 data = data
             )
@@ -247,10 +247,12 @@ class BleDeviceManagerImpl(
 
     private fun CoroutineScope.childScope() = CoroutineScope(coroutineContext + Job(coroutineContext[Job]))
 
-    private suspend inline fun <reified T : State> Peripheral.suspendUntil(): Peripheral {
-        state.first { it is T }
-        return this
-    }
+    // The peripheral can be closed and replaced by another one meanwhile
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun awaitConnectedPeripheral(): Peripheral = currentPeripheral
+        .filterNotNull()
+        .flatMapLatest { peripheral -> peripheral.state.filter { it is State.Connected }.map { peripheral } }
+        .first()
 
     /** [number] grows with every change of the device, so the states before and after it can be told apart. */
     private data class Target(val address: String, val number: Int)
