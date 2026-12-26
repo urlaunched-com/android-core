@@ -16,7 +16,7 @@ public final class com/urlaunched/android/cdn/models/local/CdnLocalModel {
 	public fun toString ()Ljava/lang/String;
 }
 
-public synthetic class com/urlaunched/android/cdn/models/local/CdnLocalModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+public final synthetic class com/urlaunched/android/cdn/models/local/CdnLocalModel$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
 	public static final field INSTANCE Lcom/urlaunched/android/cdn/models/local/CdnLocalModel$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
 	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/urlaunched/android/cdn/models/local/CdnLocalModel;
@@ -24,6 +24,7 @@ public synthetic class com/urlaunched/android/cdn/models/local/CdnLocalModel$$se
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/urlaunched/android/cdn/models/local/CdnLocalModel;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/urlaunched/android/cdn/models/local/CdnLocalModel$Companion {

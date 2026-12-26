@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,7 +49,7 @@ fun <T : Any> PagingRow(
     endItems: (LazyListScope.(pagingState: PagingState<T>) -> Unit)? = null,
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
@@ -99,7 +98,7 @@ fun <T : Any> PagingRow(
     flingBehavior: FlingBehavior = ScrollableDefaults.flingBehavior(),
     userScrollEnabled: Boolean = true,
     placeholderItemsNum: Int = DEFAULT_PLACEHOLDER_ITEMS_NUM,
-    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
     defaultIndicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     showSnackbar: suspend (message: String) -> Unit,
     placeholderItem: @Composable LazyItemScope.(index: Int) -> Unit,
@@ -111,7 +110,7 @@ fun <T : Any> PagingRow(
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
@@ -172,7 +171,7 @@ fun <T : Any> PagingRow(
     noItemsPlaceholder: @Composable LazyItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
@@ -197,26 +196,26 @@ fun <T : Any> PagingRow(
 
             when {
                 pagingState.isNoItems -> {
-                    item {
+                    item(key = PagingItemKeys.NO_ITEMS) {
                         noItemsPlaceholder()
                     }
                 }
 
                 pagingState.isLoading -> {
-                    items(placeholderItemsNum) { index ->
+                    items(count = placeholderItemsNum, key = PagingItemKeys::placeholder) { index ->
                         placeholderItem(index)
                     }
                 }
 
                 pagingState.isLoadingError -> {
-                    item {
+                    item(key = PagingItemKeys.ERROR) {
                         onLoadingError(pagingState)
                     }
                 }
 
                 else -> {
                     if (pagingState.isPrependLoading && prependIndicator != null) {
-                        item {
+                        item(key = PagingItemKeys.PREPEND) {
                             prependIndicator()
                         }
                     }
@@ -236,7 +235,7 @@ fun <T : Any> PagingRow(
                     }
 
                     if (pagingState.isAppendLoading && appendIndicator != null) {
-                        item {
+                        item(key = PagingItemKeys.APPEND) {
                             appendIndicator()
                         }
                     }

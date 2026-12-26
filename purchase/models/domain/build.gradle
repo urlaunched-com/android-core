@@ -1,0 +1,8 @@
+plugins {
+    id 'androidcore.jvm-library'
+}
+
+dependencies {
+    implementation(platform(libs.kotlinDependencies.bom))
+    implementation libs.kotlinDependencies.serialization
+}

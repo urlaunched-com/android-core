@@ -85,8 +85,7 @@ object DateTimeFormatter {
         )
     )
 
-    /** Formats only the date of [value], its time is not shown. */
-    fun formatLocalDateTime(
+    fun formatLocalDateTimeAsDate(
         value: LocalDateTime,
         style: FormatStyle = FormatStyle.MEDIUM,
         locale: Locale = Locale.getDefault()

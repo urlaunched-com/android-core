@@ -8,11 +8,12 @@ import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.psiUtil.startOffset
 import utils.createMessage
+import utils.ruleAbout
 
 class UseCaseConstructorParamNamingRule :
     com.pinterest.ktlint.rule.engine.core.api.Rule(
         RuleId(CUSTOM_RULE_ID),
-        about = About()
+        about = ruleAbout
     ),
     RuleAutocorrectApproveHandler {
     override fun beforeVisitChildNodes(

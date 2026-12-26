@@ -1,14 +1,6 @@
 plugins {
-    id 'java-library'
-    alias(libs.plugins.kotlin.jvm)
+    id 'androidcore.jvm-library'
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.mavenPublish)
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {
@@ -17,7 +9,7 @@ dependencies {
     implementation libs.kotlinDependencies.serialization
 
     // Local modules
-    implementation project(":cdn:models:domainn")
+    implementation project(":cdn:models:domain")
 
     // Test
     testImplementation libs.testDependencies.junit

@@ -82,7 +82,7 @@ class SocketManager<I : Any, T : Any>(
         createdAt: (T) -> Instant
     ): Flow<PagingData<DataType>> = getFlow().map {
         it.map { data ->
-            DataType.Data(data = data, createdAt = createdAt(data))
+            DataType.Data(data = data, createdAt = createdAt(data), id = itemId(data).toString())
         }.run {
             with(this@SocketManager) {
                 separators(this@run)
@@ -99,11 +99,11 @@ class SocketManager<I : Any, T : Any>(
 
             when {
                 dateAfter == null && dateBefore != null -> {
-                    DataType.DateSeparator(dateBefore)
+                    DataType.DateSeparator(time = dateBefore, id = "date-${before.id}")
                 }
 
                 dateBefore != null && localDateBefore != localDateAfter -> {
-                    DataType.DateSeparator(dateBefore)
+                    DataType.DateSeparator(time = dateBefore, id = "date-${before.id}")
                 }
 
                 else -> null
@@ -119,26 +119,26 @@ class SocketManager<I : Any, T : Any>(
 
         when {
             before == null && after is DataType.Data<*> -> {
-                DataType.TimeSeparator(data = after.data)
+                DataType.TimeSeparator(data = after.data, id = "time-${after.id}")
             }
 
             before is DataType.DateSeparator && (after as? DataType.Data<*>) != null -> {
-                DataType.TimeSeparator(data = after.data)
+                DataType.TimeSeparator(data = after.data, id = "time-${after.id}")
             }
 
             beforeData?.let(isAuthor) == false && afterData?.let(isAuthor) == true -> {
-                DataType.TimeSeparator(data = after.data)
+                DataType.TimeSeparator(data = after.data, id = "time-${after.id}")
             }
 
             beforeData?.let(isAuthor) == true && afterData?.let(isAuthor) == false -> {
-                DataType.TimeSeparator(data = after.data)
+                DataType.TimeSeparator(data = after.data, id = "time-${after.id}")
             }
 
             beforeData != null && afterData != null && maxDurationBetweenData != null && Duration.between(
                 afterData.createdAt,
                 beforeData.createdAt
             ) > maxDurationBetweenData -> {
-                DataType.TimeSeparator(data = after.data)
+                DataType.TimeSeparator(data = after.data, id = "time-${after.id}")
             }
 
             else -> null

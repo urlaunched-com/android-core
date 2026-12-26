@@ -2,7 +2,8 @@ package com.urlaunched.android.common.formatters
 
 import com.urlaunched.android.common.formatters.DecimalFormatter.dollarsToCent
 import com.urlaunched.android.common.formatters.DecimalFormatter.formatNumber
-import com.urlaunched.android.common.formatters.DecimalFormatter.toPercent
+import com.urlaunched.android.common.formatters.DecimalFormatter.fractionToPercent
+import com.urlaunched.android.common.formatters.DecimalFormatter.percentToFraction
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,8 +28,8 @@ class DecimalFormatterTest {
 
     @Test
     fun `fraction becomes percent and percent becomes fraction`() {
-        assertEquals(25, 0.25f.toPercent())
-        assertEquals(0.25f, 25.toPercent())
+        assertEquals(25, 0.25f.fractionToPercent())
+        assertEquals(0.25f, 25.percentToFraction())
     }
 
     private companion object {

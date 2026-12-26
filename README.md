@@ -13,42 +13,61 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 
 | Artifact | Module | What it gives |
 | --- | --- | --- |
-| `common` | `:common` | `Response` type with its operators, `RemotePagingSource`, `SocketManager`, navigation wrappers, files, image compression and cropping, formatters, network monitor |
-| `design` | `:design` | Compose components: text fields, paging lists and grids, images and gallery, bottom sheet, dropdowns, counters, OTP field, scrollbars, shimmer, tutorial |
+| `common` | `:common` | `Response` type with its operators, `RemotePagingSource`, `SocketManager`, navigation wrappers, files, image compression and cropping, formatters, network monitor, notifications, check of emails and passwords |
+| `design` | `:design` | Compose components: text fields, paging lists and grids, images and gallery, image picker, snackbar, text with links, bottom sheet, dropdowns, counters, OTP field, scrollbars, shimmer, tutorial |
 | `network` | `:network` | OkHttp and Retrofit setup, interceptors, request execution with typed errors, Action Cable sockets |
 | `cdn-data` | `:cdn:data` | Download of CDN files with progress, signed links for private files |
 | `cdn-domain` | `:cdn:domain` | Use cases and the repository interface for CDN files |
-| `cdn-models-domain` | `:cdn:models:domainn` | Domain models of CDN files and downloads |
+| `cdn-models-domain` | `:cdn:models:domain` | Domain models of CDN files and downloads |
 | `cdn-models-local` | `:cdn:models:local` | CDN file model for local storage |
 | `cdn-models-presentation` | `:cdn:models:presentation` | CDN file and image models for the UI, links to resized images |
 | `cdn-models-remote` | `:cdn:models:remote` | CDN file models of the API |
 | `tempattachments` | `:tempattachment` | Upload of files, content links and bitmaps through presigned links |
 | `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository |
 | `purchase-domain` | `:purchase:domain` | Use cases and the repository interface for purchases and subscriptions |
-| `purchase-models-domain` | `:purchase:models:domainn` | Models of products, purchases and subscription replacement |
+| `purchase-models-domain` | `:purchase:models:domain` | Models of products, purchases and subscription replacement |
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
+| `appupdate` | `:appupdate` | In-app updates of Google Play, optional or required by the app |
 | `ble` | `:ble` | Scanning, connection with automatic reconnect, reading, writing and observing characteristics |
 | `loger-aspect` | `:logger:aspect` | Aspect that logs calls of view models and use cases to Crashlytics |
+| `logger-plugin` | `:logger:plugin` | Gradle plugin that weaves this aspect into an app |
 | `logger-annotations` | `:logger:annotations` | `@NotLoggable`, keeps a method out of that log |
 | `ktlintrules` | `:ktlintrules` | Our ktlint rules |
 | `snapshottesting` | `:snapshottesting` | `BaseSnapshotTest`, the base class for Paparazzi snapshot tests |
 
 ## Requirements
 
-| | Version | Where |
+What an app needs:
+
+| | Minimum | Why |
 | --- | --- | --- |
 | minSdk | 26 | all Android artifacts |
-| compileSdk | 35 | all Android artifacts |
+| compileSdk | 37.1 | Compose 1.13.1 |
+| Android Gradle plugin | 9.1.0 | AndroidX Core 1.20.0, Compose |
+| Gradle | the version that the Android Gradle plugin asks for | |
+| Kotlin | 2.4 | reads the classes of Kotlin 2.5 |
+| JDK that runs Gradle | 17, with `snapshottesting` 21 | Paparazzi |
+
+What the library is built with:
+
+| | Version | Where |
+| --- | --- | --- |
+| Kotlin | 2.5.0 | all artifacts |
+| Android Gradle plugin, Gradle, JDK | 9.5.3, 9.9.4, 21 | |
 | Java target | 17 | all artifacts |
-| Kotlin | 2.1.20, the app needs 2.0 or newer | all artifacts |
-| Compose | 1.7.3 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
-| Material 3 | 1.4.0 | `design`, `snapshottesting` |
-| Firebase BoM | 34.7.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
+| Compose | 1.13.1 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Material 3 | 1.5.0 | `design`, `snapshottesting` |
+| Firebase BoM | 35.3.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
+| OkHttp, Retrofit | 5.5.1, 3.0.0 | `network` and what depends on it |
 | Google Play Billing | 7.1.1 | `purchase-data` |
-| ktlint | 1.3.1 | `ktlintrules` |
-| Paparazzi | 1.3.5 | `snapshottesting` |
+| Google Play In-App Updates | 2.1.0 | `appupdate` |
+| AspectJ | 1.9.27 | `loger-aspect`, `logger-plugin` |
+| ktlint | 1.8.0 | `ktlintrules` |
+| Paparazzi | 2.0.0-alpha06 | `snapshottesting` |
+
+An app that comes from 0.0.x finds all steps in the [migration guide](docs/migration-1.0.0.md).
 
 The Firebase artifacts come as dependencies with these versions, but the app itself has to be set up for Firebase:
 `google-services.json`, the Google services plugin and the Crashlytics plugin. Without it the paging source and the
@@ -101,8 +120,8 @@ The versions are the [releases](https://github.com/urlaunched-com/android-core/r
 ## Logger
 
 `loger-aspect` is an AspectJ aspect. It writes to the Crashlytics log, so a crash report shows what happened before it.
-It does nothing until its code is woven into the classes of the app by the AOP Gradle plugin, which has to be applied in
-every module with view models or use cases.
+It does nothing until its code is woven into the classes of the app by the Gradle plugin `logger-plugin`, which has to be
+applied in every module with view models or use cases.
 
 In the root `build.gradle`:
 
@@ -111,36 +130,36 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
+        maven { url "https://jitpack.io" }
     }
     dependencies {
-        classpath "com.ibotta:plugin:1.4.1"
+        classpath "com.github.urlaunched-com.android-core:logger-plugin:$urlAndroidCoreVersion"
     }
 }
 ```
 
-In the module, here only for release builds:
+In the module:
 
 ```groovy
-project.afterEvaluate {
-    if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
-        plugins.apply("com.ibotta.gradle.aop")
-    }
-}
+apply plugin: "com.urlaunched.android.logger"
 
 dependencies {
     implementation "com.github.urlaunched-com.android-core:logger-annotations:$urlAndroidCoreVersion"
     releaseImplementation "com.github.urlaunched-com.android-core:loger-aspect:$urlAndroidCoreVersion"
-    releaseImplementation "org.aspectj:aspectjweaver:1.9.22.1"
 }
 ```
 
-What it logs, always only names and never arguments or returned data:
+Only the build type `release` is woven, debug builds stay as they are. The plugin has to be applied in the build file
+itself, not in `afterEvaluate`. The build fails when the aspect is missing or the weaver reports an error. The plugin has
+no marker for the `plugins { }` block, because JitPack can not serve one.
+
+What it logs, always only names and never arguments or returned data. The class name in the log is the name of the source
+file, because R8 can rename the class, so give every use case its own file:
 
 | Class name ends with | Method | Log |
 | --- | --- | --- |
 | `ViewModel` | every public method, when it is called | `ProfileViewModel.onSaveClick()` |
-| `UseCase` | `suspend` function that returns `Response`, when it finishes after it was suspended | `SaveProfileUseCase.invoke() Success` or `SaveProfileUseCase.invoke() Error: 422` |
+| `UseCase` | `suspend` function that returns `Response`, when it finishes | `SaveProfileUseCase.invoke() Success` or `SaveProfileUseCase.invoke() Error: 422` |
 | `UseCase` | function that returns `Flow<PagingData<T>>`, with the first page | `GetOrdersUseCase.invoke()` |
 | `UseCase` | function that returns `PagingFlowWithMeta`, when it is called | `GetOrdersUseCase.invoke()` |
 
@@ -169,7 +188,7 @@ plugins {
 }
 
 ktlint {
-    version.set("1.3.1")
+    version.set("1.8.0")
 }
 
 dependencies {
@@ -187,14 +206,14 @@ dependencies {
 | `ktlintrules:composable-modifier-missing-rule` | a composable has a `Modifier` parameter |
 | `ktlintrules:data-access-modifier-rule` | classes and interfaces in a `data` package are not public |
 | `ktlintrules:forbidenhardcodevalues` | no hardcoded strings, `dp` and `px` in composables |
-| `ktlintrules:forbidennavigationimports` | `composable` and `bottomSheet` of navigation graphs come from `common`, in the module `:app` from AndroidX and Accompanist |
-| `ktlintrules:localizableresources` | `core.localization.R` is imported as `LocalizableResources` |
+| `ktlintrules:forbidennavigationimports` | `composable` and `bottomSheet` of navigation graphs come from `common`, in the module `:app` from AndroidX |
+| `ktlintrules:localizableresourses` | `core.localization.R` is imported as `LocalizableResources` |
 
 Suppress a rule with its id: `@Suppress("ktlint:ktlintrules:notloggablerule")`.
 
 ## Development
 
-JDK 17 and the Android SDK are needed.
+JDK 21 and the Android SDK are needed.
 
 | Command | What it does |
 | --- | --- |
@@ -205,6 +224,8 @@ JDK 17 and the Android SDK are needed.
 | `./exportApi.sh` | updates these files |
 | `./publishLocal.sh` | publishes all artifacts to the local Maven repository with the version `LOCAL` |
 
+The settings that all modules share are in the convention plugins of `build-logic`.
+
 [CI](.github/workflows/ci.yml) runs the same checks for every pull request.
 
 To try a change in an app, run `./publishLocal.sh`, add `mavenLocal()` to the repositories of the app and set the
@@ -212,8 +233,8 @@ version to `LOCAL`.
 
 ### Public API
 
-Each module keeps its public API in `<module>/api/*.api`, written by
-[binary-compatibility-validator](https://github.com/Kotlin/binary-compatibility-validator). When a change touches the
+Each module keeps its public API in `<module>/api/*.api`, written by the
+[ABI validation](https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html) of the Kotlin Gradle plugin. When a change touches the
 public API, run `./exportApi.sh` and commit the changed files with the code: the diff shows the reviewer what apps will
 notice.
 

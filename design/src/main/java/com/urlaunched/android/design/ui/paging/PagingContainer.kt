@@ -14,6 +14,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * @param showSnackbar gets the message of each refresh and append error, an empty one if the error has no message
+ */
 @Composable
 fun <T : Any> PagingContainer(
     pagingDataFlow: Flow<PagingData<T>>,
@@ -29,6 +32,9 @@ fun <T : Any> PagingContainer(
     )
 }
 
+/**
+ * @param showSnackbar gets the message of each refresh and append error, an empty one if the error has no message
+ */
 @Composable
 fun <T : Any> PagingContainer(
     pagingItems: LazyPagingItems<T>,
@@ -83,16 +89,14 @@ fun <T : Any> PagingContainer(
         }
     }
 
-    LaunchedEffect(isLoadingError) {
-        if (isLoadingError) {
-            showSnackbar((pagingItems.loadState.refresh as LoadState.Error).error.message.toString())
-        }
+    val refreshError = loadState.refresh as? LoadState.Error
+    LaunchedEffect(refreshError) {
+        refreshError?.let { showSnackbar(it.error.message.orEmpty()) }
     }
 
-    LaunchedEffect(isAppendError) {
-        if (isAppendError) {
-            showSnackbar((pagingItems.loadState.append as LoadState.Error).error.message.toString())
-        }
+    val appendError = loadState.append as? LoadState.Error
+    LaunchedEffect(appendError) {
+        appendError?.let { showSnackbar(it.error.message.orEmpty()) }
     }
 
     pagingContent(

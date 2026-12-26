@@ -5,10 +5,12 @@ public final class com/urlaunched/android/purchase/domain/errors/UserCancelError
 public abstract interface class com/urlaunched/android/purchase/domain/repository/PurchaseRepository {
 	public abstract fun acknowledgePurchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun billingSetup (Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public static synthetic fun billingSetup$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
 	public abstract fun getProductsInfo (Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getPurchaseCompleted ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getUserPurchases (Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun makePurchase (Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;)Lcom/urlaunched/android/common/response/Response;
+	public static synthetic fun makePurchase$default (Lcom/urlaunched/android/purchase/domain/repository/PurchaseRepository;Landroid/app/Activity;Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/common/response/Response;
 }
 
 public final class com/urlaunched/android/purchase/domain/repository/PurchaseRepository$DefaultImpls {

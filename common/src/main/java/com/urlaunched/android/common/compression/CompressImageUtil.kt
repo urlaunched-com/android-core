@@ -3,7 +3,10 @@ package com.urlaunched.android.common.compression
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.PorterDuff
 import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.graphics.scale
@@ -106,6 +109,7 @@ object CompressImageUtil {
         }
 
         options.inJustDecodeBounds = false
+        options.inMutable = true
         options.inSampleSize = calculateSampleSize(
             width = options.outWidth,
             height = options.outHeight,
@@ -113,9 +117,13 @@ object CompressImageUtil {
             minPixels = minPixels
         )
 
-        return context.contentResolver.openInputStream(input)?.use { inputStream ->
+        val bitmap = context.contentResolver.openInputStream(input)?.use { inputStream ->
             BitmapFactory.decodeStream(inputStream, null, options)
         }
+        // JPEG has no transparency and would make it black. In the same bitmap it needs no more memory
+        if (bitmap?.hasAlpha() == true) Canvas(bitmap).drawColor(Color.WHITE, PorterDuff.Mode.DST_OVER)
+
+        return bitmap
     }
 
     /** The largest power of two by which both sides can be divided so that enough pixels are left. */

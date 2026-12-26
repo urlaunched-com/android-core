@@ -5,10 +5,10 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -17,7 +17,6 @@ import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,11 +32,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 private const val DEFAULT_PLACEHOLDER_ITEMS_NUM = 10
-private const val REFRESHING_ANIMATION_DELAY_MS = 1000L
 
 @Composable
 fun <T : Any> PagingPullRefreshVerticalGrid(
@@ -54,7 +51,7 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
     placeholderItemsNum: Int = DEFAULT_PLACEHOLDER_ITEMS_NUM,
     refreshIndicatorBackgroundColor: Color = Color.White,
     refreshIndicatorContentColor: Color = Color.Black,
-    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularTrackColor,
+    defaultIndicatorTrackColor: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
     defaultIndicatorColor: Color = ProgressIndicatorDefaults.circularColor,
     showSnackbar: suspend (message: String) -> Unit,
     placeholderItem: @Composable LazyGridItemScope.(index: Int) -> Unit,
@@ -67,11 +64,13 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
     endItems: (LazyGridScope.(pagingState: PagingState<T>) -> Unit)? = null,
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        CircularProgressIndicator(
+        DefaultPagingIndicator(
             color = defaultIndicatorColor,
             trackColor = defaultIndicatorTrackColor
         )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
+    onRefresh: (() -> Unit)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     PagingPullRefreshVerticalGrid(
@@ -97,6 +96,8 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
         placeholderItem = placeholderItem,
         startItems = startItems,
         noItemsPlaceholder = noItemsPlaceholder,
+        placeholderSpan = placeholderSpan,
+        onRefresh = onRefresh,
         prependIndicator = prependIndicator,
         appendIndicator = appendIndicator,
         endItems = endItems,
@@ -135,16 +136,13 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyGridItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
+    onRefresh: (() -> Unit)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     val pagingItems = pagingDataFlow.collectAsLazyPagingItems()
@@ -172,6 +170,8 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
         placeholderItem = placeholderItem,
         startItems = startItems,
         noItemsPlaceholder = noItemsPlaceholder,
+        placeholderSpan = placeholderSpan,
+        onRefresh = onRefresh,
         prependIndicator = prependIndicator,
         appendIndicator = appendIndicator,
         endItems = endItems,
@@ -209,16 +209,13 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
     noItemsPlaceholder: @Composable LazyGridItemScope.() -> Unit = {},
     onLoadingError: @Composable LazyGridItemScope.(pagingState: PagingState<T>) -> Unit = {},
     appendIndicator: (@Composable LazyGridItemScope.() -> Unit)? = {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = defaultIndicatorColor,
-                trackColor = defaultIndicatorTrackColor
-            )
-        }
+        DefaultPagingIndicator(
+            color = defaultIndicatorColor,
+            trackColor = defaultIndicatorTrackColor
+        )
     },
+    placeholderSpan: (LazyGridItemSpanScope.(index: Int) -> GridItemSpan)? = null,
+    onRefresh: (() -> Unit)? = null,
     prependIndicator: (@Composable LazyGridItemScope.() -> Unit)? = appendIndicator
 ) {
     PagingContainer(
@@ -231,13 +228,14 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
             onRefresh = {
                 isUserInitiatedRefresh = true
                 pagingState.pagingItems.refresh()
+                onRefresh?.invoke()
             },
             refreshing = isUserInitiatedRefresh
         )
 
-        LaunchedEffect(isUserInitiatedRefresh, pagingState.isLoading) {
-            if (!pagingState.isLoading && isUserInitiatedRefresh) {
-                delay(REFRESHING_ANIMATION_DELAY_MS)
+        LaunchedEffect(isUserInitiatedRefresh, pagingState.pagingItems) {
+            if (isUserInitiatedRefresh) {
+                pagingState.pagingItems.awaitRefresh()
                 isUserInitiatedRefresh = false
             }
         }
@@ -260,26 +258,30 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
 
                 when {
                     pagingState.isNoItems -> {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = PagingItemKeys.NO_ITEMS, span = { GridItemSpan(maxLineSpan) }) {
                             noItemsPlaceholder()
                         }
                     }
 
                     pagingState.isLoading -> {
-                        items(placeholderItemsNum) { index ->
+                        items(
+                            count = placeholderItemsNum,
+                            key = PagingItemKeys::placeholder,
+                            span = placeholderSpan
+                        ) { index ->
                             placeholderItem(index)
                         }
                     }
 
                     pagingState.isLoadingError -> {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = PagingItemKeys.ERROR, span = { GridItemSpan(maxLineSpan) }) {
                             onLoadingError(pagingState)
                         }
                     }
 
                     else -> {
                         if (pagingState.isPrependLoading && prependIndicator != null) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = PagingItemKeys.PREPEND, span = { GridItemSpan(maxLineSpan) }) {
                                 prependIndicator()
                             }
                         }
@@ -304,7 +306,7 @@ fun <T : Any> PagingPullRefreshVerticalGrid(
                         }
 
                         if (pagingState.isAppendLoading && appendIndicator != null) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
+                            item(key = PagingItemKeys.APPEND, span = { GridItemSpan(maxLineSpan) }) {
                                 appendIndicator()
                             }
                         }

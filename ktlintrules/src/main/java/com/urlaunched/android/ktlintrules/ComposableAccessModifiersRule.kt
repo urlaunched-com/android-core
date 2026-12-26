@@ -12,11 +12,12 @@ import utils.CustomRulesUtils.isPreview
 import utils.CustomRulesUtils.isPrivate
 import utils.CustomRulesUtils.isPublic
 import utils.createMessage
+import utils.ruleAbout
 
 class ComposableAccessModifiersRule :
     Rule(
         RuleId(CUSTOM_RULE_ID),
-        about = About()
+        about = ruleAbout
     ),
     RuleAutocorrectApproveHandler {
     override fun beforeVisitChildNodes(

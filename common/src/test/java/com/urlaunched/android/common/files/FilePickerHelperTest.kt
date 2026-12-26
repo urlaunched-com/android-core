@@ -86,6 +86,13 @@ class FilePickerHelperTest {
         assertEquals(emptyList<String>(), cacheFolder.root.list()?.toList())
     }
 
+    @Test
+    fun `provider that refuses the name returns null`() {
+        every { contentResolver.query(uri, null, null, null, null) } throws SecurityException()
+
+        assertNull(FilePickerHelper.createFileFromUri(context, uri))
+    }
+
     private fun givenFile(name: String?, content: InputStream?) {
         val cursor = mockk<Cursor>(relaxUnitFun = true) {
             every { moveToFirst() } returns true

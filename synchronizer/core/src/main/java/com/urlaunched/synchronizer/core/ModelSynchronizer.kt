@@ -4,9 +4,10 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
-import com.urlaunched.android.synchonizer.model.Synchronizable
+import com.urlaunched.android.synchronizer.model.Synchronizable
 import com.urlaunched.synchronizer.core.ModelSynchronizer.cancelDeleteModel
 import com.urlaunched.synchronizer.core.ModelSynchronizer.deletedModel
+import com.urlaunched.synchronizer.core.ModelSynchronizer.emitUpdate
 import com.urlaunched.synchronizer.core.ModelSynchronizer.updateModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +18,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -31,18 +34,13 @@ object ModelSynchronizer {
     // A loaded page publishes all its items at once, slow collectors must not lose any of them
     private const val EVENTS_BUFFER_CAPACITY = 1_024
 
-    val updateModel: MutableSharedFlow<Synchronizable<*>> = MutableSharedFlow(
-        extraBufferCapacity = EVENTS_BUFFER_CAPACITY,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-    val deletedModel: MutableSharedFlow<Synchronizable<*>> = MutableSharedFlow(
-        extraBufferCapacity = EVENTS_BUFFER_CAPACITY,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-    val cancelDeleteModel: MutableSharedFlow<Synchronizable<*>> = MutableSharedFlow(
-        extraBufferCapacity = EVENTS_BUFFER_CAPACITY,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
+    internal val updates = eventsFlow()
+    internal val deletions = eventsFlow()
+    internal val deletionCancellations = eventsFlow()
+
+    val updateModel: SharedFlow<Synchronizable<*>> = updates.asSharedFlow()
+    val deletedModel: SharedFlow<Synchronizable<*>> = deletions.asSharedFlow()
+    val cancelDeleteModel: SharedFlow<Synchronizable<*>> = deletionCancellations.asSharedFlow()
 
     suspend inline fun <reified ACTUAL : Synchronizable<ID>, ID> synchronize(
         crossinline getList: () -> List<ACTUAL>,
@@ -151,16 +149,21 @@ object ModelSynchronizer {
         updateModel.filterIsInstance<ACTUAL>()
 
     suspend fun emitUpdate(value: Synchronizable<*>) {
-        updateModel.emit(value)
+        updates.emit(value)
     }
 
     suspend fun emitDelete(value: Synchronizable<*>) {
-        deletedModel.emit(value)
+        deletions.emit(value)
     }
 
     suspend fun emitCancelDelete(value: Synchronizable<*>) {
-        cancelDeleteModel.emit(value)
+        deletionCancellations.emit(value)
     }
+
+    private fun eventsFlow() = MutableSharedFlow<Synchronizable<*>>(
+        extraBufferCapacity = EVENTS_BUFFER_CAPACITY,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
 }
 
 /**
@@ -201,7 +204,7 @@ inline fun <reified ACTUAL : Synchronizable<ID>, reified RELATED : Synchronizabl
                     if (publishedItems.put(related.id, related) != related) {
                         // An old update must not cover the loaded item until its own event has come back
                         accumulatedUpdates.update { currentData -> currentData + Pair(related.id, related) }
-                        updateModel.emit(related)
+                        emitUpdate(related)
                     }
 
                     item
@@ -281,7 +284,7 @@ inline fun <reified MODEL : Synchronizable<ID>, ID> Flow<PagingData<MODEL>>.sync
                     if (publishedItems.put(item.id, item) != item) {
                         // An old update must not cover the loaded item until its own event has come back
                         accumulatedUpdates.update { currentData -> currentData + Pair(item.id, item) }
-                        updateModel.emit(item)
+                        emitUpdate(item)
                     }
 
                     item

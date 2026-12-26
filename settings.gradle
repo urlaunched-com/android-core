@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild "build-logic"
     repositories {
         google {
             content {
@@ -30,7 +31,8 @@ include ':cdn'
 include ':tempattachment'
 include ':snapshottesting'
 include ':remoteconfig'
-include ':cdn:models:domainn'
+include ':appupdate'
+include ':cdn:models:domain'
 include ':cdn:models:remote'
 include ':cdn:models:presentation'
 include ':cdn:domain'
@@ -40,10 +42,11 @@ include ':purchase'
 include ':purchase:data'
 include ':purchase:domain'
 include ':purchase:models'
-include ':purchase:models:domainn'
+include ':purchase:models:domain'
 include ':ktlintrules'
 include ':logger'
 include ':logger:aspect'
+include ':logger:plugin'
 include ':logger:annotations'
 include ':synchronizer'
 include ':synchronizer:model'

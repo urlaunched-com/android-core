@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import java.time.Instant
 
 sealed class DataType {
-    data class DateSeparator(val time: Instant) : DataType()
-    data class TimeSeparator<T>(val data: T) : DataType()
-    data class Data<T>(val data: T, val createdAt: Instant) : DataType()
+    /** Differs for every element and stays the same after an update, a key for a lazy list. */
+    abstract val id: String
+
+    data class DateSeparator(val time: Instant, override val id: String) : DataType()
+    data class TimeSeparator<T>(val data: T, override val id: String) : DataType()
+    data class Data<T>(val data: T, val createdAt: Instant, override val id: String) : DataType()
 
     fun <T, R> safeType(
         dateSeparator: (DateSeparator) -> R,

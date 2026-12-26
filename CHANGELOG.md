@@ -24,9 +24,97 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `ActionCableSocketInitializer.createGeneralActionCableSocket` (#156)
 - `cdn-models-domain`: `DownloadException` with the code of a failed download (#156)
 - `cdn-models-remote`: `CdnDomainModel.toRemoteModel()` (#156)
+- `TextField`: an overload with `TextFieldState`, the slot `bottomEndIcon` and `TextFieldBorderConfig.focusedWidth`
+- `PasswordTextField`: `keyboardOptions`
+- `BaseBottomSheet`: `allowSwipeToDismiss`, `topDragAreaHeight` (only the top of the sheet drags it, all other gestures
+  stay with the content), `contentPadding`, `contentWindowInsets` and `topFloatingContent`
+- `PagingVerticalGrid`, `PagingHorizontalGrid` and `PagingPullRefreshVerticalGrid`: `placeholderSpan`, the last one also
+  `onRefresh`
+- `UrlImage`: `maxCdnImageSize`
+- `ProgressBarContainer`: `containerColor`
+- `ImageGallery`: `initialPage`
+- `Dimens`: `iconSize` tokens
+- Artifact `appupdate`: `createInAppUpdateManager` finds updates in Google Play and tells whether they are optional or
+  required. The app decides that for each `AvailableUpdate`, for example by the oldest version that it still supports
+- `common`: `validateEmail` and `validatePassword`, the `ValidationResult` tells what is wrong
+- `common`: `NotificationHelper` creates channels, shows a notification and tells whether notifications are enabled
+- `common`: `IntentHelper.openDialer` and `IntentHelper.openNotificationSettings`
+- `design`: `rememberImagePicker` picks images from the gallery or the camera, copies and compresses them
+- `design`: `SnackbarScaffold`, a `Scaffold` with one snackbar for all screens inside
+- `design`: `ClickableText` with one or several links
+- `design`: `AnimatedNullableVisibility`
+- `design`: `Modifier.clearFocusOnTapOutside` and `Modifier.rtlRotation`
+- Artifact `logger-plugin`: the Gradle plugin `com.urlaunched.android.logger` weaves the logger into the release build of
+  an app. It works with the Android Gradle plugin 8 and 9 and with the configuration cache
+- [Migration guide](docs/migration-1.0.0.md) from 0.0.x
 
 ### Changed
 
+- **Breaking:** an app needs compileSdk 37.1, the Android Gradle plugin 9.1 and Kotlin 2.4, because the new versions of
+  AndroidX need them. The steps are in the [migration guide](docs/migration-1.0.0.md)
+- **Breaking:** the logger is woven by the artifact `logger-plugin` instead of `com.ibotta:plugin`, which does not work
+  with the Android Gradle plugin 9
+- `NavGraphBuilder.bottomSheet` works with the navigator of `androidx.compose.material:material-navigation` and still with
+  the one of Accompanist, which has no new versions
+- **Breaking:** `ble` uses Kable 0.46: `BleScanner.scanDevices` returns `PlatformAdvertisement` instead of
+  `AndroidAdvertisement`, and `Filter.Service` takes a `kotlin.uuid.Uuid`
+- **Breaking:** `snapshottesting` uses Paparazzi 2.0.0-alpha06, which needs JDK 21 and new snapshots. Snapshots use the
+  target SDK of the module, before it was always 34
+- **Breaking:** `ktlintrules` is built for ktlint 1.8.0
+- **Breaking:** the package `com.urlaunched.android.synchonizer.model` of `Synchronizable` is
+  `com.urlaunched.android.synchronizer.model`
+- **Breaking:** `updateModel`, `deletedModel` and `cancelDeleteModel` of `ModelSynchronizer` are a `SharedFlow`:
+  `ModelSynchronizer.emitUpdate(model)` instead of `ModelSynchronizer.updateModel.emit(model)`, the same with
+  `emitDelete` and `emitCancelDelete`
+- **Breaking:** the package `com.urlaunched.andorid.cdn.domain` of `DownloadCdnRepository`, `DownloadCdnFileUseCase` and
+  `GetCdnFileLinkUseCase` is `com.urlaunched.android.cdn.domain`
+- **Breaking:** `DownloadState.Downloading(progress, total)` instead of `DownloadState.Downloading(progress)`: `total` is the
+  size of the whole file in KB as `progress`, null when it is not known
+- **Breaking:** `toCdnImagePresentationModel(cdnConfig)` instead of `toCdnPublicImagePresentationModel(cdnConfig)`: it returns
+  `CdnImagePresentationModel`, which is `Private` for an image of `privateBucket`. Before, it always got a public link
+- **Breaking:** the elements of `DataType` have an `id`, a key for a lazy list: `DataType.Data(data, createdAt, id)`
+  instead of `DataType.Data(data, createdAt)`, the separators too
+- **Breaking:** `hasDestinationInStack` looks at the whole back stack, before only at the current destination and its
+  parent graphs. For the old answer: `currentDestination?.hierarchy?.any { it.route == route } == true`
+- **Breaking:** `currencyJson` is internal, take a symbol with `CurrencyUtil.getSymbolForIsoCode("USD")`
+- **Breaking:** `StateController` and the `Internal...Scrollbar` functions of rows, lazy lists and lazy grids are internal,
+  use `RowScrollbar`, `LazyColumnScrollbar` and so on. `InternalColumnScrollbar` stays public
+- **Breaking:** the two buttons of a counter have an icon each: `reduceIcon = { ... }, increaseIcon = { ... }` instead of
+  `counterIcon = { ... }` in `BaseCounter`, `NumberCounterContainer` and `TimeCounterContainer`. In `BaseCounter`
+  `reduceButtonInteractionSource` belongs to the button that reduces and `increaseButtonInteractionSource` to the other
+  one, before they were swapped
+- **Breaking:** `Response.Success.data` can not be changed: `response = Response.Success(newData)` or
+  `response.map { newData }` instead of `response.data = newData`
+- **Breaking:** `0.25f.fractionToPercent()` instead of `0.25f.toPercent()` and `25.percentToFraction()` instead of
+  `25.toPercent()`
+- **Breaking:** `DateTimeFormatter.formatLocalDateTimeAsDate(value, style)` instead of `formatLocalDateTime(value, style)`,
+  which showed only the date. `formatLocalDateTime(value)` without a style or a pattern compiles now and shows the time too
+- **Breaking:** `fetchAndActivate(onSuccess = { }, onError = { error -> })` of `BaseRemoteConfigHandler` passes the exception.
+  A lambda `{ }` stays as it is, `onError: () -> Unit` in an own function becomes `(Exception) -> Unit`
+- **Breaking:** the serializer of `createDataStoreSerializer` throws `CorruptionException` for a broken file, before it answered
+  with the default value. Add a handler to the data store: `dataStore(fileName = name, serializer = serializer,
+  corruptionHandler = ReplaceFileCorruptionHandler { defaultValue })`, see the
+  [migration guide](docs/migration-1.0.0.md)
+- **Breaking:** the functions of `IntentHelper` return `true` when an app was opened, before they returned nothing. A function
+  like `fun open() = IntentHelper.openLink(context, url)` returns `Boolean` now
+- **Breaking:** `ProgressBarContainer` with `progressContent` covers the content with 65 % black as the other one, before with
+  75 %. For the old look: `containerColor = Color.Black.copy(alpha = 0.75f)`. Its snapshots change
+- **Breaking:** the text fields have the space `errorSpacer` only together with the error, the helper text or the counter. A
+  field without them is lower, by 2 dp with the default config: for the old height add
+  `Modifier.padding(bottom = 2.dp)`. Its snapshots change
+- Versions of the dependencies:
+  - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
+  - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2
+  - Navigation 2.8.2 → 2.10.2, Paging 3.3.2 → 3.5.3, Lifecycle 2.8.6 → 2.11.1, Activity 1.9.2 → 1.13.1
+  - AppCompat 1.7.0 → 1.8.0, Core 1.13.1 → 1.20.0, Browser 1.8.0 → 1.10.0, DataStore 1.1.1 → 1.3.0, Room 2.6.1 → 2.8.5
+  - OkHttp 4.12.0 → 5.5.1, Retrofit 2.11.0 → 3.0.0, Coil 3.1.0 → 3.7.0, Telephoto 0.16.0 → 0.19.0, Kable 0.29.1 → 0.46.1
+  - Firebase BoM 34.7.0 → 35.3.0, AspectJ 1.9.22.1 → 1.9.27, Composables 1.33.0 → 1.49.9, Placeholder 1.0.8 → 1.0.12
+- `ExpandableText`: the words "more" and "less" are links for accessibility services, a tap on the other text is not
+  consumed anymore
+- `ble`: the Bluetooth and location permissions that an app gets from the library come from `kable-default-permissions`,
+  they are the same as before
+- `ble`: the state of Bluetooth is read by the library itself, because Kable has removed it
+- The frames of a screen are counted with `FrameMetricsAggregator` of AndroidX instead of an internal class of Firebase
 - `CoilCacheHelper.extractImageFromCachesOrDownloadFile` returns a temporary copy of the image and leaves the file in
   the cache of Coil. `FileHelper.deleteTempFilesFromCache` deletes this copy
 - `FileHelper.deleteTempFilesFromCache` deletes only the temporary files that the library has created, before it deleted
@@ -60,6 +148,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   collector can miss a part of the progress (#156)
 - `tempattachments`: a bitmap is uploaded as PNG or WebP if this is its media type, otherwise as JPEG with the content
   type `image/jpeg`. Before, it was always JPEG with the declared type (#156)
+- `UrlImage` requests at most 4096 px a side from the CDN and keeps the ratio, set `maxCdnImageSize` for another limit
+- `PasswordTextField` takes its default styles from the `LocalTextField...` composition locals, as `TextField` does, and
+  always turns autocorrect off
+- `debouncedClickable` creates an interaction source only when it is needed, `interactionSource` can be null
+- Dropdown menus fade out when they close, before they disappeared at once
+- Paging containers: loading placeholders and the indicator, error and empty items have own stable keys
+- `design` depends on `common`, an app that takes only `design` gets `common` and its dependencies too
 
 ### Deprecated
 
@@ -67,11 +162,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ### Removed
 
+- **Breaking:** `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake, call `ImageGallery` with your own
+  `thumbnailItem`; `TutorialUtils`, it had no public functions
+- **Breaking:** `executeRequestNullable { api.delete(id) }`, use `executeRequest { api.delete(id) }`, which does not need a body
+  when the API method returns `Response<Unit>`
 - **Breaking:** the artifacts `pdf` and `player`. If you need them, copy the code from
   [0.0.104](https://github.com/urlaunched-com/android-core/tree/0.0.104) (#155)
 
 ### Fixed
 
+- Logger: a `suspend` use case that finishes without a suspension is logged, before its result was missing
+- `network`: the values of `token` and `access_token` in an address are not written to the request log
+- `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
+  again, before the state was `Connecting` forever
+- `ble`: a wrong UUID is `ScanStatus.Failed`, before it stopped the app
+- `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception
 - `SocketManager`:
@@ -100,6 +205,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `FileHelper.moveFileToDirectory` creates the output directory and does not throw when the source file is missing,
   `FileHelper.clearDirectory` returns `false` when a file could not be deleted
 - `CompressImageUtil` returns `null` for a file that is not an image instead of an exception
+- `CompressImageUtil` draws a transparent image on white, before its background became black
+- `FilePickerHelper.createFileFromUri` returns `null` when the app with the file refuses to tell its name
 - `PickMultipleFilesContract` offers only files that can be opened
 - `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
   link, the settings or the shared text
@@ -126,6 +233,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   response, not a crash or a broken upload (#156)
 - `remoteconfig`: JSON values were always `null`. Unknown keys are ignored now, and a value that can not be read is
   logged without its text (#156)
+- `TextField`: a long error or helper text wraps and does not push the counter out
+- Paging columns and grids: the default append and prepend indicators are centered, in grids they are not stretched
+  anymore
+- Paging containers: `showSnackbar` gets an empty string instead of "null" for an error without a message, and every
+  error in a row instead of only the first one
+- `PagingPullRefreshColumn` and `PagingPullRefreshVerticalGrid`: the refresh indicator stays until the refresh ends, at
+  least one second
+- `PagingDropdownMenuTextField` loads its data once and shows an error once, before both happened twice. A failed load
+  starts again when the menu is opened
+- `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet.
+  An image that had its size only from `errorPlaceholder` needs one from `modifier`, `fixedImageSize` or `placeholder`
+- `BaseBottomSheet`: a sheet whose content is replaced while a finger drags it does not stay between its heights
+- `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
+  does not go over `minCount` and `maxCount`
+- The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack, and a button that can not change
+  the value is announced as disabled
+- `TimeCounterContainer` calls the `onTimeChange` of the last composition
+- `ExpandableText` shows a new `text` while it is collapsed
+- `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
 
 ## [0.0.104] - 2026-12-24
 

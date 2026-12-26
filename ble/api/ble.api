@@ -1,6 +1,7 @@
 public abstract interface class com/urlaunched/android/ble/devicemanager/BleDeviceManager {
 	public abstract fun connectToDevice (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
 	public abstract fun observeCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun observeCharacteristic$default (Lcom/urlaunched/android/ble/devicemanager/BleDeviceManager;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public abstract fun readCharacteristic (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun reconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun writeData (Ljava/lang/String;Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -111,6 +112,7 @@ public final class com/urlaunched/android/ble/models/ScanStatus$ScanResults : co
 
 public abstract interface class com/urlaunched/android/ble/scanner/BleScanner {
 	public abstract fun scanDevices (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun scanDevices$default (Lcom/urlaunched/android/ble/scanner/BleScanner;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class com/urlaunched/android/ble/scanner/BleScanner$DefaultImpls {

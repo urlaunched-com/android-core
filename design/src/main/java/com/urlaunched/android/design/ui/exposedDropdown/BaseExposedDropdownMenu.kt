@@ -23,10 +23,10 @@ fun BaseExposedDropdownMenu(
     verticalDropDownMargin: Dp,
     content: @Composable () -> Unit
 ) {
-    val expandedState = remember { MutableTransitionState(false) }
-    expandedState.targetState = expanded
+    val expandedStates = remember { MutableTransitionState(false) }
+    expandedStates.targetState = expanded
 
-    if (expandedState.currentState || expandedState.targetState) {
+    if (expandedStates.currentState || expandedStates.targetState) {
         val transformOriginState = remember { mutableStateOf(TransformOrigin.Center) }
         val density = LocalDensity.current
         val popupPositionProvider = remember(offset, density) {
@@ -40,9 +40,6 @@ fun BaseExposedDropdownMenu(
                 verticalMargin = with(density) { verticalDropDownMargin.roundToPx() }
             )
         }
-
-        val expandedStates = remember { MutableTransitionState(false) }
-        expandedStates.targetState = expanded
 
         Popup(
             onDismissRequest = onDismissRequest,

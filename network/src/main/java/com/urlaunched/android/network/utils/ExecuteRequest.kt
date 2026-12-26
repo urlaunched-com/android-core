@@ -54,25 +54,11 @@ suspend fun <T : Any> executeRequestAndGetAuthToken(
     createErrorFromException(e)
 }
 
+/** An API method that returns `Response<Unit>` does not need a body, for every other type a missing body is an error. */
 suspend fun <T : Any> executeRequest(request: suspend () -> Response<T>): CommonResponse<T> = try {
     val response = request.invoke()
     when (response.isSuccessful) {
         true -> CommonResponse.Success(response.requireBody())
-        else -> createErrorResponse(response)
-    }
-} catch (e: Exception) {
-    if (e is CancellationException) {
-        throw e
-    }
-
-    createErrorFromException(e)
-}
-
-// TODO: Try to do better solution
-suspend fun executeRequestNullable(request: suspend () -> Response<Unit>): CommonResponse<Unit> = try {
-    val response = request.invoke()
-    when (response.isSuccessful) {
-        true -> CommonResponse.Success(Unit)
         else -> createErrorResponse(response)
     }
 } catch (e: Exception) {

@@ -9,6 +9,7 @@ import com.urlaunched.android.logger.aspect.samples.DefaultArgumentUseCase
 import com.urlaunched.android.logger.aspect.samples.EmptyFlowUseCase
 import com.urlaunched.android.logger.aspect.samples.ErrorUseCase
 import com.urlaunched.android.logger.aspect.samples.FlowUseCase
+import com.urlaunched.android.logger.aspect.samples.ImmediateUseCase
 import com.urlaunched.android.logger.aspect.samples.MultiStepUseCase
 import com.urlaunched.android.logger.aspect.samples.NestedUseCase
 import com.urlaunched.android.logger.aspect.samples.NotLoggableUseCase
@@ -102,6 +103,24 @@ class KotlinAspectTest {
 
         assertEquals(Response.Error<String>(ErrorData(422, "mail@example.com is taken")), response)
         assertEquals(listOf("SampleUseCases.invoke() Error: 422"), logs)
+    }
+
+    @Test
+    fun `use case that finishes without a suspension is logged once`() = runTest {
+        val useCase = ImmediateUseCase(starts)
+
+        assertEquals(Response.Success("value"), useCase("value"))
+        assertEquals(Response.Success("slow"), useCase("slow"))
+        assertEquals(Response.Error<String>(ErrorData(400, "empty")), useCase(""))
+        assertEquals(3, starts.get())
+        assertEquals(
+            listOf(
+                "SampleUseCases.invoke() Success",
+                "SampleUseCases.invoke() Success",
+                "SampleUseCases.invoke() Error: 400"
+            ),
+            logs
+        )
     }
 
     @Test

@@ -22,7 +22,7 @@ import androidx.compose.ui.zIndex
 import com.urlaunched.android.design.ui.tutorial.models.TutorialItem
 import com.urlaunched.android.design.ui.tutorial.models.TutorialItemPosition
 import com.urlaunched.android.design.ui.tutorial.models.TutorialProperties
-import com.urlaunched.android.design.ui.tutorial.utils.TutorialUtils.getMaxSide
+import com.urlaunched.android.design.ui.tutorial.utils.getMaxSide
 import kotlinx.coroutines.delay
 
 @Composable

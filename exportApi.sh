@@ -1,3 +1,3 @@
 #!/bin/bash
 
-./gradlew apiDump
+./gradlew updateKotlinAbi

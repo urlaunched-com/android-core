@@ -38,6 +38,7 @@ data class CdnImage2PresentationModel(
     }
 }
 
+/** The model has only public links. For an image of the private bucket use [toCdnImagePresentationModel]. */
 fun CdnDomainModel.toCdnImage2PresentationModel(cdnConfig: CdnConfig): CdnImage2PresentationModel =
     CdnImage2PresentationModel(
         id = id,

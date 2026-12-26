@@ -37,6 +37,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -280,19 +281,18 @@ class ActionCableSocketTest {
             user.flatMapLatest { socket.subscribeToChannel("User$it") }.collect {}
         }
 
-        val wrongConnections = (0 until 300).count { id ->
+        repeat(300) { id ->
             user.value = id
-            val webSocket = withTimeoutOrNull(500) {
+            // A user who joined the connection of the previous one never gets an own one
+            val webSocket = withTimeoutOrNull(10_000) {
                 while (webSockets.lastOrNull()?.request?.url?.queryParameter("user") != id.toString()) delay(1)
                 webSockets.last()
             }
+            assertNotNull("User $id has no connection", webSocket)
             webSocket?.receiveWelcome()
-
-            webSocket == null
         }
         subscription.cancel()
 
-        assertEquals(0, wrongConnections)
         webSockets.forEach { webSocket ->
             val channel = "User${webSocket.request.url.queryParameter("user")}\""
             assertTrue(webSocket.commands.toString(), webSocket.commands.all { it.contains(channel) })

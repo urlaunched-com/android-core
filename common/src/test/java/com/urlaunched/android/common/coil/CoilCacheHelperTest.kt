@@ -24,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.concurrent.CountDownLatch
 
 @OptIn(DelicateCoilApi::class, ExperimentalCoroutinesApi::class)
 class CoilCacheHelperTest {
@@ -82,12 +83,18 @@ class CoilCacheHelperTest {
         val url = "https://example.com/photo.png"
         putIntoCache(url)
         val copiedFiles = { cacheDir.listFiles().orEmpty().filter { it.isFile } }
+        val isCallerWaiting = CountDownLatch(1)
+        every { context.cacheDir } answers {
+            isCallerWaiting.await()
+            cacheDir
+        }
 
         val job = backgroundScope.launch { CoilCacheHelper.extractImageFromCachesOrDownloadFile(context, url) }
         runCurrent()
-        // The copy is complete, but the caller has not got it yet
-        while (copiedFiles().none { it.length() == 5L }) Thread.sleep(10)
-        Thread.sleep(100)
+        isCallerWaiting.countDown()
+        // The copy ends on its own thread, but the caller gets it only when the test scheduler runs again
+        while (job.children.any()) Thread.sleep(1)
+        assertEquals("image", copiedFiles().single().readText())
         job.cancel()
         job.join()
 

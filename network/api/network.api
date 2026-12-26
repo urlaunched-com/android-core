@@ -80,7 +80,6 @@ public final class com/urlaunched/android/network/utils/ExecuteRequestKt {
 	public static final fun executeOkhttpRequest (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun executeRequest (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun executeRequestAndGetAuthToken (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun executeRequestNullable (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun getNetworkJson ()Lkotlinx/serialization/json/Json;
 }
 

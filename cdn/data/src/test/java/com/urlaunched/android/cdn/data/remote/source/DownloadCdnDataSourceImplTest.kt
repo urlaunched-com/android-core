@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okhttp3.Call
+import okhttp3.EventListener
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.mockwebserver.MockResponse
@@ -30,6 +32,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import retrofit2.Response
 import java.io.File
+import java.io.IOException
 import java.net.UnknownHostException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -46,6 +49,9 @@ class DownloadCdnDataSourceImplTest {
     }
     private var requestThread: Thread? = null
 
+    @Volatile
+    private var isCallFailed = false
+
     private val dataSource = DownloadCdnDataSourceImpl(
         cdnMediaApi = object : CdnMediaApi {
             override suspend fun generateDownloadLink(mediaId: Int) = generateDownloadLink()
@@ -55,6 +61,11 @@ class DownloadCdnDataSourceImplTest {
                 requestThread = Thread.currentThread()
                 chain.proceed(chain.request())
             }
+            .eventListener(object : EventListener() {
+                override fun callFailed(call: Call, ioe: IOException) {
+                    isCallFailed = true
+                }
+            })
             .build()
     )
 
@@ -70,6 +81,30 @@ class DownloadCdnDataSourceImplTest {
         assertEquals(DownloadState.Finished(progress = 20, file = file), states.last())
         assertTrue(states.drop(1).dropLast(1).all { it is DownloadState.Downloading })
         assertEquals(content, file.readText())
+    }
+
+    @Test
+    fun `progress has the size of the whole file`() {
+        // Bytes to KB
+        mapOf(20 * 1024 to 20L, 1500 to 2L, 7 to 1L).forEach { (size, total) ->
+            server.enqueue(MockResponse().setBody("a".repeat(size)))
+
+            val states = download("/1/video.mp4").filterIsInstance<DownloadState.Downloading>()
+
+            assertEquals(null, states.first().total)
+            assertEquals(setOf(total), states.drop(1).map { it.total }.toSet())
+            assertTrue(states.drop(1).all { it.progress <= total })
+        }
+    }
+
+    @Test
+    fun `size that the server does not tell is null`() {
+        server.enqueue(MockResponse().setChunkedBody("a".repeat(20 * 1024), 1024))
+
+        val states = download("/1/video.mp4").filterIsInstance<DownloadState.Downloading>()
+
+        assertTrue(states.size > 1)
+        assertTrue(states.all { it.total == null })
     }
 
     @Test
@@ -196,12 +231,9 @@ class DownloadCdnDataSourceImplTest {
                 .setBody("a".repeat(2 * LARGE_FILE_SIZE))
                 .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
         )
-        var isStarted = false
 
-        val states = collectAfter {
-            isStarted = isStarted || folder.files().isNotEmpty()
-            isStarted && folder.files().isEmpty()
-        }
+        // The call fails after the file was created. The file itself can come and go between two checks
+        val states = collectAfter { isCallFailed && folder.files().isEmpty() }
 
         assertEquals(DownloadState.Downloading(0), states.first())
         assertTrue(states.toString(), states.last() is DownloadState.Failed)
@@ -243,6 +275,8 @@ class DownloadCdnDataSourceImplTest {
         dataSource.downloadFile(public(url("/1/video.mp4")), path()).collect { state ->
             if (states.isEmpty()) {
                 withTimeout(5_000) { while (!condition()) delay(1) }
+                // The download needs a moment to come to the full buffer with its last state
+                delay(100)
             }
             states += state
         }

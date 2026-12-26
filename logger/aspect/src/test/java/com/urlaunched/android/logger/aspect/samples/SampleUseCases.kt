@@ -34,6 +34,16 @@ class ErrorUseCase(private val repository: SampleRepository) {
     suspend operator fun invoke(value: String) = repository.getError(value)
 }
 
+class ImmediateUseCase(private val starts: AtomicInteger) {
+    suspend operator fun invoke(value: String): Response<String> {
+        starts.incrementAndGet()
+        if (value.isEmpty()) return Response.Error(ErrorData(code = 400, message = "empty"))
+        if (value == "slow") delay(1)
+
+        return Response.Success(value)
+    }
+}
+
 class NotLoggableUseCase(private val repository: SampleRepository) {
     @NotLoggable
     suspend operator fun invoke(value: String) = repository.getData(value)

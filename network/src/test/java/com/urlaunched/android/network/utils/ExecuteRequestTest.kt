@@ -189,12 +189,13 @@ class ExecuteRequestTest {
 
     @Test
     fun `Unit does not need a body`() {
-        listOf(MockResponse().setResponseCode(204), MockResponse().setResponseCode(200)).forEach { response ->
+        listOf(
+            MockResponse().setResponseCode(200).setBody("""{"email":"new"}"""),
+            MockResponse().setResponseCode(200),
+            MockResponse().setResponseCode(204)
+        ).forEach { response ->
             server.enqueue(response)
             assertEquals(Response.Success(Unit), runBlocking { executeRequest { api.updateUser() } })
-
-            server.enqueue(response)
-            assertEquals(Response.Success(Unit), runBlocking { executeRequestNullable { api.updateUser() } })
         }
         assertEquals(emptyList<Throwable>(), crashlytics.exceptions)
     }
@@ -215,6 +216,10 @@ class ExecuteRequestTest {
         assertEquals(ErrorCodes.JSON_VALIDATION_ERROR, error.code)
         assertTrue(error.message, error.message.orEmpty().contains("204"))
         assertEquals(1, crashlytics.exceptions.size)
+
+        val emptyError = getUserError(MockResponse().setResponseCode(200))
+
+        assertEquals(ErrorCodes.JSON_VALIDATION_ERROR, emptyError.code)
     }
 
     private fun getUserError(response: MockResponse): ErrorData {

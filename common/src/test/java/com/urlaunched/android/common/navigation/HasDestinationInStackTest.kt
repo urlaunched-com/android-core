@@ -1,49 +1,70 @@
 package com.urlaunched.android.common.navigation
 
-import androidx.navigation.NavDestination
-import androidx.navigation.NavGraph
 import androidx.navigation.NavHostController
-import io.mockk.every
-import io.mockk.mockk
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.navigation.navigation
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(RobolectricTestRunner::class)
 class HasDestinationInStackTest {
-    @Test
-    fun `route with and without arguments is found`() {
-        assertTrue(navController(route = "home").hasDestinationInStack("home"))
-        assertTrue(navController(route = "home/{id}").hasDestinationInStack("home"))
-        assertTrue(navController(route = "home?tab={tab}").hasDestinationInStack("home"))
-        assertTrue(navController(route = "home/{id}").hasDestinationInStack("home/"))
+    private val navController = NavHostController(RuntimeEnvironment.getApplication()).apply {
+        navigatorProvider.addNavigator(ComposeNavigator())
+        graph = createGraph(startDestination = "home") {
+            composable("home") {}
+            composable("homepage") {}
+            composable("item/{id}") {}
+            composable("search?query={query}") {}
+            navigation(startDestination = "account", route = "profile") {
+                composable("account") {}
+                composable("settings") {}
+            }
+        }
     }
 
     @Test
-    fun `route of a parent graph is found`() {
-        assertTrue(navController(route = "details", parentRoute = "home").hasDestinationInStack("home"))
+    fun `destination below the current one is found until it leaves the stack`() {
+        navController.navigate("item/1")
+        navController.navigate("search?query=a")
+
+        assertTrue(navController.hasDestinationInStack("home"))
+        assertTrue(navController.hasDestinationInStack("item"))
+        assertTrue(navController.hasDestinationInStack("item/"))
+        assertTrue(navController.hasDestinationInStack("search"))
+
+        navController.popBackStack("home", inclusive = false)
+        assertTrue(navController.hasDestinationInStack("home"))
+        assertFalse(navController.hasDestinationInStack("item"))
+        assertFalse(navController.hasDestinationInStack("search"))
+    }
+
+    @Test
+    fun `nested graph is in the stack with its destinations`() {
+        assertFalse(navController.hasDestinationInStack("profile"))
+
+        navController.navigate("profile")
+
+        assertTrue(navController.hasDestinationInStack("profile"))
+        assertTrue(navController.hasDestinationInStack("account"))
+        assertFalse(navController.hasDestinationInStack("settings"))
     }
 
     @Test
     fun `route that only starts with the same letters is not found`() {
-        assertFalse(navController(route = "homepage").hasDestinationInStack("home"))
-        assertFalse(navController(route = "home_settings/{id}").hasDestinationInStack("home"))
+        navController.navigate("homepage") { popUpTo("home") { inclusive = true } }
+
+        assertFalse(navController.hasDestinationInStack("home"))
+        assertFalse(navController.hasDestinationInStack("unknown"))
     }
 
     @Test
-    fun `destination without a route is skipped`() {
-        assertFalse(navController(route = null).hasDestinationInStack("home"))
-    }
-
-    private fun navController(route: String?, parentRoute: String? = null): NavHostController {
-        val graph = mockk<NavGraph> {
-            every { this@mockk.route } returns parentRoute
-            every { parent } returns null
-        }
-        val destination = mockk<NavDestination> {
-            every { this@mockk.route } returns route
-            every { parent } returns graph
-        }
-
-        return mockk { every { currentDestination } returns destination }
+    fun `controller without a graph has no destinations`() {
+        assertFalse(NavHostController(RuntimeEnvironment.getApplication()).hasDestinationInStack("home"))
     }
 }

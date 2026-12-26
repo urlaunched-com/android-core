@@ -73,9 +73,9 @@ object FilePickerHelper {
     }
 
     fun createFileFromUri(context: Context, uri: Uri): File? {
-        val extension = File(getFileName(context, uri)).extension
-
         return try {
+            // The provider of another app can refuse the name too
+            val extension = File(getFileName(context, uri)).extension
             context.contentResolver.openInputStream(uri)?.use { inputStream ->
                 FileHelper.createTempFile(context, if (extension.isEmpty()) "" else ".$extension").apply {
                     copyFrom(inputStream)

@@ -38,7 +38,7 @@ fun RowScrollbar(
  * @param visibleLengthDp Visible length of column view
  */
 @Composable
-fun InternalRowScrollbar(
+internal fun InternalRowScrollbar(
     state: ScrollState,
     modifier: Modifier = Modifier,
     settings: ScrollbarSettings = ScrollbarSettings.Default,

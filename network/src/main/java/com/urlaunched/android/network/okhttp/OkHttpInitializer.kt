@@ -9,6 +9,9 @@ object OkHttpInitializer {
     private const val DEFAULT_TIMEOUT_SECONDS = 60L
     private val SENSITIVE_HEADERS = listOf("Authorization", "Cookie", "Set-Cookie")
 
+    // The address of a web socket often has the token in it
+    private val SENSITIVE_QUERY_PARAMS = arrayOf("token", "access_token")
+
     fun createGeneralOkHttpClient(
         enableLogging: Boolean,
         okHttpClient: OkHttpClient? = null,
@@ -32,6 +35,7 @@ object OkHttpInitializer {
                 httpLoggingInterceptor.apply {
                     httpLoggingInterceptor.level = HttpLoggingInterceptor.Level.BODY
                     SENSITIVE_HEADERS.forEach(::redactHeader)
+                    redactQueryParams(*SENSITIVE_QUERY_PARAMS)
                 }
             )
         }
