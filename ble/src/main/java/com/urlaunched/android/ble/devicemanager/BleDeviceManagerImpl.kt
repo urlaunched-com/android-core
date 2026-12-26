@@ -115,6 +115,8 @@ class BleDeviceManagerImpl(
             permissionsGranted,
             connectionFailure
         ) { state, isBluetoothAvailable, permissionsGranted, connectionFailure ->
+            // Not right after connect(): the state before this one can still be on its way, with the number of its attempt
+            if (state is State.Connected) connectionAttempt = 0
             val deviceState = state.toDeviceState(connectionAttempt)
 
             when {
@@ -205,7 +207,6 @@ class BleDeviceManagerImpl(
 
                     try {
                         peripheral.connect()
-                        connectionAttempt = 0
                         connectionFailure.value = null
                     } catch (error: Exception) {
                         if (error is CancellationException) {

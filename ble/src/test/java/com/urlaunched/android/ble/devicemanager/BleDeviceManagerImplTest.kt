@@ -40,6 +40,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -548,6 +549,23 @@ class BleDeviceManagerImplTest {
         assertEquals(DeviceState.Connected, states.last())
         assertEquals(1, states.count { it == DeviceState.Connected })
         coVerify(exactly = 2) { peripheral.connect() }
+    }
+
+    @Test
+    fun `attempt does not go back to 0 before the connection`() = runTest {
+        mockPeripheral()
+        coEvery { peripheral.connect() } coAnswers {
+            peripheralState.value = State.Connecting.Observes
+            // The device is connected before that state is shown
+            yield()
+            peripheralState.value = State.Connected(this@BleDeviceManagerImplTest.connectionScope)
+            connectionScope
+        }
+
+        collectStates(createManager(StandardTestDispatcher(testScheduler)).connectToDevice(ADDRESS))
+        advanceTimeBy(5_000)
+
+        assertEquals(listOf(DeviceState.Connecting(1), DeviceState.Connected), states)
     }
 
     private fun TestScope.assertObservedAfterConnection(manager: BleDeviceManager) {
