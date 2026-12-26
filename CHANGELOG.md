@@ -202,6 +202,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
   again, before the state was `Connecting` forever
 - `ble`: a wrong UUID is `ScanStatus.Failed`, before it stopped the app
+- `ble`: `connectToDevice` answers `BluetoothUnavailable` on a device without Bluetooth and `Disconnected` for a wrong
+  address, before both stopped the app
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception
