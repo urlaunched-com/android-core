@@ -96,7 +96,7 @@ Use one version for all artifacts, they are built and checked together. In `grad
 
 ```toml
 [versions]
-urlAndroidCoreVersion = "0.0.104"
+urlAndroidCoreVersion = "1.0.0"
 
 [libraries]
 urlAndroidCoreDependencies-common = { module = "com.github.urlaunched-com.android-core:common", version.ref = "urlAndroidCoreVersion" }
@@ -440,8 +440,12 @@ version.
 1. Move the entries of `Unreleased` in `CHANGELOG.md` to the new version with its date, set the version in the
    installation example above and merge it to `dev`.
 2. Check that CI is green on that commit of `dev`.
-3. Create a GitHub release with a new tag on that commit. The tag is the version, without `v`: `1.0.0`.
-4. Open `https://jitpack.io/#urlaunched-com/android-core/<version>`: JitPack builds the version on the first request.
+3. Ask JitPack for that commit before the tag, because a published tag is not moved when its build fails. Open
+   `https://jitpack.io/com/github/urlaunched-com/android-core/common/<commit>/common-<commit>.pom` with the first 10
+   characters of the commit and wait until it answers. The build log is at
+   `https://jitpack.io/com/github/urlaunched-com/android-core/<commit>/build.log`.
+4. Create a GitHub release with a new tag on that commit. The tag is the version, without `v`: `1.0.0`.
+5. Open `https://jitpack.io/#urlaunched-com/android-core/<version>`: JitPack builds the version on the first request.
    Check that the build log lists all artifacts.
 
 ## License
