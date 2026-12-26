@@ -1,37 +1,106 @@
+public abstract interface annotation class com/urlaunched/android/purchase/models/domain/ExperimentalPurchaseApi : java/lang/annotation/Annotation {
+}
+
+public final class com/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;IIILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCommitmentPaymentsCount ()I
+	public final fun getSubsequentCommitmentPaymentsCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/purchase/models/domain/IntroductoryPriceDomainModel {
+	public fun <init> (Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;I)V
+	public final fun component1 ()Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public final fun component2 ()Ljava/time/Period;
+	public final fun component3 ()I
+	public final fun copy (Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;I)Lcom/urlaunched/android/purchase/models/domain/IntroductoryPriceDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/IntroductoryPriceDomainModel;Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;IILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/IntroductoryPriceDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBillingCycleCount ()I
+	public final fun getBillingPeriod ()Ljava/time/Period;
+	public final fun getPrice ()Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/purchase/models/domain/PriceDomainModel {
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;)Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmountMicros ()J
+	public final fun getCurrencyIsoCode ()Ljava/lang/String;
+	public final fun getFormattedString ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/urlaunched/android/purchase/models/domain/ProductDomainModel {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()D
+	public final fun component4 ()J
 	public final fun component5 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;)Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLjava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;)Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/ProductDomainModel;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCurrencyIsoCode ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPrice ()D
+	public final fun getPriceAmountMicros ()J
 	public final fun getPriceFormattedString ()Ljava/lang/String;
+	public final fun getSubscriptionOffers ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/urlaunched/android/purchase/models/domain/PurchaseDomainModel {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
-	public final fun component1 ()Ljava/lang/String;
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;ZIZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;ZIZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;
+	public final fun component4 ()Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
+	public final fun component5 ()Z
+	public final fun component6 ()I
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;ZIZLjava/lang/String;)Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;ZIZLjava/lang/String;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/PurchaseDomainModel;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getObfuscatedAccountId ()Ljava/lang/String;
 	public final fun getOrderId ()Ljava/lang/String;
 	public final fun getProductId ()Ljava/lang/String;
+	public final fun getProductIds ()Ljava/util/List;
 	public final fun getPurchaseToken ()Ljava/lang/String;
+	public final fun getQuantity ()I
+	public final fun getState ()Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
 	public fun hashCode ()I
 	public final fun isAcknowledged ()Z
+	public final fun isAutoRenewing ()Z
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel : java/lang/Enum {
+	public static final field PENDING Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
+	public static final field PURCHASED Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
+	public static final field UNKNOWN Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
+	public static fun values ()[Lcom/urlaunched/android/purchase/models/domain/PurchaseStateDomainModel;
 }
 
 public final class com/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel : java/lang/Enum {
@@ -42,13 +111,44 @@ public final class com/urlaunched/android/purchase/models/domain/PurchaseTypeDom
 	public static fun values ()[Lcom/urlaunched/android/purchase/models/domain/PurchaseTypeDomainModel;
 }
 
-public final class com/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel {
-	public fun <init> (Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;)V
+public final class com/urlaunched/android/purchase/models/domain/SubscriptionOfferDomainModel {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;ZLjava/time/Period;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;
-	public final fun copy (Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;
-	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;
+	public final fun component10 ()Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public final fun component6 ()Ljava/time/Period;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/time/Period;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;ZLjava/time/Period;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionOfferDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/SubscriptionOfferDomainModel;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;Ljava/time/Period;ZLjava/time/Period;Ljava/util/List;Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionOfferDomainModel;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlanId ()Ljava/lang/String;
+	public final fun getBillingPeriod ()Ljava/time/Period;
+	public final fun getFreeTrialPeriod ()Ljava/time/Period;
+	public final fun getInstallmentPlan ()Lcom/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel;
+	public final fun getIntroductoryPrices ()Ljava/util/List;
+	public final fun getOfferId ()Ljava/lang/String;
+	public final fun getOfferTags ()Ljava/util/List;
+	public final fun getOfferToken ()Ljava/lang/String;
+	public final fun getRecurringPrice ()Lcom/urlaunched/android/purchase/models/domain/PriceDomainModel;
+	public fun hashCode ()I
+	public final fun isAutoRenewing ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;
+	public static synthetic fun copy$default (Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;Ljava/lang/String;Ljava/lang/String;Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;ILjava/lang/Object;)Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementDomainModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOldProductId ()Ljava/lang/String;
 	public final fun getOldPurchaseToken ()Ljava/lang/String;
 	public final fun getReplacementMode ()Lcom/urlaunched/android/purchase/models/domain/SubscriptionReplacementModeTypeDomainModel;
 	public fun hashCode ()I

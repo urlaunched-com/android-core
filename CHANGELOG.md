@@ -47,6 +47,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - Artifact `logger-plugin`: the Gradle plugin `com.urlaunched.android.logger` weaves the logger into the release build of
   an app. It works with the Android Gradle plugin 8 and 9 and with the configuration cache
 - [Migration guide](docs/migration-1.0.0.md) from 0.0.x
+- `PurchaseRepository.refreshPurchases` and `RefreshPurchasesUseCase`: find purchases made or paid while the app was
+  closed
+- `PurchaseRepository.consumePurchase` and `ConsumePurchaseUseCase`: consume a one-time product and return the result
+- `makePurchase` takes the token of an offer and an obfuscated account id
+- `PurchaseError` and `ErrorData.purchaseError`: why a purchase or a call of Google Play failed
+- `ProductDomainModel` has `priceAmountMicros` and `subscriptionOffers`: all base plans and offers with the token, the
+  tags, the recurring price, the introductory prices, the free trial and the installment plan
+- `PurchaseDomainModel` has `state`, `productIds`, `quantity`, `isAutoRenewing` and `obfuscatedAccountId`
 
 ### Changed
 
@@ -102,6 +110,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - **Breaking:** the text fields have the space `errorSpacer` only together with the error, the helper text or the counter. A
   field without them is lower, by 2 dp with the default config: for the old height add
   `Modifier.padding(bottom = 2.dp)`. Its snapshots change
+- Google Play Billing is 9.2.1. `billing-ktx`, the Compose runtime and `network` do not come with `purchase-data`
+  anymore
+- **Breaking:** the purchase module is experimental, because it is not tested with a real payment yet: it can change in
+  any 1.x version. `PurchaseRepository`, `PurchaseRepositoryImpl` and the use cases need an opt-in, either
+  `@OptIn(ExperimentalPurchaseApi::class)` or the compiler argument
+  `-opt-in=com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi`, see the
+  [README](README.md#purchases)
+- `purchase-models-domain` comes with `purchase-domain`, an app does not have to add it
+- **Breaking:** purchases are not consumed by the library anymore, see the
+  [migration guide](docs/migration-1.0.0.md)
+- **Breaking:** `purchaseCompleted` is a `Flow<Response<PurchaseDomainModel>>` with events instead of a `StateFlow` with
+  the last result. A paid purchase waits until somebody collects it, an old result does not reach a new screen
+- **Breaking:** `PurchaseRepositoryImpl` takes a `Context`, `billingSetup` is a suspend function without an activity and
+  callbacks and does not have to be called anymore
+- **Breaking:** `makePurchase` is a suspend function and returns the error when the payment sheet does not open
+- **Breaking:** `SubscriptionReplacementDomainModel` needs `oldProductId`
+- **Breaking:** the constructors of `ProductDomainModel` and `PurchaseDomainModel`
 - Versions of the dependencies:
   - Kotlin 2.1.20 → 2.5.0, coroutines 1.10.2 → 1.11.0, serialization 1.8.1 → 1.13.0
   - Compose 1.7.3 → 1.13.1, Material 3 1.4.0 → 1.5.0, ConstraintLayout Compose 1.0.1 → 1.1.2
@@ -162,6 +187,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ### Removed
 
+- **Breaking:** `UserCancelError`, use `PurchaseError.USER_CANCELLED`
 - **Breaking:** `ImageGalleryCustomThumbnailPreview`, a preview that was public by mistake, call `ImageGallery` with your own
   `thumbnailItem`; `TutorialUtils`, it had no public functions
 - **Breaking:** `executeRequestNullable { api.delete(id) }`, use `executeRequest { api.delete(id) }`, which does not need a body
@@ -252,6 +278,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `TimeCounterContainer` calls the `onTimeChange` of the last composition
 - `ExpandableText` shows a new `text` while it is collapsed
 - `LazyVerticalGridScrollbar`: the thumb follows a partly scrolled row
+- Purchases: a subscription is not consumed anymore
+- Purchases: the price of a subscription is its recurring price and not the first phase, which can be the free trial
+- Purchases: a failed query of products or purchases is an error and not an empty list
+- Purchases: a payment sheet that Google Play did not open is an error and not a success
+- Purchases: a pending purchase is reported, and it arrives as a success when it is paid later
+- Purchases: parallel calls share one connection to Google Play, a lost connection is opened again, and an attempt to
+  connect ends after 10 seconds
+- Purchases: callbacks of a closed screen are not kept anymore
+- Purchases: `makePurchase` does not turn a cancellation of the coroutine into an error
 
 ## [0.0.104] - 2026-12-24
 

@@ -11,7 +11,7 @@ ktlint {
 
 publishing {
     repositories {
-        // For the tests of the logger plugin
+        // For the tests that build an app with the published artifacts
         maven {
             name = "test"
             url = rootProject.layout.buildDirectory.dir("test-repository")

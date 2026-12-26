@@ -15,5 +15,6 @@ dependencies {
     // Local dependencies
     implementation project(":common")
 
-    implementation project(":purchase:models:domain")
+    // The compiler asks for the opt-in only when an app sees the class of ExperimentalPurchaseApi
+    api project(":purchase:models:domain")
 }

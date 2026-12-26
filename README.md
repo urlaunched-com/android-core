@@ -23,9 +23,9 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | `cdn-models-presentation` | `:cdn:models:presentation` | CDN file and image models for the UI, links to resized images |
 | `cdn-models-remote` | `:cdn:models:remote` | CDN file models of the API |
 | `tempattachments` | `:tempattachment` | Upload of files, content links and bitmaps through presigned links |
-| `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository |
-| `purchase-domain` | `:purchase:domain` | Use cases and the repository interface for purchases and subscriptions |
-| `purchase-models-domain` | `:purchase:models:domain` | Models of products, purchases and subscription replacement |
+| `purchase-data` | `:purchase:data` | Google Play Billing implementation of the purchase repository, experimental, see [Purchases](#purchases) |
+| `purchase-domain` | `:purchase:domain` | Use cases, typed errors and the repository interface for purchases and subscriptions |
+| `purchase-models-domain` | `:purchase:models:domain` | Models of products, subscription offers, purchases and subscription replacement; comes with `purchase-domain` |
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
@@ -57,11 +57,11 @@ What the library is built with:
 | Kotlin | 2.5.0 | all artifacts |
 | Android Gradle plugin, Gradle, JDK | 9.5.3, 9.9.4, 21 | |
 | Java target | 17 | all artifacts |
-| Compose | 1.13.1 | `common`, `design`, `cdn-models-presentation`, `snapshottesting`, runtime only in `purchase-data` |
+| Compose | 1.13.1 | `common`, `design`, `cdn-models-presentation`, `snapshottesting` |
 | Material 3 | 1.5.0 | `design`, `snapshottesting` |
 | Firebase BoM | 35.3.0 | `common` (Crashlytics, Performance), `network` and `loger-aspect` (Crashlytics), `remoteconfig` (Remote Config) |
 | OkHttp, Retrofit | 5.5.1, 3.0.0 | `network` and what depends on it |
-| Google Play Billing | 7.1.1 | `purchase-data` |
+| Google Play Billing | 9.2.1 | `purchase-data` |
 | Google Play In-App Updates | 2.1.0 | `appupdate` |
 | AspectJ | 1.9.27 | `loger-aspect`, `logger-plugin` |
 | ktlint | 1.8.0 | `ktlintrules` |
@@ -116,6 +116,115 @@ An artifact brings the other artifacts it needs, but their classes are not visib
 them, add those artifacts too: for example `cdn-models-domain` and `common` next to `cdn-domain`.
 
 The versions are the [releases](https://github.com/urlaunched-com/android-core/releases) of this repository.
+
+## Purchases
+
+**This module is experimental.** It is tested only with made-up answers of Google Play, no real payment was made with it
+yet. After the first real payments it can change in any 1.x version. The first app that takes it goes through the
+[checklist](#checklist-for-the-first-app) before its release.
+
+The compiler refuses code that uses the repository or a use case without an opt-in. Opt in for a class or a function:
+
+```kotlin
+@OptIn(ExperimentalPurchaseApi::class)
+class BuyViewModel(private val makePurchaseUseCase: MakePurchaseUseCase) : ViewModel()
+```
+
+or for a whole Gradle module, in its build file:
+
+```groovy
+kotlin {
+    compilerOptions {
+        optIn.add("com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi")
+    }
+}
+```
+
+This is the compiler argument `-opt-in=com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi`. The
+models and `PurchaseError` need no opt-in, but they are experimental too.
+
+With Hilt, take the build file for the Gradle modules that provide or inject the repository and the use cases. The code
+that Hilt generates is Java and needs nothing. With the annotation instead, each `@Module` and each class that gets a
+use case needs it.
+
+The examples below are for a Gradle module that has opted in.
+
+`purchase-data` needs no Hilt module of its own, create the repository once for the whole app:
+
+```kotlin
+@Provides
+@Singleton
+fun providePurchaseRepository(@ApplicationContext context: Context): PurchaseRepository = PurchaseRepositoryImpl(context)
+```
+
+The library does not decide that a purchase is good, the server does. The app passes each purchase on, for as long as
+the process lives and not only while a screen is open:
+
+```kotlin
+applicationScope.launch {
+    getOnPurchaseCompletedUseCase().collect { result ->
+        result.onSuccess { purchase -> confirmPurchaseOnServer(purchase.purchaseToken) }
+    }
+}
+```
+
+and looks for purchases made or paid while it was closed each time it comes to the front:
+
+```kotlin
+override fun onStart(owner: LifecycleOwner) {
+    applicationScope.launch { refreshPurchasesUseCase() }
+}
+```
+
+A screen starts the purchase and shows why it failed:
+
+```kotlin
+val result = makePurchaseUseCase(
+    activity = activity,
+    productType = PurchaseTypeDomainModel.SUBSCRIPTION,
+    productId = product.id,
+    offerToken = offer.offerToken,
+    obfuscatedAccountId = accountIdHash
+)
+
+if (result is Response.Error) {
+    when (result.error.purchaseError) {
+        PurchaseError.USER_CANCELLED -> Unit
+        PurchaseError.ALREADY_OWNED -> grantOwnedPurchases(getUserPurchasesUseCase(PurchaseTypeDomainModel.SUBSCRIPTION))
+        else -> showError()
+    }
+}
+```
+
+- `Response.Success` of `makePurchaseUseCase` means that the payment sheet is open. The result of the payment comes to
+  `getOnPurchaseCompletedUseCase`, a success there is always a paid purchase. `USER_CANCELLED`, `PENDING` and other
+  errors come there too, collect them in the scope of the view model.
+- Nothing is consumed or acknowledged by itself. The server verifies the purchase and acknowledges it, otherwise Google
+  Play gives the money back after three days. A product that can be bought again needs `ConsumePurchaseUseCase` after
+  that. An app without a server calls `AcknowledgePurchaseUseCase`.
+- A purchase comes once until the process restarts. When the server cannot be reached, the app has to try again.
+- `confirmPurchaseOnServer` must not throw. An exception, also that of `withTimeout`, ends the collection, and the purchase
+  waits for the next one who collects.
+- `refreshPurchasesUseCase` does not bring a purchase that is acknowledged. If the app ended after the server had
+  acknowledged a product and before it was consumed, take it from `getUserPurchasesUseCase` and consume it.
+- A subscription replaced with `DEFERRED` comes at once with a new token and the old product. The new product is there
+  after the next renewal.
+- `SubscriptionOfferDomainModel` has the recurring price, the introductory prices and the free trial as separate fields.
+- Purchases that are paid later, for example in cash, are supported for one-time products but not for prepaid plans.
+
+### Checklist for the first app
+
+Do it on a device with a
+[licence test account](https://developer.android.com/google/play/billing/test/setup#license-testers), it pays with test
+cards.
+
+| | What to do | What has to happen |
+| --- | --- | --- |
+| Buy | Buy a one-time product and a subscription with the test card that always approves | `makePurchaseUseCase` returns `Response.Success` when the payment sheet is open. After the payment `getOnPurchaseCompletedUseCase` gives one `Response.Success` with the state `PURCHASED`. The server acknowledges the purchase, otherwise Google Play gives the money of a test purchase back after three minutes |
+| Restore | Install the app again and call `getUserPurchasesUseCase` for both types | It returns the subscription and the one-time product that is not consumed, both with `isAcknowledged = true`. They do not come to `getOnPurchaseCompletedUseCase` |
+| Cancel | Close the payment sheet without paying | `getOnPurchaseCompletedUseCase` gives one `Response.Error` with `USER_CANCELLED`, `getUserPurchasesUseCase` returns no new purchase |
+| Pending payment | Buy a one-time product with the slow test card that approves after a few minutes. Do it twice, the second time close the app before the payment is approved | First comes a `Response.Error` with `PENDING`, `getUserPurchasesUseCase` returns the purchase with the state `PENDING` and nothing is granted. After the approval the purchase comes as a `Response.Success`, in the open app or after the next `refreshPurchasesUseCase` |
+| Connection lost during a payment | Switch the internet off while the payment sheet is open, pay and close the sheet. Switch it on, leave the app and come back | What is not paid ends with a `Response.Error`, for example `NETWORK`, `SERVICE_UNAVAILABLE` or `USER_CANCELLED`, and `getUserPurchasesUseCase` does not return it. What is paid comes as a `Response.Success`, at the latest after `refreshPurchasesUseCase`, and is granted once |
 
 ## Logger
 
@@ -267,6 +376,9 @@ app can have to update its own tools for them. Apps are always recompiled agains
 compatibility is promised, not binary compatibility.
 
 What is replaced is marked `@Deprecated` with the replacement and lives until the next major version.
+
+Experimental parts, which an app can use only with an opt-in, now the [purchases](#purchases), may change in a minor
+version.
 
 ## Release
 

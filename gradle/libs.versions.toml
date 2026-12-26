@@ -17,7 +17,6 @@ composeMaterial3Version = "1.5.0"
 composeMaterial2Version = "1.13.1"
 composeConstraintLayout = "1.1.2"
 composeLifecycleRuntimeVersion = "2.11.1"
-composeRuntimeVersion = "1.13.1"
 
 # composeAccompanist
 accompanistNavigationVersion = "0.36.0"
@@ -64,7 +63,7 @@ okHttpVersion = "5.5.1"
 firebaseBomVersion = "35.3.0"
 
 # billingDependencies
-billingVersion = "7.1.1"
+billingVersion = "9.2.1"
 
 # playDependencies
 appUpdateVersion = "2.1.0"
@@ -112,7 +111,6 @@ composeDependencies-composeConstraintLayout = { module = "androidx.constraintlay
 composeDependencies-composeUiTooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "composeVersion" }
 composeDependencies-composeUiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "composeVersion" }
 composeDependencies-lifecycleRuntime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "composeLifecycleRuntimeVersion" }
-composeDependencies-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "composeRuntimeVersion" }
 
 composeAccompanist-navigation = { module = "com.google.accompanist:accompanist-navigation-material", version.ref = "accompanistNavigationVersion" }
 
@@ -125,7 +123,6 @@ ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint
 ktlint-ruleEngine = { module = "com.pinterest.ktlint:ktlint-rule-engine", version.ref = "ktlintVersion" }
 
 billingDependencies-billing = { module = "com.android.billingclient:billing", version.ref = "billingVersion" }
-billingDependencies-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingVersion" }
 
 playDependencies-appUpdate = { module = "com.google.android.play:app-update", version.ref = "appUpdateVersion" }
 

@@ -5,4 +5,23 @@ plugins {
 dependencies {
     implementation(platform(libs.kotlinDependencies.bom))
     implementation libs.kotlinDependencies.serialization
+
+    // Test
+    testImplementation libs.kotlinDependencies.stdlib
+    testImplementation gradleTestKit()
+    testImplementation libs.testDependencies.junit
+}
+
+// The test builds small modules that take the published artifacts, as an app does
+tasks.named("test") {
+    def modules = [":common", ":purchase:models:domain", ":purchase:domain", ":purchase:data"]
+    modules.each { dependsOn("$it:publishAllPublicationsToTestRepository") }
+
+    def testRepository = rootProject.layout.buildDirectory.dir("test-repository")
+    inputs.files(fileTree(testRepository) { include("**/common/**", "**/purchase-*/**") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("test.repository", testRepository.get().asFile.path)
+    systemProperty("test.gradleHome", gradle.gradleUserHomeDir.path)
+    systemProperty("test.androidPlugin", libs.versions.androidGradlePluginVersion.get())
+    systemProperty("test.kotlin", libs.versions.kotlinVersion.get())
 }

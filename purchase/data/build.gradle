@@ -1,6 +1,7 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
 plugins {
     id 'androidcore.android-library'
-    alias(libs.plugins.compose.compiler)
 }
 
 android {
@@ -8,14 +9,25 @@ android {
 }
 
 dependencies {
+    // Kotlin
+    implementation libs.kotlinDependencies.coroutines
+
     // Billing
     implementation libs.billingDependencies.billing
-    implementation libs.billingDependencies.ktx
-    implementation libs.composeDependencies.runtime
 
     implementation project(":common")
-    implementation project(":network")
 
     implementation project(":purchase:models:domain")
     implementation project(":purchase:domain")
+
+    // Test
+    testImplementation libs.testDependencies.junit
+    testImplementation libs.testDependencies.coroutines
+    testImplementation libs.testDependencies.mockk
+}
+
+// Only the tests opt in. In the code of the module a class that uses the repository without the annotation has to be an
+// error
+tasks.withType(KotlinCompilationTask).matching { it.name.endsWith("UnitTestKotlin") }.configureEach {
+    compilerOptions.optIn.add("com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi")
 }
