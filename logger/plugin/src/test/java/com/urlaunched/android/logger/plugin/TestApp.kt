@@ -32,6 +32,7 @@ internal class TestApp(private val directory: File, private val setup: Setup = S
             android.useAndroidX=true
             android.onlyEnableUnitTestForTheTestedBuildType=false
             org.gradle.jvmargs=-Xmx1536m
+            systemProp.org.gradle.internal.repository.max.tentatives=9
             org.gradle.caching=false
             """
         )
