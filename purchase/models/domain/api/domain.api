@@ -1,3 +1,6 @@
+public abstract interface annotation class com/urlaunched/android/purchase/models/domain/ExperimentalPurchaseApi : java/lang/annotation/Annotation {
+}
+
 public final class com/urlaunched/android/purchase/models/domain/InstallmentPlanDomainModel {
 	public fun <init> (II)V
 	public final fun component1 ()I

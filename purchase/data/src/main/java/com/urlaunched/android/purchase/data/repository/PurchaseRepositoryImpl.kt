@@ -35,6 +35,7 @@ import com.urlaunched.android.purchase.data.mappers.toResponse
 import com.urlaunched.android.purchase.domain.errors.PurchaseError
 import com.urlaunched.android.purchase.domain.errors.purchaseError
 import com.urlaunched.android.purchase.domain.repository.PurchaseRepository
+import com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi
 import com.urlaunched.android.purchase.models.domain.ProductDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseStateDomainModel
@@ -54,6 +55,7 @@ import javax.inject.Singleton
 /**
  * Create it once for the whole app: every instance has its own connection and its own [purchaseCompleted].
  */
+@ExperimentalPurchaseApi
 @Singleton
 class PurchaseRepositoryImpl internal constructor(
     context: Context,

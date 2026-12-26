@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
 plugins {
     id 'androidcore.android-library'
 }
@@ -22,4 +24,10 @@ dependencies {
     testImplementation libs.testDependencies.junit
     testImplementation libs.testDependencies.coroutines
     testImplementation libs.testDependencies.mockk
+}
+
+// Only the tests opt in. In the code of the module a class that uses the repository without the annotation has to be an
+// error
+tasks.withType(KotlinCompilationTask).matching { it.name.endsWith("UnitTestKotlin") }.configureEach {
+    compilerOptions.optIn.add("com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi")
 }

@@ -3,6 +3,7 @@ package com.urlaunched.android.purchase.domain.repository
 import android.app.Activity
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.purchase.domain.errors.PurchaseError
+import com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi
 import com.urlaunched.android.purchase.models.domain.ProductDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseDomainModel
 import com.urlaunched.android.purchase.models.domain.PurchaseStateDomainModel
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
  * between the two, the product is acknowledged but not consumed, and the user can not buy it again: [refreshPurchases]
  * does not bring it, so look for it with [getUserPurchases] and consume it.
  */
+@ExperimentalPurchaseApi
 interface PurchaseRepository {
     /**
      * Paid purchases, and the reasons why the payment sheet closed without one.

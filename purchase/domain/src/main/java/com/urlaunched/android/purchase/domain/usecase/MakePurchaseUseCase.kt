@@ -3,10 +3,12 @@ package com.urlaunched.android.purchase.domain.usecase
 import android.app.Activity
 import com.urlaunched.android.common.response.Response
 import com.urlaunched.android.purchase.domain.repository.PurchaseRepository
+import com.urlaunched.android.purchase.models.domain.ExperimentalPurchaseApi
 import com.urlaunched.android.purchase.models.domain.PurchaseTypeDomainModel
 import com.urlaunched.android.purchase.models.domain.SubscriptionReplacementDomainModel
 
 /** See [PurchaseRepository.makePurchase]. */
+@ExperimentalPurchaseApi
 class MakePurchaseUseCase(
     private val purchaseRepository: PurchaseRepository
 ) {
