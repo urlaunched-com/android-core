@@ -11,8 +11,6 @@ import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
-import com.urlaunched.android.common.files.copyFrom
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 
@@ -72,12 +70,12 @@ object CompressImageUtil {
         var targetHeight = rotatedBitmap.height
 
         var resizedBitmap = rotatedBitmap
-        val byteArrayOutputStream = ByteArrayOutputStream()
+        var isCompressed = false
 
         try {
-            resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, byteArrayOutputStream)
+            if (!resizedBitmap.compressTo(compressedFile)) return null
 
-            while (byteArrayOutputStream.size() > targetSize) {
+            while (compressedFile.length() > targetSize) {
                 targetWidth = (targetWidth * 0.9).toInt()
                 targetHeight = (targetHeight * 0.9).toInt()
 
@@ -90,17 +88,24 @@ object CompressImageUtil {
                 }
                 resizedBitmap = rotatedBitmap.scale(targetWidth, targetHeight)
 
-                byteArrayOutputStream.reset()
-                resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, byteArrayOutputStream)
+                if (!resizedBitmap.compressTo(compressedFile)) return null
             }
+            isCompressed = true
         } finally {
             resizedBitmap.recycle()
             rotatedBitmap.recycle()
+            if (!isCompressed) compressedFile.delete()
         }
 
-        compressedFile.copyFrom(byteArrayOutputStream.toByteArray().inputStream())
         return compressedFile
     }
+
+    /**
+     * Writes straight into the file: in memory a large image needs megabytes more, and the app may not have them. False
+     * means that the file has only a part of the image, for example because the storage is full.
+     */
+    private fun Bitmap.compressTo(file: File): Boolean =
+        file.outputStream().use { outputStream -> compress(Bitmap.CompressFormat.JPEG, 100, outputStream) }
 
     private fun decodeBitmap(input: Uri, context: Context, targetSize: Long, minPixels: Long): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
