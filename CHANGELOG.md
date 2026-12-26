@@ -35,7 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ImageGallery`: `initialPage`
 - `Dimens`: `iconSize` tokens
 - Artifact `appupdate`: `createInAppUpdateManager` finds updates in Google Play and tells whether they are optional or
-  required. The app decides that for each `AvailableUpdate`, for example by the oldest version that it still supports
+  required. The app decides that for each `AvailableUpdate`, for example by the oldest version that it still supports. It
+  was never tried with a real update from Google Play, see the [README](README.md#in-app-updates)
 - `common`: `validateEmail` and `validatePassword`, the `ValidationResult` tells what is wrong
 - `common`: `NotificationHelper` creates channels, shows a notification and tells whether notifications are enabled
 - `common`: `IntentHelper.openDialer` and `IntentHelper.openNotificationSettings`
@@ -202,6 +203,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ble`: `connectToDevice` answers `Disconnected` with the reason after three failed attempts in a row and still tries
   again, before the state was `Connecting` forever
 - `ble`: a wrong UUID is `ScanStatus.Failed`, before it stopped the app
+- `ble`: `connectToDevice` answers `BluetoothUnavailable` on a device without Bluetooth and `Disconnected` for a wrong
+  address, before both stopped the app
+- `ble`: `readCharacteristic` and `writeData` throw the cancellation of their coroutine, before they returned an error
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception
@@ -232,10 +236,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   `FileHelper.clearDirectory` returns `false` when a file could not be deleted
 - `CompressImageUtil` returns `null` for a file that is not an image instead of an exception
 - `CompressImageUtil` draws a transparent image on white, before its background became black
+- `CompressImageUtil` returns `null` when the memory or the storage is not enough for the whole image, before it could
+  return a cut one. It compresses straight into the file and needs less memory
+- `CompressImageUtil` turns an image with the EXIF orientation 5 or 7 upright, before it was left on its side
 - `FilePickerHelper.createFileFromUri` returns `null` when the app with the file refuses to tell its name
 - `PickMultipleFilesContract` offers only files that can be opened
 - `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
   link, the settings or the shared text
+- `IntentHelper` works with a context that is not an activity, before it crashed or returned `false`
 - `HandleLifecycleEvents` calls the lambdas of the last composition, and `onAny` is called for every event
 - `hasDestinationInStack` does not match a route that only starts with the same letters
 - The navigation wrappers work when the context is not the activity itself, for example with another locale
@@ -271,6 +279,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `UrlImage` does not call `onError` and does not show the error placeholder for a CDN model that is not measured yet.
   An image that had its size only from `errorPlaceholder` needs one from `modifier`, `fixedImageSize` or `placeholder`
 - `BaseBottomSheet`: a sheet whose content is replaced while a finger drags it does not stay between its heights
+- `BaseBottomSheet`: a slow drag over more than a half of the height dismisses the sheet, before it went back. A touch
+  while the sheet opens does not dismiss it
+- `BaseBottomSheet` with `topDragAreaHeight`: a finger that stops before the release does not dismiss the sheet with the
+  speed that it had before
 - `NumberCounterContainer`: holding a button stops when the gesture is cancelled or the counter is disabled; the value
   does not go over `minCount` and `maxCount`
 - The buttons of `NumberCounterContainer` and `TimeCounterContainer` work with TalkBack, and a button that can not change

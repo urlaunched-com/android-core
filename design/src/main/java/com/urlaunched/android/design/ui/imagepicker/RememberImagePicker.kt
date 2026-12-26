@@ -56,7 +56,8 @@ private const val PHOTO_EXTENSION = ".jpg"
  * called if the user picks nothing. Images that are ready while the app is in the background come when it is back.
  * @param onError called once for each kind of error. The images without an error still come to [onImagesPicked].
  * @param maxImages how many images the user can pick in the gallery at once, at least one. The system has a limit of its
- * own, `MediaStore.getPickImagesMaxLimit()`, more can not be picked.
+ * own, `MediaStore.getPickImagesMaxLimit()`, more can not be picked. Without the photo picker of the system the user
+ * can select more, and only the first [maxImages] come.
  * @param maxFileSizeBytes a larger file is refused before the compression
  * @param compression null leaves the images as they are
  */

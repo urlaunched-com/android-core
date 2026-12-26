@@ -31,16 +31,20 @@ import com.composables.core.ModalBottomSheet
 import com.composables.core.Scrim
 import com.composables.core.Sheet
 import com.composables.core.SheetDetent
-import com.composables.core.rememberModalBottomSheetState
 import com.urlaunched.android.design.resources.dimens.Dimens
 
 /**
+ * @param swipeToDismissFraction up to 0.5. A sheet that is dragged down by a larger part of its height and released
+ * while it stands still is dismissed, after a shorter drag it goes back. Only the place of the release counts, also
+ * after a drag back up. A release while the finger moves dismisses or opens the sheet in the direction of the finger
  * @param allowSwipeToDismiss false turns every drag of the sheet off, a tap outside and the back button still dismiss it
  * @param topDragAreaHeight only a drag that starts within this height from the top of the sheet moves it, for a sheet with
  * a list, a map or a zoomable image. By default the whole sheet does
  * @param contentPadding padding between the background of the sheet and [content]
  * @param contentWindowInsets system insets that [content] is kept out of, the background goes under them. It is read
- * inside the window of the sheet, so `{ WindowInsets.ime }` works too
+ * inside the window of the sheet, so `{ WindowInsets.ime }` works too. A sheet usually needs only the navigation bar
+ * and the keyboard, `{ WindowInsets.navigationBars.union(WindowInsets.ime) }`. `safeDrawing` also leaves a strip for
+ * the status bar above the content
  * @param topFloatingContent is shown above the sheet, without its background, and moves together with it
  */
 @Composable
@@ -71,14 +75,14 @@ fun BaseBottomSheet(
 
     val density = LocalDensity.current
 
-    val sheetState = rememberModalBottomSheetState(
+    val sheetState = rememberSheetState(
         initialDetent = if (LocalInspectionMode.current && isShow) SheetDetent.FullyExpanded else SheetDetent.Hidden,
         detents = if (skipPartiallyExpanded) {
             listOf(SheetDetent.Hidden, SheetDetent.FullyExpanded)
         } else {
             listOf(SheetDetent.Hidden, partiallyExpanded, SheetDetent.FullyExpanded)
         },
-        positionalThreshold = { contentHeight * swipeToDismissFraction }
+        swipeThreshold = { contentHeight * swipeToDismissFraction }
     )
 
     ModalBottomSheet(

@@ -47,8 +47,13 @@ internal fun Context.bluetoothAvailability(): Flow<Boolean> = callbackFlow {
     .conflate()
     .distinctUntilChanged()
 
+internal fun Context.isBluetoothSupported(): Boolean = bluetoothAdapter != null
+
+private val Context.bluetoothAdapter: BluetoothAdapter?
+    get() = getSystemService(BluetoothManager::class.java)?.adapter
+
 private fun Context.isBluetoothAvailable(): Boolean {
-    val isBluetoothOn = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
+    val isBluetoothOn = bluetoothAdapter?.isEnabled == true
     val isLocationOn = Build.VERSION.SDK_INT > Build.VERSION_CODES.R || isLocationEnabled()
 
     return isBluetoothOn && isLocationOn

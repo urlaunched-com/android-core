@@ -45,6 +45,9 @@ data class ImageGalleryStyle(
     val thumbnailItemsSpacing: Dp = ImageGalleryDimens.zero
 )
 
+/**
+ * @param onLastIndex is called when the row of thumbnails shows the last one, so only with [thumbnailItem]
+ */
 @Composable
 fun ImageGallery(
     modifier: Modifier = Modifier,

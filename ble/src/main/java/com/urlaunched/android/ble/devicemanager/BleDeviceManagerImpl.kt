@@ -10,6 +10,7 @@ import com.urlaunched.android.ble.models.DeviceState
 import com.urlaunched.android.ble.models.toDeviceState
 import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.ble.utils.bluetoothAvailability
+import com.urlaunched.android.ble.utils.isBluetoothSupported
 import com.urlaunched.android.ble.utils.toResponse
 import com.urlaunched.android.common.response.Response
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -46,7 +48,7 @@ import kotlin.uuid.Uuid
 class BleDeviceManagerImpl(
     private val loggingEnabled: Boolean,
     coroutineDispatcher: CoroutineDispatcher,
-    context: Context
+    private val context: Context
 ) : BleDeviceManager {
     private val coroutineScope = CoroutineScope(coroutineDispatcher + SupervisorJob())
     private var childCoroutineScope = coroutineScope.childScope()
@@ -89,40 +91,49 @@ class BleDeviceManagerImpl(
         connectionFailure.value = null
         connectionAttempt = 0
 
-        val connectionScope = childCoroutineScope
-        Peripheral(address) {
-            logging {
-                level = if (loggingEnabled) Logging.Level.Data else Logging.Level.Events
-            }
-        }.let { peripheral ->
-            // The peripheral has a scope of its own, without this the device stays connected
-            connectionScope.coroutineContext.job.invokeOnCompletion { peripheral.close() }
-            currentPeripheral.value = peripheral
-            enableAutoReconnect(connectionScope, peripheral)
-
-            combine(
-                peripheral.state,
-                bluetoothAvailability,
-                permissionsGranted,
-                connectionFailure
-            ) { state, isBluetoothAvailable, permissionsGranted, connectionFailure ->
-                val deviceState = state.toDeviceState(connectionAttempt)
-
-                when {
-                    !isBluetoothAvailable || !permissionsGranted -> DeviceState.BluetoothUnavailable
-
-                    deviceState is DeviceState.Connected -> deviceState
-
-                    // Every attempt goes from Disconnected to Connecting and back, only one of the two is shown
-                    else -> connectionFailure ?: DeviceState.Connecting(connectionAttempt)
+        val peripheral = try {
+            Peripheral(address) {
+                logging {
+                    level = if (loggingEnabled) Logging.Level.Data else Logging.Level.Events
                 }
             }
-                .distinctUntilChanged()
-                .onCompletion {
-                    currentPeripheral.value = null
-                    childCoroutineScope.cancel()
-                }
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            // The scope has nobody else to catch it. The flow goes on, so the next address or reconnect() can work
+            val isBluetoothSupported = context.isBluetoothSupported()
+            return@flatMapLatest flowOf(
+                if (isBluetoothSupported) DeviceState.Disconnected(error.message) else DeviceState.BluetoothUnavailable
+            )
         }
+
+        val connectionScope = childCoroutineScope
+        // The peripheral has a scope of its own, without this the device stays connected
+        connectionScope.coroutineContext.job.invokeOnCompletion { peripheral.close() }
+        currentPeripheral.value = peripheral
+        enableAutoReconnect(connectionScope, peripheral)
+
+        combine(
+            peripheral.state,
+            bluetoothAvailability,
+            permissionsGranted,
+            connectionFailure
+        ) { state, isBluetoothAvailable, permissionsGranted, connectionFailure ->
+            val deviceState = state.toDeviceState(connectionAttempt)
+
+            when {
+                !isBluetoothAvailable || !permissionsGranted -> DeviceState.BluetoothUnavailable
+
+                deviceState is DeviceState.Connected -> deviceState
+
+                // Every attempt goes from Disconnected to Connecting and back, only one of the two is shown
+                else -> connectionFailure ?: DeviceState.Connecting(connectionAttempt)
+            }
+        }
+            .distinctUntilChanged()
+            .onCompletion {
+                currentPeripheral.value = null
+                childCoroutineScope.cancel()
+            }
     }.shareIn(coroutineScope, SharingStarted.WhileSubscribed(connectionKeepAliveTime), replay = 1)
 
     override fun connectToDevice(address: String): Flow<DeviceState> {

@@ -29,7 +29,7 @@ The group is `com.github.urlaunched-com.android-core`. Two ids have a spelling t
 | `synchronizer-core` | `:synchronizer:core` | `ModelSynchronizer`, passes changes of a model to the lists and paging flows that show it |
 | `synchronizer-model` | `:synchronizer:model` | `Synchronizable`, the interface of such a model; comes with `synchronizer-core` |
 | `remoteconfig` | `:remoteconfig` | Base class for typed reading of Firebase Remote Config values |
-| `appupdate` | `:appupdate` | In-app updates of Google Play, optional or required by the app |
+| `appupdate` | `:appupdate` | In-app updates of Google Play, optional or required by the app, not tried with a real update yet, see [In-app updates](#in-app-updates) |
 | `ble` | `:ble` | Scanning, connection with automatic reconnect, reading, writing and observing characteristics |
 | `loger-aspect` | `:logger:aspect` | Aspect that logs calls of view models and use cases to Crashlytics |
 | `logger-plugin` | `:logger:plugin` | Gradle plugin that weaves this aspect into an app |
@@ -225,6 +225,61 @@ cards.
 | Cancel | Close the payment sheet without paying | `getOnPurchaseCompletedUseCase` gives one `Response.Error` with `USER_CANCELLED`, `getUserPurchasesUseCase` returns no new purchase |
 | Pending payment | Buy a one-time product with the slow test card that approves after a few minutes. Do it twice, the second time close the app before the payment is approved | First comes a `Response.Error` with `PENDING`, `getUserPurchasesUseCase` returns the purchase with the state `PENDING` and nothing is granted. After the approval the purchase comes as a `Response.Success`, in the open app or after the next `refreshPurchasesUseCase` |
 | Connection lost during a payment | Switch the internet off while the payment sheet is open, pay and close the sheet. Switch it on, leave the app and come back | What is not paid ends with a `Response.Error`, for example `NETWORK`, `SERVICE_UNAVAILABLE` or `USER_CANCELLED`, and `getUserPurchasesUseCase` does not return it. What is paid comes as a `Response.Success`, at the latest after `refreshPurchasesUseCase`, and is granted once |
+
+## In-app updates
+
+**`appupdate` was never tried with a real update from Google Play.** It is tested only with made-up answers of Google
+Play. The first app that takes it goes through the [checklist](#checklist-for-the-first-update) before its release.
+
+Create one manager for the whole app. The app decides which updates are required:
+
+```kotlin
+val updateManager = createInAppUpdateManager(
+    context = context,
+    promptInterval = 3.days,
+    isUpdateRequired = { update -> update.isInstalledVersionBelow(config.getOldestVersion()) }
+)
+```
+
+The app asks Google Play each time it comes to the front and shows its own dialogs:
+
+```kotlin
+val scope = rememberCoroutineScope()
+val updateState by updateManager.state.collectAsStateWithLifecycle()
+val updateLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
+val startUpdate: () -> Unit = {
+    scope.launch { if (!updateManager.startUpdate(updateLauncher)) openStorePage() }
+}
+
+LifecycleResumeEffect(Unit) {
+    scope.launch { updateManager.checkForUpdate() }
+    onPauseOrDispose {}
+}
+
+when (updateState) {
+    InAppUpdateState.Optional -> UpdateDialog(onUpdateClick = startUpdate, onLaterClick = updateManager::postponeUpdate)
+    InAppUpdateState.Required -> RequiredUpdateDialog(onUpdateClick = startUpdate)
+    InAppUpdateState.Downloaded -> RestartDialog(
+        onRestartClick = updateManager::completeUpdate,
+        onLaterClick = updateManager::postponeUpdate
+    )
+    else -> {}
+}
+```
+
+### Checklist for the first update
+
+Install version N of the app from the internal test track of Google Play. Then publish N+1 there with a higher version
+code and open N, do not update it in the Play Store. After an installed update publish the next version for the next
+row. A short `promptInterval`, for example ten minutes, saves time. If no update is offered, see the
+[requirements of Google Play](https://developer.android.com/guide/playcore/in-app-updates/test#troubleshoot).
+
+| | What to do | What has to happen |
+| --- | --- | --- |
+| Optional update | `isUpdateRequired` returns `false`. Accept the offer of the app and the question of Google Play, use the app during the download, restart it when this is offered | The state is `Optional`, then `None` during the download, and `Downloaded` at its end. The app can be used all the time. After `completeUpdate` N+1 runs |
+| Later | Refuse the offer of the app, another time accept it and refuse the question of Google Play. Leave the app and come back, close it and open it again | The state is `None` until the `promptInterval` has passed since the offer, then the next check gives `Optional` |
+| Required update | `isUpdateRequired` returns `true`. Accept the offer, press back on the screen of Google Play, accept it again | Google Play covers the whole screen. After "back" the state is still `Required`, so the app asks again. After the second time N+1 runs |
+| Connection lost during the download | Accept an optional update and switch the internet off during the download. Use the app, switch the internet on, leave the app and come back. Do the same with a required update | The app can be used, the state is `None`. With the internet the download goes on and ends with `Downloaded`. If Google Play has given it up, the state is `Optional` after the `promptInterval`. For a required update the state is `Required`, at the latest when the app comes back with the internet, and the update can be started again |
 
 ## Logger
 

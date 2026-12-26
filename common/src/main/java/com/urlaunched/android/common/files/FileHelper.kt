@@ -58,6 +58,10 @@ object FileHelper {
         return false
     }
 
+    /**
+     * Deletes the files of [createTempFile] and `DownloadImageHelper` from the cache folder, their names begin with
+     * `temp_`. The photos of [createTempCameraPickFile] and the `compressed_` files of `CompressImageUtil` stay.
+     */
     fun deleteTempFilesFromCache(context: Context) {
         val cacheDir = context.cacheDir
         val tempFiles = cacheDir.listFiles { file -> file.isFile && file.name.contains(tempFileName) }

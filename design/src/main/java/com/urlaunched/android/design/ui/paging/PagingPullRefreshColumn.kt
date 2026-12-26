@@ -33,6 +33,10 @@ import kotlinx.coroutines.flow.Flow
 
 private const val DEFAULT_PLACEHOLDER_ITEMS_NUM = 10
 
+/**
+ * @param onLoadingError is shown when a refresh fails, also in place of the items that are loaded already, until the
+ * next refresh
+ */
 @Composable
 fun <T : Any> PagingPullRefreshColumn(
     modifier: Modifier = Modifier,
@@ -99,6 +103,10 @@ fun <T : Any> PagingPullRefreshColumn(
     )
 }
 
+/**
+ * @param onLoadingError is shown when a refresh fails, also in place of the items that are loaded already, until the
+ * next refresh
+ */
 @Composable
 fun <T : Any> PagingPullRefreshColumn(
     modifier: Modifier = Modifier,
@@ -165,6 +173,10 @@ fun <T : Any> PagingPullRefreshColumn(
     )
 }
 
+/**
+ * @param onLoadingError is shown when a refresh fails, also in place of the items that are loaded already, until the
+ * next refresh
+ */
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun <T : Any> PagingPullRefreshColumn(

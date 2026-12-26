@@ -72,6 +72,7 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
     private suspend fun AwaitPointerEventScope.dragSheet(pointerId: PointerId) {
         val velocityTracker = VelocityTracker()
         var position = Offset.Zero
+        var lastDragMillis = 0L
 
         fun drag(change: PointerInputChange, y: Float) {
             val delta = Offset(x = 0f, y = y)
@@ -79,6 +80,7 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
             // The element moves together with the finger, its own coordinates would give no velocity
             position += delta
             velocityTracker.addPosition(change.uptimeMillis, position)
+            lastDragMillis = change.uptimeMillis
 
             val consumed = nestedScrollDispatcher.dispatchPreScroll(delta, NestedScrollSource.UserInput)
             nestedScrollDispatcher.dispatchPostScroll(consumed, delta - consumed, NestedScrollSource.UserInput)
@@ -97,6 +99,9 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
                 change.isConsumed -> return
 
                 change.changedToUp() -> {
+                    // A finger that stands still sends no events, the tracker knows only the moves before the pause
+                    val pauseMillis = change.uptimeMillis - lastDragMillis
+                    if (pauseMillis > POINTER_STOPPED_MILLIS) velocityTracker.resetTracking()
                     settleSheet(velocityTracker.calculateVelocity())
                     onSheetEnabledChange(false)
                     return
@@ -115,3 +120,6 @@ private class SheetTopDragAreaNode(var height: Dp, var onSheetEnabledChange: (is
         }
     }
 }
+
+/** The same time as in the draggable elements of Compose. */
+private const val POINTER_STOPPED_MILLIS = 40L

@@ -43,7 +43,7 @@ jobs:
           key: downloads-${{ runner.os }}
           restore-keys: downloads-${{ runner.os }}-
 
-      # Android modules are built and tested in the release variant only
+      # Android modules are built and tested in the release variant. Only the last build step also assembles debug
       - name: Assemble
         run: ./gradlew --console=plain assemble -x assembleDebug
 
@@ -56,7 +56,7 @@ jobs:
       - name: Public API
         run: ./gradlew --console=plain --continue checkKotlinAbi
 
-      # The command of JitPack, shows a broken publication before the tag is created
+      # The tasks and options of JitPack, which also runs `clean`. Shows a broken publication before the tag is created
       - name: Publish to the local Maven repository
         run: ./gradlew --console=plain -Pgroup=com.github.urlaunched-com -Pversion=ci assemble publishToMavenLocal
 
