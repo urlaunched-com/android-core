@@ -42,7 +42,9 @@ import com.urlaunched.android.design.resources.dimens.Dimens
  * a list, a map or a zoomable image. By default the whole sheet does
  * @param contentPadding padding between the background of the sheet and [content]
  * @param contentWindowInsets system insets that [content] is kept out of, the background goes under them. It is read
- * inside the window of the sheet, so `{ WindowInsets.ime }` works too
+ * inside the window of the sheet, so `{ WindowInsets.ime }` works too. A sheet usually needs only the navigation bar
+ * and the keyboard, `{ WindowInsets.navigationBars.union(WindowInsets.ime) }`. `safeDrawing` also leaves a strip for
+ * the status bar above the content
  * @param topFloatingContent is shown above the sheet, without its background, and moves together with it
  */
 @Composable

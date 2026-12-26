@@ -6,6 +6,11 @@ sealed class DeviceState {
     data class Disconnected(val cause: String?) : DeviceState()
     data class Connecting(val attempt: Int = 0) : DeviceState()
     data object Connected : DeviceState()
+
+    /**
+     * Bluetooth is off or missing, or one of `BlePermissionsUtil.getBlePermissionsForApi()` is not granted. Up to
+     * Android 11 also when the location is off.
+     */
     data object BluetoothUnavailable : DeviceState()
 }
 
