@@ -241,6 +241,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `PickMultipleFilesContract` offers only files that can be opened
 - `IntentHelper` encodes the address, the subject and the text of an email and does not crash when no app can open the
   link, the settings or the shared text
+- `IntentHelper` works with a context that is not an activity, before it crashed or returned `false`
 - `HandleLifecycleEvents` calls the lambdas of the last composition, and `onAny` is called for every event
 - `hasDestinationInStack` does not match a route that only starts with the same letters
 - The navigation wrappers work when the context is not the activity itself, for example with another locale
