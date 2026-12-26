@@ -117,6 +117,27 @@ them, add those artifacts too: for example `cdn-models-domain` and `common` next
 
 The versions are the [releases](https://github.com/urlaunched-com/android-core/releases) of this repository.
 
+## Not tried on a real phone
+
+**1.0.0 was never tried on a real phone**, only by tests and on emulators. The first app that takes it goes through this
+list on two phones before its release, for the parts that it uses:
+
+- Phone A with Android 13 or newer, best a Samsung or a Xiaomi with a camera of 48 megapixels or more
+- Phone B with Android 8, 9, 10 or 11
+
+| | Phone | What to do | What has to happen |
+| --- | --- | --- | --- |
+| `rememberImagePicker`, camera | A, B | Take a photo with the phone upright, turned left and turned right, and one with the front camera | All stand upright, none is cut or partly black |
+| `rememberImagePicker`, many images | A | Take ten photos with the highest resolution of the camera and choose all of them at once | All ten come, the app does not close |
+| `rememberImagePicker`, cloud | A | Choose a photo that is only in Google Photos, then another one in flight mode | The first one comes. In flight mode the app or the photo window shows an error, the app does not close |
+| `BaseBottomSheet` | A, B | Pull the sheet down slowly, quickly, half way and back. Scroll a list in it, open the keyboard, move a picture with two fingers | It follows the finger without jumps, a text field stays above the keyboard, two fingers do not move the sheet |
+| `ble`, connection | A, B | Connect to the device of the app, read, write and observe. Walk away until the connection is lost and come back. Switch Bluetooth off and on | It connects again by itself and the values go on |
+| `ble`, search | B | Search with the location switched off, then switch it on | First `ScanStatus.BluetoothDisabled`, then the device is found without a new search |
+| TalkBack | A | Go through clickable texts, a sheet and a password field by swiping | A link is read as a link and opens, the sheet can be closed, the password is not read aloud |
+
+The purchases and the updates have checklists of their own: [purchases](#checklist-for-the-first-app),
+[updates](#checklist-for-the-first-update).
+
 ## Purchases
 
 **This module is experimental.** It is tested only with made-up answers of Google Play, no real payment was made with it
