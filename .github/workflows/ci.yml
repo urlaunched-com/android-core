@@ -56,9 +56,9 @@ jobs:
       - name: Public API
         run: ./gradlew --console=plain --continue checkKotlinAbi
 
-      # Shows a broken publication before the tag is created
+      # The command of JitPack, shows a broken publication before the tag is created
       - name: Publish to the local Maven repository
-        run: ./gradlew --console=plain publishToMavenLocal
+        run: ./gradlew --console=plain -Pgroup=com.github.urlaunched-com -Pversion=ci assemble publishToMavenLocal
 
       - name: Upload reports
         if: failure()
