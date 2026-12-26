@@ -28,20 +28,24 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -55,7 +59,7 @@ class BleDeviceManagerImpl(
 
     private val currentPeripheral = MutableStateFlow<Peripheral?>(null)
     private val connectionFailure = MutableStateFlow<DeviceState.Disconnected?>(null)
-    private val currentAddress = MutableStateFlow<String?>(null)
+    private val currentTarget = MutableStateFlow<Target?>(null)
 
     private var connectionAttempt = 0
 
@@ -73,18 +77,22 @@ class BleDeviceManagerImpl(
         }
     }
         .distinctUntilChanged()
-        .shareIn(scope = coroutineScope, started = SharingStarted.WhileSubscribed(), replay = 1)
+        .shareIn(
+            scope = coroutineScope,
+            started = SharingStarted.WhileSubscribed(replayExpiration = Duration.ZERO),
+            replay = 1
+        )
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val bleConnection = combine(
-        currentAddress.filterNotNull(),
+        currentTarget.filterNotNull(),
         // Use channel here for ability to rebuild connection flow on event to be able to reconnect to a device by user action
         reconnectChannel
             .receiveAsFlow()
             .onStart {
                 emit(Unit)
             }
-    ) { address, _ -> address }.flatMapLatest { address ->
+    ) { target, _ -> target }.flatMapLatest { target ->
         // Cancel current connection scopes, if any and create new one to avoid duplicate connections
         childCoroutineScope.cancel()
         childCoroutineScope = coroutineScope.childScope()
@@ -92,7 +100,7 @@ class BleDeviceManagerImpl(
         connectionAttempt = 0
 
         val peripheral = try {
-            Peripheral(address) {
+            Peripheral(target.address) {
                 logging {
                     level = if (loggingEnabled) Logging.Level.Data else Logging.Level.Events
                 }
@@ -101,9 +109,9 @@ class BleDeviceManagerImpl(
             if (error is CancellationException) throw error
             // The scope has nobody else to catch it. The flow goes on, so the next address or reconnect() can work
             val isBluetoothSupported = context.isBluetoothSupported()
-            return@flatMapLatest flowOf(
+            val deviceState =
                 if (isBluetoothSupported) DeviceState.Disconnected(error.message) else DeviceState.BluetoothUnavailable
-            )
+            return@flatMapLatest flowOf(ConnectionState(target, peripheral = null, deviceState))
         }
 
         val connectionScope = childCoroutineScope
@@ -134,11 +142,28 @@ class BleDeviceManagerImpl(
                 currentPeripheral.value = null
                 childCoroutineScope.cancel()
             }
-    }.shareIn(coroutineScope, SharingStarted.WhileSubscribed(connectionKeepAliveTime), replay = 1)
+            .map { deviceState -> ConnectionState(target, peripheral, deviceState) }
+    }.shareIn(
+        scope = coroutineScope,
+        started = SharingStarted.WhileSubscribed(
+            stopTimeout = connectionKeepAliveTime,
+            // The last state of a closed connection says nothing about the next one
+            replayExpiration = Duration.ZERO
+        ),
+        replay = 1
+    )
 
     override fun connectToDevice(address: String): Flow<DeviceState> {
-        currentAddress.value = address
+        val target = checkNotNull(
+            currentTarget.updateAndGet { current ->
+                if (current?.address == address) current else Target(address, number = (current?.number ?: 0) + 1)
+            }
+        )
+
+        // Skips only what was before this device. The states of a device after it come too, whoever connects to that one
         return bleConnection
+            .dropWhile { connection -> connection.target.number < target.number }
+            .map { connection -> connection.deviceState }
     }
 
     override suspend fun reconnect() {
@@ -153,8 +178,13 @@ class BleDeviceManagerImpl(
         characteristic: String,
         onSubscription: suspend () -> Unit
     ): Flow<ByteArray> = // Resubscribe on every reconnection
-        bleConnection.filterIsInstance<DeviceState.Connected>().flatMapLatest {
+        bleConnection.filter { connection ->
+            connection.deviceState is DeviceState.Connected && connection.target == currentTarget.value
+        }.flatMapLatest { connection ->
             currentPeripheral.filterNotNull().flatMapLatest { peripheral ->
+                // The peripheral after this one is not connected yet, its own state comes later
+                if (peripheral !== connection.peripheral) return@flatMapLatest emptyFlow()
+
                 peripheral
                     .observe(
                         characteristicOf(
@@ -221,6 +251,11 @@ class BleDeviceManagerImpl(
         state.first { it is T }
         return this
     }
+
+    /** [number] grows with every change of the device, so the states before and after it can be told apart. */
+    private data class Target(val address: String, val number: Int)
+
+    private class ConnectionState(val target: Target, val peripheral: Peripheral?, val deviceState: DeviceState)
 
     private data class AutoConnectInfo(
         val isBluetoothAvailable: Boolean,

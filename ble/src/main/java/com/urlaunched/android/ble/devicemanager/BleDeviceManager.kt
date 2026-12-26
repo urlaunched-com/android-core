@@ -24,6 +24,11 @@ interface BleDeviceManager {
     /** Waits until the device is connected. If it may never be, limit the time, for example with `withTimeout`. */
     suspend fun readCharacteristic(service: String, characteristic: String): Response<ByteArray>
 
-    /** Waits until the device is connected, as [readCharacteristic] does. */
+    /**
+     * Waits until the device is connected, as [readCharacteristic] does.
+     *
+     * Writes without a response of the device, so the characteristic has to allow that (the property "Write Without
+     * Response"), otherwise the result is an error. A success does not mean that the device has got the [data].
+     */
     suspend fun writeData(service: String, characteristic: String, data: ByteArray): Response<Unit>
 }

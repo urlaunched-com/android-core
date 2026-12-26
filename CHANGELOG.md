@@ -206,6 +206,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 - `ble`: `connectToDevice` answers `BluetoothUnavailable` on a device without Bluetooth and `Disconnected` for a wrong
   address, before both stopped the app
 - `ble`: `readCharacteristic` and `writeData` throw the cancellation of their coroutine, before they returned an error
+- `ble`: `connectToDevice` does not start with the last state of the connection before, often `Connected`, when the app
+  comes back to a device later than after 5 seconds or connects to another one. `observeCharacteristic` waits for the
+  new connection too, before it could call `onSubscription` while the device was still connecting
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception
