@@ -62,6 +62,7 @@ class ExperimentalPurchaseApiTest {
             """
             android.useAndroidX=true
             org.gradle.jvmargs=-Xmx1536m
+            systemProp.org.gradle.internal.repository.max.tentatives=9
             org.gradle.caching=false
             """
         )
