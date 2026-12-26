@@ -377,7 +377,10 @@ class ImagePickerTest {
             screen.registry.currentState = Lifecycle.State.RESUMED
         }
 
-        assertEquals(awaitImages(), cachedFiles())
+        val images = awaitImages()
+        // The first copy is deleted when its own thread has ended, that can be later
+        waitUntil { cachedFiles().size == 1 }
+        assertEquals(images, cachedFiles())
         composeRule.waitForIdle()
         assertEquals(1, pickedImages.size)
     }

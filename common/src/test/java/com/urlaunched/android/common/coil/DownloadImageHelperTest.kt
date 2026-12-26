@@ -126,12 +126,18 @@ class DownloadImageHelperTest {
     @Test
     fun `finished download leaves no file when nobody waits for it anymore`() = runTest {
         respond(status = "200 OK", contentLength = 5, body = "image")
+        val isCallerWaiting = CountDownLatch(1)
+        every { context.cacheDir } answers {
+            isCallerWaiting.await()
+            cacheFolder.root
+        }
 
         val job = backgroundScope.launch { download("photo.jpg") }
         runCurrent()
-        // The file is complete, but the caller has not got it yet
-        while (cacheFolder.root.listFiles().orEmpty().none { it.length() == 5L }) Thread.sleep(10)
-        Thread.sleep(100)
+        isCallerWaiting.countDown()
+        // The download ends on its own thread, but the caller gets the file only when the test scheduler runs again
+        while (job.children.any()) Thread.sleep(1)
+        assertEquals("image", cacheFolder.root.listFiles().orEmpty().single().readText())
         job.cancel()
         job.join()
 
