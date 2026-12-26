@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -209,10 +210,9 @@ class SocketManagerTest {
             thread { repeat(500) { socketManager.subscribeUpdatesFromRemote(socketFlow, onEvent = {}) } }
         }.forEach(Thread::join)
         runBlocking {
-            withTimeoutOrNull(5_000) {
-                while (subscriptions.get() != 1) delay(10)
-                // The started ones may still be on their way
-                delay(100)
+            withTimeoutOrNull(10_000) {
+                // One subscription can also be seen while the replaced ones still end and the last one has not started
+                while (scope.coroutineContext.job.children.count() != 1 || subscriptions.get() != 1) delay(10)
             }
         }
 

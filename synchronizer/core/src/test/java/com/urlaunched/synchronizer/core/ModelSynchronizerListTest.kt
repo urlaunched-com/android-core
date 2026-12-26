@@ -4,10 +4,11 @@ import com.urlaunched.android.synchronizer.model.Synchronizable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -125,9 +126,8 @@ class ModelSynchronizerListTest {
             withTimeoutOrNull(2_000) { while (list != expectedList) delay(5) }
 
             assertEquals(expectedList, list)
-            scope.cancel()
-            ModelSynchronizer.updates.subscriptionCount.first { it == 0 }
-            ModelSynchronizer.deletions.subscriptionCount.first { it == 0 }
+            // The next test counts the subscriptions of the same object
+            scope.coroutineContext.job.cancelAndJoin()
         }
     }
 
