@@ -217,6 +217,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   2 seconds later than before
 - `ble`: `onSubscription` of `observeCharacteristic` runs after the device is subscribed, before the answer to a command
   in it was lost and it could run while the device was still connecting
+- `ble`: `reconnect` returns at once when nobody collects a state or a characteristic, before it waited for a collector
 - `ktlintrules`: `composable-access-modifier-rule` reports a preview without a modifier, which is public
 - `Double.dollarsToCent` rounds, before 19.99 became 1998 cents
 - `Int?.formatNumber` returns "—" for `null` instead of an exception

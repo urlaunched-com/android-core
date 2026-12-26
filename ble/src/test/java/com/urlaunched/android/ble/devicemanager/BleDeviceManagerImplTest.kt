@@ -11,6 +11,7 @@ import com.urlaunched.android.ble.utils.BlePermissionsUtil
 import com.urlaunched.android.common.response.ErrorData
 import com.urlaunched.android.common.response.Response
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -73,6 +74,7 @@ class BleDeviceManagerImplTest {
             peripheralState.value = State.Connected(this@BleDeviceManagerImplTest.connectionScope)
             connectionScope
         }
+        every { close() } answers { peripheralState.value = State.Disconnected() }
         every { observe(any(), any()) } answers { observation.observe(secondArg()) }
     }
 
@@ -515,6 +517,37 @@ class BleDeviceManagerImplTest {
         advanceTimeBy(1)
 
         assertTrue("$result", result.isCompleted && result.await().exceptionOrNull() is IllegalArgumentException)
+    }
+
+    @Test
+    fun `reconnect that nobody collects returns at once and is not kept for later`() = runTest {
+        mockPeripheral()
+        isReachable = true
+        val manager = createManager(StandardTestDispatcher(testScheduler))
+        val deviceStates = manager.connectToDevice(ADDRESS)
+
+        val reconnect = backgroundScope.launch { manager.reconnect() }
+        advanceTimeBy(1)
+        assertTrue(reconnect.isCompleted)
+
+        collectStates(deviceStates)
+        advanceTimeBy(5_000)
+        assertEquals(DeviceState.Connected, states.last())
+        verify(exactly = 1) { Peripheral(ADDRESS, any()) }
+    }
+
+    @Test
+    fun `two reconnects in a row give one connection`() = runTest {
+        val manager = connectedManager(StandardTestDispatcher(testScheduler))
+        states.clear()
+
+        manager.reconnect()
+        manager.reconnect()
+        advanceTimeBy(5_000)
+
+        assertEquals(DeviceState.Connected, states.last())
+        assertEquals(1, states.count { it == DeviceState.Connected })
+        coVerify(exactly = 2) { peripheral.connect() }
     }
 
     private fun TestScope.assertObservedAfterConnection(manager: BleDeviceManager) {

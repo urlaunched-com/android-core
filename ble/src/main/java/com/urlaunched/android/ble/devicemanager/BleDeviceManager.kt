@@ -14,6 +14,8 @@ interface BleDeviceManager {
      * [DeviceState.Disconnected] with the reason. Then nothing is tried until [reconnect] or another address.
      */
     fun connectToDevice(address: String): Flow<DeviceState>
+
+    /** Closes the connection and starts over at once. Without a collector there is no connection, so nothing happens. */
     suspend fun reconnect()
 
     /**

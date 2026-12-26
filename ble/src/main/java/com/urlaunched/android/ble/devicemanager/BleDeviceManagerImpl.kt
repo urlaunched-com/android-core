@@ -19,10 +19,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
@@ -37,8 +38,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.job
@@ -62,7 +62,9 @@ class BleDeviceManagerImpl(
 
     private var connectionAttempt = 0
 
-    private val reconnectChannel = Channel<Unit>()
+    // Without a collector there is nothing to reconnect, several requests in a row are one
+    private val reconnectRequests =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val bluetoothAvailability = context.bluetoothAvailability()
 
@@ -76,12 +78,8 @@ class BleDeviceManagerImpl(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val bleConnection = combine(
         currentTarget.filterNotNull(),
-        // Use channel here for ability to rebuild connection flow on event to be able to reconnect to a device by user action
-        reconnectChannel
-            .receiveAsFlow()
-            .onStart {
-                emit(Unit)
-            }
+        // Rebuilds the connection flow when the user reconnects
+        reconnectRequests.onSubscription { emit(Unit) }
     ) { target, _ -> target }.flatMapLatest { target ->
         // Cancel current connection scopes, if any and create new one to avoid duplicate connections
         childCoroutineScope.cancel()
@@ -158,9 +156,9 @@ class BleDeviceManagerImpl(
     }
 
     override suspend fun reconnect() {
-        childCoroutineScope.cancel()
         currentPeripheral.value = null
-        reconnectChannel.send(Unit)
+        childCoroutineScope.cancel()
+        reconnectRequests.tryEmit(Unit)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
