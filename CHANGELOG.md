@@ -174,6 +174,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
   console, R2, a different case (#156)
 - `cdn-data`: `DownloadState.Failed` has a `DownloadException` for HTTP errors, its message has no link. A slow
   collector can miss a part of the progress (#156)
+- `ktlintrules`: `forbidennavigationimports` also reports `androidx.compose.material.navigation.bottomSheet` outside `:app`.
+  In `:app` the import of `common` is replaced with this one. Before, it was replaced with the one of Accompanist
 - `tempattachments`: a bitmap is uploaded as PNG or WebP if this is its media type, otherwise as JPEG with the content
   type `image/jpeg`. Before, it was always JPEG with the declared type (#156)
 - `UrlImage` requests at most 4096 px a side from the CDN and keeps the ratio, set `maxCdnImageSize` for another limit

@@ -195,10 +195,18 @@ ktlint {
 }
 ```
 
+Raise both in the same step. When the app has one version for all artifacts of the library, give `ktlintrules` a version of
+its own until then.
+
 ktlint 1.8.0 has new rules of its own, most reports are about `function-signature`. `ktlintFormat` corrects them.
 
 `ktlintrules:composable-access-modifier-rule` reports a preview without a modifier now. Before, only `internal` and
 `public` were reported, although a preview without a modifier is public.
+
+`ktlintrules:forbidennavigationimports` also reports `androidx.compose.material.navigation.bottomSheet` outside the module
+`:app`, before only the one of Accompanist. `ktlintFormat` replaces it with `bottomSheet` of `common`. In `:app` it is the
+other way round: `ktlintFormat` replaces `bottomSheet` of `common` with the one of AndroidX, before with the one of
+Accompanist.
 
 ## 8. DataStore
 
@@ -229,7 +237,7 @@ behaves or looks different.**
 | `ProgressBarContainer` with `progressContent`: 75 % black | 65 % black, for the old look `containerColor = Color.Black.copy(alpha = 0.75f)`. Snapshots change | **no** |
 | Text fields always had the space `errorSpacer` below them | only together with an error, a helper text or a counter, a field without them is 2 dp lower. Snapshots change | **no** |
 | `createDataStoreSerializer(default)` answered with the default value for a broken file | `CorruptionException`, see [DataStore](#8-datastore) | **no** |
-| `image.toCdnPublicImagePresentationModel(cdnConfig)` | `image.toCdnImagePresentationModel(cdnConfig)`, **an image of `privateBucket` is `Private` now**, before it got a public link. An app that uses `CdnImagePresentationModel.Public` as a type needs `as? CdnImagePresentationModel.Public`. Find out first whether the server sends images of the private bucket: they need `Private` with the signed link, with `as?` they disappear | yes, but not the other result |
+| `image.toCdnPublicImagePresentationModel(cdnConfig)` | `image.toCdnImagePresentationModel(cdnConfig)`, **an image of `privateBucket` is `Private` now**, before it got a public link. An app that uses `CdnImagePresentationModel.Public` as a type needs `as? CdnImagePresentationModel.Public`. Find out first whether the server sends images of the private bucket: with `as?` they disappear, and `UrlImage` shows its error for a `Private`, see [below the table](#images-of-the-private-bucket) | yes, but not the other result |
 | `extractImageFromCachesOrDownloadFile` returned the file in the cache of Coil | a temporary copy, delete it after use | **no** |
 | `DateTimeFormatter.formatLocalDateTime(value, style)` | `DateTimeFormatter.formatLocalDateTimeAsDate(value, style)` | yes |
 | `0.25f.toPercent()`, `25.toPercent()` | `0.25f.fractionToPercent()`, `25.percentToFraction()` | yes |
@@ -245,7 +253,30 @@ behaves or looks different.**
 | `DataType.Data(data, createdAt)` | `DataType.Data(data, createdAt, id)` | yes |
 | `currencyJson` | `CurrencyUtil.getSymbolForIsoCode("USD")` | yes |
 | `StateController`, `Internal...Scrollbar` except `InternalColumnScrollbar` | `RowScrollbar`, `LazyColumnScrollbar` and so on | yes |
+| `tempattachments`: a bitmap was always uploaded as JPEG with the declared type | PNG and WebP for `image/png` and `image/webp`, everything else as JPEG with the type `image/jpeg` | **no** |
+| `tempattachments`: a wrong link in the upload of a `File`, or a content link without access, was an exception | `Response.Error` | **no** |
 | `ImageGalleryCustomThumbnailPreview`, `TutorialUtils` | removed, no replacement | yes |
+
+### Images of the private bucket
+
+`link` of `CdnImagePresentationModel.Private` is not the image, it is the endpoint of the server that creates the signed
+link. Ask for the signed link first and give it to `UrlImage` as text:
+
+```kotlin
+val image = domainModel.toCdnImagePresentationModel(cdnConfig)
+if (image is CdnImagePresentationModel.Private) {
+    when (val response = getCdnFileLinkUseCase(image.toDownloadableCdnModel())) {
+        is Response.Success -> imageLink = response.data
+        is Response.Error -> showError(response.error)
+    }
+}
+```
+
+```kotlin
+UrlImage(model = imageLink)
+```
+
+`UrlImage` can not resize such an image. A signed link is valid for a limited time, so do not store it.
 
 ## 10. Purchases
 
