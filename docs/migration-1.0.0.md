@@ -205,7 +205,8 @@ ktlint 1.8.0 has new rules of its own, most reports are about `function-signatur
 
 `ktlintrules:forbidennavigationimports` also reports `androidx.compose.material.navigation.bottomSheet` outside the module
 `:app`, before only the one of Accompanist. `ktlintFormat` replaces it with `bottomSheet` of `common`. In `:app` it is the
-other way round, there `ktlintFormat` puts the import of AndroidX and no longer the one of Accompanist.
+other way round: `ktlintFormat` replaces `bottomSheet` of `common` with the one of AndroidX, before with the one of
+Accompanist.
 
 ## 8. DataStore
 
@@ -253,7 +254,7 @@ behaves or looks different.**
 | `currencyJson` | `CurrencyUtil.getSymbolForIsoCode("USD")` | yes |
 | `StateController`, `Internal...Scrollbar` except `InternalColumnScrollbar` | `RowScrollbar`, `LazyColumnScrollbar` and so on | yes |
 | `tempattachments`: a bitmap was always uploaded as JPEG with the declared type | PNG and WebP for `image/png` and `image/webp`, everything else as JPEG with the type `image/jpeg` | **no** |
-| `tempattachments`: a wrong link or a content link without access was an exception | `Response.Error` | **no** |
+| `tempattachments`: a wrong link in the upload of a `File`, or a content link without access, was an exception | `Response.Error` | **no** |
 | `ImageGalleryCustomThumbnailPreview`, `TutorialUtils` | removed, no replacement | yes |
 
 ### Images of the private bucket
@@ -262,9 +263,12 @@ behaves or looks different.**
 link. Ask for the signed link first and give it to `UrlImage` as text:
 
 ```kotlin
-when (val response = getCdnFileLinkUseCase(image.toDownloadableCdnModel())) {
-    is Response.Success -> imageLink = response.data
-    is Response.Error -> showError(response.error)
+val image = domainModel.toCdnImagePresentationModel(cdnConfig)
+if (image is CdnImagePresentationModel.Private) {
+    when (val response = getCdnFileLinkUseCase(image.toDownloadableCdnModel())) {
+        is Response.Success -> imageLink = response.data
+        is Response.Error -> showError(response.error)
+    }
 }
 ```
 
