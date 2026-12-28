@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
 ### Added
 
 - License file, the library was already published under the Apache License 2.0
@@ -348,5 +350,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 See the [GitHub releases](https://github.com/urlaunched-com/android-core/releases).
 
-[Unreleased]: https://github.com/urlaunched-com/android-core/compare/0.0.104...dev
+[Unreleased]: https://github.com/urlaunched-com/android-core/compare/1.0.0...dev
+[1.0.0]: https://github.com/urlaunched-com/android-core/compare/0.0.104...1.0.0
 [0.0.104]: https://github.com/urlaunched-com/android-core/compare/0.0.103...0.0.104

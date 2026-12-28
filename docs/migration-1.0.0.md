@@ -2,6 +2,9 @@
 
 What an app that comes from `0.0.103` or `0.0.104` has to do. All other changes are in the [changelog](../CHANGELOG.md).
 
+The artifacts `pdf` and `player` are removed. If the app uses them, copy their code from
+[0.0.104](https://github.com/urlaunched-com/android-core/tree/0.0.104).
+
 ## 1. Tools of the app
 
 | Tool | Minimum | The library is built with |

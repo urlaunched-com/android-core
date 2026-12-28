@@ -96,7 +96,7 @@ Use one version for all artifacts, they are built and checked together. In `grad
 
 ```toml
 [versions]
-urlAndroidCoreVersion = "0.0.104"
+urlAndroidCoreVersion = "1.0.0"
 
 [libraries]
 urlAndroidCoreDependencies-common = { module = "com.github.urlaunched-com.android-core:common", version.ref = "urlAndroidCoreVersion" }
@@ -116,6 +116,49 @@ An artifact brings the other artifacts it needs, but their classes are not visib
 them, add those artifacts too: for example `cdn-models-domain` and `common` next to `cdn-domain`.
 
 The versions are the [releases](https://github.com/urlaunched-com/android-core/releases) of this repository.
+
+## Not tried on a real phone
+
+**1.0.0 was never tried on a real phone.** It has automatic tests, and the parts in the table below were also tried on
+emulators with Android 8.0, 11, 13 and 14. An emulator could not show these, so they are open:
+
+- Photos of a real camera: how it writes the rotation, and ten photos in its highest resolution. On Android 8.0 also the
+  front camera, it does not start on the emulator
+- A photo that is only in Google Photos. A replacement of our own was used
+- `ble` between two phones and over a real distance, and any connection on Android 13 and older. Connections were
+  made only on Android 14, between two emulators and with a simulated device
+- `ble`, the search with the location switched off on Android 8, 9 and 10. It was tried on Android 11
+  with a simulated device
+- TalkBack on a phone, and its versions after 14.2
+
+The first app that takes 1.0.0 goes through this list on two phones before its release, for the parts that it uses:
+
+- Phone A with Android 13 or newer, best a Samsung or a Xiaomi with a camera of 48 megapixels or more
+- Phone B with Android 8, 9, 10 or 11
+
+| | Phone | What to do | What has to happen |
+| --- | --- | --- | --- |
+| `rememberImagePicker`, camera | A, B | Take a photo with the phone upright, turned left and turned right, and one with the front camera | All stand upright, none is cut or partly black |
+| `rememberImagePicker`, many images | A | Set `maxImages` to 10. Take ten photos with the highest resolution of the camera and choose all of them at once | All ten come, the app does not close |
+| `rememberImagePicker`, cloud | A | Choose a photo that is only in Google Photos, then another one in flight mode | The first one comes. In flight mode the app or the photo window shows an error, the app does not close |
+| `BaseBottomSheet` | A, B | Pull the sheet down slowly, quickly, half way and back, scroll a list in it. With the keyboard in `contentWindowInsets`: open the keyboard. With `topDragAreaHeight`: move a picture with two fingers | It follows the finger without jumps, a text field stays above the keyboard, two fingers do not move the sheet |
+| `ble`, connection | A, B | Connect to the device of the app, read, write and observe. Walk away until the connection is lost and come back. Switch Bluetooth off and on | It connects again by itself and the values go on |
+| `ble`, search | B | Search with the location switched off, then switch it on | First `ScanStatus.BluetoothDisabled`, then the device is found without a new search |
+| TalkBack | A | Go through clickable texts, a sheet and a password field by swiping | A link is read as a link and opens, the sheet can be closed, a hidden password is read as bullets while it is typed |
+
+The purchases and the updates have checklists of their own: [purchases](#checklist-for-the-first-app),
+[updates](#checklist-for-the-first-update).
+
+## Known problems in 1.0.0
+
+- **An image that ends in the middle can come as a good one, a part of it is black.** It happens when the app that gives
+  the file stops without an error. It was seen on Android 11 with the file manager, which `rememberImagePicker` opens on
+  Android 12 and older when the phone has no photo picker, and with a replacement for the cloud app. The photo picker
+  of Android 14 gave an error in the same case. By their code `createFileFromUri` and `compressImage` do this on every
+  version of Android with a file of another app
+- **TalkBack says the password of a `PasswordTextField` aloud when it is hidden again.** It happens when the password was
+  shown before, and with the setting of TalkBack that always speaks passwords, its default. It was seen on Android 13 with
+  TalkBack 14.2. The cause is in Compose, a plain `BasicTextField` and the `OutlinedTextField` of Material do the same
 
 ## Purchases
 
@@ -432,7 +475,7 @@ compatibility is promised, not binary compatibility.
 
 What is replaced is marked `@Deprecated` with the replacement and lives until the next major version.
 
-Experimental parts, which an app can use only with an opt-in, now the [purchases](#purchases), may change in a minor
+Experimental parts, which an app can use only with an opt-in, now the [purchases](#purchases), may change in any 1.x
 version.
 
 ## Release
@@ -440,8 +483,12 @@ version.
 1. Move the entries of `Unreleased` in `CHANGELOG.md` to the new version with its date, set the version in the
    installation example above and merge it to `dev`.
 2. Check that CI is green on that commit of `dev`.
-3. Create a GitHub release with a new tag on that commit. The tag is the version, without `v`: `1.0.0`.
-4. Open `https://jitpack.io/#urlaunched-com/android-core/<version>`: JitPack builds the version on the first request.
+3. Ask JitPack for that commit before the tag, because a published tag is not moved when its build fails. Open
+   `https://jitpack.io/com/github/urlaunched-com/android-core/common/<commit>/common-<commit>.pom` with the first 10
+   characters of the commit and wait until it answers. The build log is at
+   `https://jitpack.io/com/github/urlaunched-com/android-core/<commit>/build.log`.
+4. Create a GitHub release with a new tag on that commit. The tag is the version, without `v`: `1.0.0`.
+5. Open `https://jitpack.io/#urlaunched-com/android-core/<version>`: JitPack builds the version on the first request.
    Check that the build log lists all artifacts.
 
 ## License
