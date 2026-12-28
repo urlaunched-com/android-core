@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Fro
 
 ## [Unreleased]
 
-## [1.0.0] - DATE
+## [1.0.0] - 2026-12-28
 
 ### Added
 

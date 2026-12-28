@@ -119,8 +119,17 @@ The versions are the [releases](https://github.com/urlaunched-com/android-core/r
 
 ## Not tried on a real phone
 
-**1.0.0 was never tried on a real phone**, only by tests and on emulators. The first app that takes it goes through this
-list on two phones before its release, for the parts that it uses:
+**1.0.0 was never tried on a real phone**, only by tests and on emulators with Android 8.0, 11, 13 and 14. An emulator
+cannot show these, so they are open:
+
+- Photos of a real camera: how it writes the rotation, and ten photos in its highest resolution
+- A photo that is only in Google Photos. A replacement of our own was used
+- `ble` between two phones and over a real distance, and any connection on Android 13 and older. Only two emulators with
+  Android 14 were connected
+- `ble`, the search with the location switched off on Android 8, 9 and 10. It was tried on Android 11
+- TalkBack on a phone, and its versions after 14.2
+
+The first app that takes 1.0.0 goes through this list on two phones before its release, for the parts that it uses:
 
 - Phone A with Android 13 or newer, best a Samsung or a Xiaomi with a camera of 48 megapixels or more
 - Phone B with Android 8, 9, 10 or 11
@@ -133,10 +142,20 @@ list on two phones before its release, for the parts that it uses:
 | `BaseBottomSheet` | A, B | Pull the sheet down slowly, quickly, half way and back. Scroll a list in it, open the keyboard, move a picture with two fingers | It follows the finger without jumps, a text field stays above the keyboard, two fingers do not move the sheet |
 | `ble`, connection | A, B | Connect to the device of the app, read, write and observe. Walk away until the connection is lost and come back. Switch Bluetooth off and on | It connects again by itself and the values go on |
 | `ble`, search | B | Search with the location switched off, then switch it on | First `ScanStatus.BluetoothDisabled`, then the device is found without a new search |
-| TalkBack | A | Go through clickable texts, a sheet and a password field by swiping | A link is read as a link and opens, the sheet can be closed, the password is not read aloud |
+| TalkBack | A | Go through clickable texts, a sheet and a password field by swiping | A link is read as a link and opens, the sheet can be closed, a hidden password is read as bullets while it is typed |
 
 The purchases and the updates have checklists of their own: [purchases](#checklist-for-the-first-app),
 [updates](#checklist-for-the-first-update).
+
+## Known problems in 1.0.0
+
+- **An image that ends in the middle can come as a good one, a part of it is black.** It happens when the app that gives
+  the file stops without an error. It was seen on Android 11 with the file manager, which `rememberImagePicker` opens on
+  Android 12 and older when the phone has no photo picker, and with a replacement for the cloud app. `createFileFromUri`
+  and `compressImage` behave like this on every version of Android
+- **TalkBack says a password when it is hidden again.** With its setting to speak passwords, the button that hides a
+  password that was shown makes TalkBack say the old text. The cause is in Compose, a plain `BasicTextField` and the
+  `OutlinedTextField` of Material do the same
 
 ## Purchases
 
